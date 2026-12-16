@@ -1,0 +1,7 @@
+name = "lexora-edge-api"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+CEREBRAS_MODEL = "inkling-2-mini"
+GROQ_MODEL = "qwen/qwen3-32b"

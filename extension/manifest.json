@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Lexora — AI Translate, Explain, Search & Vision",
+  "short_name": "Lexora",
+  "version": "1.3.0",
+  "description": "Minimalist AI workspace in Chrome. Translate, explain grammar, rewrite, search the web, and snip photos with instant OCR & vision.",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://api.cerebras.ai/*",
+    "https://api.groq.com/*",
+    "https://html.duckduckgo.com/*",
+    "https://api.duckduckgo.com/*",
+    "https://en.wikipedia.org/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Lexora AI",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["core/locales.js", "core/format-ui.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "lexora-explain-selection": {
+      "suggested_key": {
+        "default": "Alt+L",
+        "mac": "Alt+L"
+      },
+      "description": "Translate & explain highlighted text"
+    },
+    "lexora-snip-photo": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Quick photo snip (Translate, Explain, OCR, Ask)"
+    }
+  }
+}

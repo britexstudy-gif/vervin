@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lexora</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app" id="popupRoot">
+    <header class="header">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="url(#popGrad)" />
+          <path d="M9.5 22V10H13V19H21.5V22H9.5Z" fill="#fff" />
+          <circle cx="21.5" cy="11.5" r="3" fill="#E9D5FF" />
+          <defs>
+            <linearGradient id="popGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop stop-color="#9333EA" />
+              <stop offset="1" stop-color="#4F46E5" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div class="brand-name">Lexora</div>
+          <div class="brand-sub" id="engineSub">Cerebras · inkling-2-mini</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="snip-trigger" id="headerSnipBtn" title="Alt+Shift+S">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+          <span data-i18n="pill_snip">Snip</span>
+        </button>
+        <span class="plan-pill" id="planBadge">Free</span>
+      </div>
+    </header>
+
+    <div class="quota-bar">
+      <div class="quota-top">
+        <span class="muted" data-i18n="quota_daily">Daily usage</span>
+        <span class="quota-val" id="quotaNumbers">0 / 30</span>
+      </div>
+      <div class="track"><div class="fill" id="quotaBar" style="width: 0%"></div></div>
+      <div class="quota-foot">
+        <span id="quotaChars">600 char limit</span>
+        <button class="link" id="quickUpgradeBtn" data-i18n="btn_plans">Plans</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="translate" data-i18n="tab_translate">Translate</button>
+      <button class="tab" data-tab="search" data-i18n="tab_search">Search</button>
+      <button class="tab" data-tab="photo" data-i18n="tab_photo">Photo</button>
+      <button class="tab" data-tab="saved" data-i18n="tab_saved">Saved</button>
+      <button class="tab" data-tab="settings" data-i18n="tab_controls">Controls</button>
+    </nav>
+
+    <!-- TAB 1: TRANSLATE -->
+    <section class="panel" id="panel-translate">
+      <div class="row-2">
+        <select id="targetLang" class="input"></select>
+        <select id="modeSelect" class="input">
+          <option value="quick" data-i18n="tab_translate">Translate</option>
+          <option value="explain" data-i18n="tab_explain">Explain</option>
+          <option value="rewrite" data-i18n="tab_rewrite">Rewrite</option>
+        </select>
+      </div>
+      <textarea id="inputText" class="input textarea" rows="3"></textarea>
+      <div class="run-row">
+        <span class="muted" id="charCounter">0 / 600</span>
+        <button class="btn btn-primary" id="runBtn" data-i18n="btn_analyze">Analyze</button>
+      </div>
+      <div id="errorBox" class="error-box hidden"></div>
+      <div id="resultBox" class="result-card hidden"></div>
+    </section>
+
+    <!-- TAB 2: WEB SEARCH -->
+    <section class="panel hidden" id="panel-search">
+      <form id="searchForm" class="search-row">
+        <input type="text" id="searchInput" class="input" />
+        <button type="submit" class="btn btn-primary" id="searchBtn" data-i18n="btn_search">Search</button>
+      </form>
+      <div id="searchError" class="error-box hidden"></div>
+      <div id="searchResult" class="result-card hidden"></div>
+    </section>
+
+    <!-- TAB 3: QUICK PHOTO & VISION -->
+    <section class="panel hidden" id="panel-photo">
+      <button class="btn btn-primary full" id="snipRegionBtn" data-i18n="btn_snip_region">Snip screen region (Alt+Shift+S)</button>
+      <div class="photo-mode-row" id="photoModeRow">
+        <button class="mode-chip active" data-photo-mode="translate" data-i18n="snip_act_translate">Translate</button>
+        <button class="mode-chip" data-photo-mode="explain" data-i18n="snip_act_explain">Explain</button>
+        <button class="mode-chip" data-photo-mode="ocr" data-i18n="snip_act_ocr">Copy OCR</button>
+      </div>
+      <div class="dropzone" id="photoDropzone">
+        <input type="file" id="photoFileInput" accept="image/*" class="hidden" />
+        <div class="label-strong" data-i18n="drop_title">Drop, paste (Cmd+V), or click to upload an image</div>
+        <div class="muted" data-i18n="drop_sub">Extract text, translate signs/screenshots, or explain charts</div>
+      </div>
+      <div id="photoError" class="error-box hidden"></div>
+      <div id="photoResult" class="result-card hidden"></div>
+    </section>
+
+    <!-- TAB 4: SAVED -->
+    <section class="panel hidden" id="panel-saved">
+      <div class="panel-top">
+        <span class="label-strong" data-i18n="tab_saved">Saved</span>
+        <span class="muted" id="savedCountLabel">0 / 25</span>
+      </div>
+      <div id="phrasesList" class="list"></div>
+    </section>
+
+    <!-- TAB 5: CONTROLS, LOCALIZATION, MODELS & BILLING -->
+    <section class="panel hidden" id="panel-settings">
+      <div class="section-sub" data-i18n="sec_controls">Comfort &amp; window controls</div>
+
+      <div class="field">
+        <label for="uiLangSelect" data-i18n="ctrl_ui_lang">Interface language</label>
+        <select id="uiLangSelect" class="input"></select>
+      </div>
+
+      <label class="switch-row">
+        <div>
+          <div class="label-strong" data-i18n="ctrl_floating">Floating selection bar</div>
+          <div class="muted" data-i18n="ctrl_floating_sub">Show compact toolbar when highlighting text</div>
+        </div>
+        <input type="checkbox" id="floatingToggle" checked />
+      </label>
+
+      <label class="switch-row">
+        <div>
+          <div class="label-strong" data-i18n="ctrl_snip_instant">Instant snip action menu</div>
+          <div class="muted" data-i18n="ctrl_snip_instant_sub">Choose Translate / Explain / OCR / Ask after dragging</div>
+        </div>
+        <input type="checkbox" id="snipMenuToggle" checked />
+      </label>
+
+      <label class="switch-row">
+        <div>
+          <div class="label-strong" data-i18n="ctrl_pin">Pin floating card by default</div>
+          <div class="muted" data-i18n="ctrl_pin_sub">Keep card open while clicking elsewhere</div>
+        </div>
+        <input type="checkbox" id="pinnedDefaultToggle" />
+      </label>
+
+      <label class="switch-row">
+        <div>
+          <div class="label-strong" data-i18n="ctrl_wide">Wide reading card</div>
+          <div class="muted" data-i18n="ctrl_wide_sub">Default to 500px layout for detailed notes</div>
+        </div>
+        <input type="checkbox" id="wideDefaultToggle" />
+      </label>
+
+      <div class="section-sub" data-i18n="sec_model">Model &amp; API</div>
+      <div class="field">
+        <label for="cerebrasModel">
+          <span>Cerebras model</span>
+          <button type="button" class="link" id="fetchModelsBtn" data-i18n="btn_check_models">Check available</button>
+        </label>
+        <input type="text" id="cerebrasModel" class="input" value="inkling-2-mini" list="modelSuggestions" />
+        <datalist id="modelSuggestions">
+          <option value="inkling-2-mini"></option>
+          <option value="inkling-2-small"></option>
+          <option value="qwen-3.8-27b"></option>
+          <option value="qwen-3-32b"></option>
+          <option value="gpt-oss-120b"></option>
+        </datalist>
+        <div id="modelsListHint" class="muted"></div>
+      </div>
+      <div class="field">
+        <label for="cerebrasKey">Cerebras API key <span class="muted" id="cerebrasKeyHint"></span></label>
+        <input type="password" id="cerebrasKey" class="input" placeholder="Using bundled key (override optional)" />
+      </div>
+      <div class="field">
+        <label for="groqKey">Groq fallback key (optional)</label>
+        <input type="password" id="groqKey" class="input" placeholder="gsk_..." />
+      </div>
+      <button class="btn btn-primary full" id="saveKeysBtn" data-i18n="btn_save_settings">Save controls &amp; model</button>
+      <div id="saveStatus" class="status-msg"></div>
+
+      <div class="section-sub" id="billingAnchor" data-i18n="sec_plans">Plans &amp; limits</div>
+      <div class="seg">
+        <button class="seg-btn active" data-cycle="monthly">Monthly</button>
+        <button class="seg-btn" data-cycle="yearly">Yearly (-22%)</button>
+      </div>
+      <div id="plansList" class="stack"></div>
+      <div class="license-box">
+        <label for="licenseInput">License key</label>
+        <div class="license-row">
+          <input type="text" id="licenseInput" class="input" placeholder="LEXORA-PRO-2026" />
+          <button class="btn btn-secondary" id="activateLicenseBtn">Apply</button>
+        </div>
+        <div id="licenseMsg" class="muted"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="core/locales.js"></script>
+  <script src="core/format-ui.js"></script>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
