@@ -3,6 +3,8 @@ import { LANGUAGES } from "./core/config.js";
 let state = null;
 let billingCycle = "monthly";
 let photoMode = "translate";
+let currentTabDomain = "";
+let popupRequestId = 0;
 let uiLang = globalThis.lexoraDetectUiLang ? globalThis.lexoraDetectUiLang() : "en";
 
 const $ = (sel) => document.querySelector(sel);
@@ -25,6 +27,8 @@ function applyLocalization() {
   });
   $("#inputText").placeholder = t("placeholder_input");
   $("#searchInput").placeholder = t("placeholder_search");
+  const savedSearch = $("#savedSearchInput");
+  if (savedSearch) savedSearch.placeholder = t("search_saved_placeholder");
 }
 
 function switchTab(tabName) {
@@ -47,7 +51,15 @@ function renderState() {
   $("#planBadge").textContent = usage.planBadge;
   $("#engineSub").textContent = usage.liveAI
     ? `Cerebras · ${usage.activeModel || "inkling-2-mini"}`
-    : "Add API key in Controls";
+    : "No API key configured";
+  $("#onboardingBanner").classList.toggle("hidden", Boolean(usage.liveAI));
+
+  if (currentTabDomain) {
+    const paused = (settings.disabledDomains || []).includes(currentTabDomain);
+    $("#siteToggleRow").classList.remove("hidden");
+    $("#siteDomainLabel").textContent = paused ? `Paused on ${currentTabDomain}` : `Active on ${currentTabDomain}`;
+    $("#siteToggleBtn").textContent = paused ? "Resume" : "Pause";
+  }
 
   $("#quotaNumbers").textContent = `${usage.usedToday} / ${usage.dailyLimit}`;
   const pct = Math.min(100, Math.round((usage.usedToday / Math.max(1, usage.dailyLimit)) * 100));
@@ -83,13 +95,23 @@ function updateCharCounter() {
 }
 
 function renderPhrases(phrases, usage) {
+  const filter = ($("#savedSearchInput")?.value || "").trim().toLowerCase();
+  const filtered = filter
+    ? phrases.filter(
+        (p) =>
+          String(p.source || "").toLowerCase().includes(filter) ||
+          String(p.translation || "").toLowerCase().includes(filter) ||
+          String(p.explanation || "").toLowerCase().includes(filter)
+      )
+    : phrases;
+
   $("#savedCountLabel").textContent = `${phrases.length} / ${usage.maxPhrases}`;
   const list = $("#phrasesList");
-  if (!phrases.length) {
-    list.innerHTML = `<div class="muted">${esc(t("saved_empty"))}</div>`;
+  if (!filtered.length) {
+    list.innerHTML = `<div class="muted">${esc(phrases.length ? "No matching saved items." : t("saved_empty"))}</div>`;
     return;
   }
-  list.innerHTML = phrases
+  list.innerHTML = filtered
     .map(
       (p) => `
       <div class="phrase-item">
@@ -167,6 +189,7 @@ async function runTranslate() {
   $("#errorBox").classList.add("hidden");
   if (!text) return;
 
+  const reqId = ++popupRequestId;
   const btn = $("#runBtn");
   btn.disabled = true;
   btn.textContent = t("btn_analyzing");
@@ -175,6 +198,7 @@ async function runTranslate() {
     type: "LEXORA_ANALYZE",
     payload: { text, targetLang, mode, tone: "Natural" },
   });
+  if (reqId !== popupRequestId) return;
 
   btn.disabled = false;
   btn.textContent = t("btn_analyze");
@@ -233,11 +257,13 @@ async function runWebSearch(e) {
   $("#searchError").classList.add("hidden");
   if (!query) return;
 
+  const reqId = ++popupRequestId;
   const btn = $("#searchBtn");
   btn.disabled = true;
   btn.textContent = t("btn_searching");
 
   const res = await sendMsg({ type: "LEXORA_WEB_SEARCH", payload: { query, targetLang } });
+  if (reqId !== popupRequestId) return;
   btn.disabled = false;
   btn.textContent = t("btn_search");
   if (res.usage) {
@@ -338,13 +364,56 @@ function readImageFile(file) {
   reader.readAsDataURL(file);
 }
 
+function exportPhrasesCsv() {
+  const rows = state?.phrases || [];
+  if (!rows.length) return;
+  const csvEsc = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+  const lines = ["Source,Translation,Explanation,TargetLanguage,Date"];
+  for (const r of rows) {
+    lines.push([r.source, r.translation, r.explanation, r.targetLang, r.createdAt].map(csvEsc).join(","));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lexora-phrasebook-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function init() {
   $("#targetLang").innerHTML = LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join("");
   const uiOpts = [{ code: "auto", label: "Auto (Browser)" }, ...(globalThis.LEXORA_UI_LANGS || [])];
   $("#uiLangSelect").innerHTML = uiOpts.map((l) => `<option value="${l.code}">${l.label}</option>`).join("");
 
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.url && /^https?:\/\//i.test(tab.url)) {
+      currentTabDomain = new URL(tab.url).hostname.toLowerCase();
+    }
+  } catch {}
+
   state = await sendMsg({ type: "LEXORA_GET_STATE" });
   renderState();
+
+  $("#onboardSetupBtn")?.addEventListener("click", () => {
+    switchTab("settings");
+    $("#cerebrasKey")?.focus();
+  });
+
+  $("#siteToggleBtn")?.addEventListener("click", async () => {
+    if (!currentTabDomain) return;
+    const res = await sendMsg({ type: "LEXORA_TOGGLE_SITE", domain: currentTabDomain });
+    if (res.ok) {
+      state.settings = res.settings;
+      renderState();
+    }
+  });
+
+  $("#savedSearchInput")?.addEventListener("input", () => {
+    if (state) renderPhrases(state.phrases, state.usage);
+  });
+  $("#exportCsvBtn")?.addEventListener("click", exportPhrasesCsv);
 
   $$(".tab").forEach((tb) => tb.addEventListener("click", () => switchTab(tb.dataset.tab)));
   $("#quickUpgradeBtn").addEventListener("click", () => {

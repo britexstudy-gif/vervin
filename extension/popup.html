@@ -36,6 +36,19 @@
       </div>
     </header>
 
+    <div id="onboardingBanner" class="onboard-banner hidden">
+      <div>
+        <div class="label-strong">Connect an API key to start</div>
+        <div class="muted">Paste your free Cerebras or Groq key in Controls.</div>
+      </div>
+      <button class="btn btn-primary" id="onboardSetupBtn" data-i18n="btn_setup_key">Set API key</button>
+    </div>
+
+    <div class="site-row hidden" id="siteToggleRow">
+      <span class="muted" id="siteDomainLabel">This site</span>
+      <button class="link" id="siteToggleBtn">Pause on this site</button>
+    </div>
+
     <div class="quota-bar">
       <div class="quota-top">
         <span class="muted" data-i18n="quota_daily">Daily usage</span>
@@ -106,8 +119,12 @@
     <section class="panel hidden" id="panel-saved">
       <div class="panel-top">
         <span class="label-strong" data-i18n="tab_saved">Saved</span>
-        <span class="muted" id="savedCountLabel">0 / 25</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="muted" id="savedCountLabel">0 / 25</span>
+          <button class="link" id="exportCsvBtn" data-i18n="export_csv">Export CSV</button>
+        </div>
       </div>
+      <input type="text" id="savedSearchInput" class="input" placeholder="Filter saved items..." />
       <div id="phrasesList" class="list"></div>
     </section>
 

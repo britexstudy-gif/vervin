@@ -98,6 +98,27 @@ body {
   gap: 5px;
 }
 
+.onboard-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--purple-soft);
+  border: 1px solid var(--purple-border);
+  border-radius: 9px;
+  padding: 9px 10px;
+}
+
+.site-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
 .quota-top, .quota-foot {
   display: flex;
   justify-content: space-between;

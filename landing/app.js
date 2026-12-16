@@ -494,6 +494,53 @@
     $("#demoRunBtn").textContent = loc.runBtn;
   });
 
+  $("#demoCopyBtn")?.addEventListener("click", (e) => {
+    const txt = $("#demoTranslation").textContent || "";
+    if (!txt) return;
+    navigator.clipboard.writeText(txt).catch(() => {});
+    e.target.textContent = "Copied";
+    setTimeout(() => (e.target.textContent = "Copy"), 1300);
+  });
+
+  $("#trySampleSnipBtn")?.addEventListener("click", () => {
+    // Render a crisp realistic Japanese cafe menu card to canvas as a sample snip image
+    const c = document.createElement("canvas");
+    c.width = 520;
+    c.height = 240;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#faf8f3";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = "#d8d4c8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
+    ctx.fillStyle = "#191919";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("本日のおすすめ  TODAY'S SPECIAL", 34, 62);
+    ctx.font = "20px sans-serif";
+    ctx.fillText("抹茶ラテ（ホット・アイス）  ¥680", 34, 118);
+    ctx.fillText("黒蜜きな粉トースト          ¥820", 34, 160);
+    ctx.fillStyle = "#6b6a66";
+    ctx.font = "15px sans-serif";
+    ctx.fillText("※ 税込価格・Wi-Fi完備", 34, 204);
+
+    uploadedPhotoDataUrl = c.toDataURL("image/png");
+    $("#landingPhotoPreview").src = uploadedPhotoDataUrl;
+    $("#landingPhotoPreview").classList.remove("hidden");
+    mode = "photo";
+    syncModePanels();
+    renderResult({
+      detected_language: "Photo Vision",
+      tone: "Sample OCR + Translate",
+      translation: "Today's Special: Matcha Latte (Hot/Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included, Wi-Fi available.",
+      explanation: "Extracted Japanese menu text and translated each item cleanly. Click API Key above and Run Lexora to test live with Cerebras Inkling 2 vision.",
+      grammar_notes: [
+        { term: "本日のおすすめ", note: "Today's recommendation / house special." },
+        { term: "税込価格", note: "Tax-included price (no extra consumption tax added)." },
+      ],
+    }, $("#demoTargetLang").value);
+    if (getCerebrasKey()) runDemo();
+  });
+
   $("#setDemoKeyBtn")?.addEventListener("click", () => {
     const current = getCerebrasKey();
     const entered = window.prompt("Enter your Cerebras API key (stored only in your browser localStorage):", current);

@@ -39,6 +39,28 @@
   let currentTone = "Natural";
   let floatingEnabled = true;
   let snipActionMenuEnabled = true;
+  let disabledDomains = [];
+  let activeRequestId = 0;
+
+  // In-memory LRU cache (max 40 entries) so tab switching is instant & free
+  const responseCache = new Map();
+  function cacheGet(key) {
+    if (!responseCache.has(key)) return null;
+    const val = responseCache.get(key);
+    responseCache.delete(key);
+    responseCache.set(key, val);
+    return val;
+  }
+  function cacheSet(key, val) {
+    if (responseCache.size >= 40) {
+      responseCache.delete(responseCache.keys().next().value);
+    }
+    responseCache.set(key, val);
+  }
+  function isSitePaused() {
+    const hostName = (window.location.hostname || "").toLowerCase();
+    return Boolean(hostName && disabledDomains.includes(hostName));
+  }
 
   // Window comfort state
   let isPinned = false;
@@ -264,7 +286,12 @@
         gap: 11px;
         font-size: 13px;
         line-height: 1.55;
+        scrollbar-width: thin;
+        scrollbar-color: #d8d7d3 transparent;
       }
+      .lex-body::-webkit-scrollbar { width: 6px; }
+      .lex-body::-webkit-scrollbar-thumb { background: #dad9d5; border-radius: 999px; }
+      .lex-body::-webkit-scrollbar-track { background: transparent; }
 
       .lex-loading { display: flex; align-items: center; gap: 9px; padding: 18px 2px; color: #787774; font-size: 12.5px; }
       .lex-spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #ede9fe; border-top-color: #7c3aed; animation: lexSpin 0.65s linear infinite; }
@@ -884,11 +911,16 @@
       captureAndAnalyzeRegion(rect, "translate", "");
       return;
     }
-    // Show instant 4-mode action menu directly below the snipped box
+    // Flip-smart positioning: below rect when space allows, otherwise cleanly above
     shadow.getElementById("lexSnipAskForm").classList.remove("show");
     snipMenuEl.style.display = "flex";
-    const left = Math.max(12, Math.min(window.innerWidth - 360, rect.left));
-    const top = Math.min(window.innerHeight - 96, rect.bottom + 10);
+    const menuW = 370;
+    const menuH = 54;
+    const left = Math.max(12, Math.min(window.innerWidth - menuW - 12, rect.left));
+    const preferBelow = rect.bottom + menuH + 16 <= window.innerHeight;
+    const top = preferBelow
+      ? rect.bottom + 10
+      : Math.max(12, rect.top - menuH - 10);
     snipMenuEl.style.left = `${Math.round(left)}px`;
     snipMenuEl.style.top = `${Math.round(top)}px`;
   }
@@ -1018,18 +1050,55 @@
 
   function showError(resp) {
     const body = shadow.getElementById("lexBody");
+    const isQuota = resp?.code === "LIMIT_REACHED" || resp?.code === "CHAR_LIMIT_EXCEEDED";
+    const isNoKey = resp?.code === "NO_API_KEY";
     body.innerHTML = `
       <div class="lex-error">
         <div>${esc(resp?.error || "Request failed.")}</div>
-        ${
-          resp?.code === "LIMIT_REACHED" || resp?.code === "CHAR_LIMIT_EXCEEDED"
-            ? `<button class="lex-btn lex-btn-primary" id="lexInlineUpgrade">${esc(t("btn_upgrade"))}</button>`
-            : ""
-        }
+        ${isQuota ? `<button class="lex-btn lex-btn-primary" id="lexInlineUpgrade">${esc(t("btn_upgrade"))}</button>` : ""}
+        ${isNoKey ? `<button class="lex-btn lex-btn-primary" id="lexInlineUpgrade">${esc(t("btn_setup_key"))}</button>` : ""}
       </div>`;
     shadow.getElementById("lexInlineUpgrade")?.addEventListener("click", () => {
       safeSend({ type: "LEXORA_OPEN_POPUP_UPGRADE" });
     });
+  }
+
+  function renderTextResult(r) {
+    lastResultText = r.translation || "";
+    const notesHtml = (r.grammar_notes || [])
+      .map((n) => `<div class="lex-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
+      .join("");
+    const altsHtml = (r.alternatives || [])
+      .map(
+        (a, i) => `
+        <div class="lex-alt" data-alt-idx="${i}">
+          <span class="lex-alt-label">${esc(a.label)}</span>
+          <span>${fmt(a.text)}</span>
+        </div>`
+      )
+      .join("");
+
+    shadow.getElementById("lexBody").innerHTML = `
+      <div class="lex-meta">
+        <div class="lex-meta-left">
+          <span class="lex-tag">${esc(r.detected_language || "Auto")} → ${esc(currentTargetLang)}</span>
+          ${r.tone ? `<span>${esc(r.tone)}</span>` : ""}
+        </div>
+        <span class="lex-mono">${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${esc(r.model || "")}</span>
+      </div>
+      <div class="lex-translation">${fmt(r.translation)}</div>
+      ${r.pronunciation ? `<div class="lex-pron">${esc(r.pronunciation)}</div>` : ""}
+      ${r.explanation ? `<div class="lex-explain">${fmt(r.explanation)}</div>` : ""}
+      ${notesHtml ? `<div><div class="lex-section-label">${esc(t("sec_notes"))}</div><div class="lex-notes">${notesHtml}</div></div>` : ""}
+      ${altsHtml ? `<div><div class="lex-section-label">${esc(t("sec_alternatives"))}</div><div class="lex-alts">${altsHtml}</div></div>` : ""}
+      <div id="lexFollowupSlot"></div>
+      <div class="lex-actions">
+        <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(t("btn_copy"))}</button>
+        <button class="lex-btn" id="lexSpeakBtn">${esc(t("btn_listen"))}</button>
+        <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
+        ${currentEditableEl ? `<button class="lex-btn lex-btn-primary" id="lexReplaceBtn">${esc(t("btn_replace"))}</button>` : ""}
+      </div>`;
+    wireResultActions(r);
   }
 
   function runCurrentMode() {
@@ -1039,6 +1108,14 @@
   }
 
   function runTextAnalyze() {
+    const cacheKey = `text|${currentMode}|${currentTargetLang}|${currentTone}|${currentSelectionText}`;
+    const hit = cacheGet(cacheKey);
+    if (hit) {
+      renderTextResult({ ...hit, cached: true });
+      return;
+    }
+
+    const reqId = ++activeRequestId;
     showLoading(t("loading_text"));
     safeSend(
       {
@@ -1046,87 +1123,66 @@
         payload: { text: currentSelectionText, targetLang: currentTargetLang, mode: currentMode, tone: currentTone },
       },
       (resp) => {
+        if (reqId !== activeRequestId) return;
         updateQuotaFooter(resp?.usage);
         if (!resp || resp.error) return showError(resp);
-
-        const r = resp.result;
-        lastResultText = r.translation || "";
-        const notesHtml = (r.grammar_notes || [])
-          .map((n) => `<div class="lex-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
-          .join("");
-        const altsHtml = (r.alternatives || [])
-          .map(
-            (a, i) => `
-            <div class="lex-alt" data-alt-idx="${i}">
-              <span class="lex-alt-label">${esc(a.label)}</span>
-              <span>${fmt(a.text)}</span>
-            </div>`
-          )
-          .join("");
-
-        shadow.getElementById("lexBody").innerHTML = `
-          <div class="lex-meta">
-            <div class="lex-meta-left">
-              <span class="lex-tag">${esc(r.detected_language || "Auto")} → ${esc(currentTargetLang)}</span>
-              ${r.tone ? `<span>${esc(r.tone)}</span>` : ""}
-            </div>
-            <span class="lex-mono">${r.latency_ms || 0} ms · ${esc(r.model || "")}</span>
-          </div>
-          <div class="lex-translation">${fmt(r.translation)}</div>
-          ${r.pronunciation ? `<div class="lex-pron">${esc(r.pronunciation)}</div>` : ""}
-          ${r.explanation ? `<div class="lex-explain">${fmt(r.explanation)}</div>` : ""}
-          ${notesHtml ? `<div><div class="lex-section-label">${esc(t("sec_notes"))}</div><div class="lex-notes">${notesHtml}</div></div>` : ""}
-          ${altsHtml ? `<div><div class="lex-section-label">${esc(t("sec_alternatives"))}</div><div class="lex-alts">${altsHtml}</div></div>` : ""}
-          <div id="lexFollowupSlot"></div>
-          <div class="lex-actions">
-            <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(t("btn_copy"))}</button>
-            <button class="lex-btn" id="lexSpeakBtn">${esc(t("btn_listen"))}</button>
-            <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
-            ${currentEditableEl ? `<button class="lex-btn lex-btn-primary" id="lexReplaceBtn">${esc(t("btn_replace"))}</button>` : ""}
-          </div>`;
-        wireResultActions(r);
+        cacheSet(cacheKey, resp.result);
+        renderTextResult(resp.result);
       }
     );
   }
 
+  function renderSearchResult(r) {
+    lastResultText = r.summary || "";
+    const pointsHtml = (r.key_points || []).map((pt) => `<div class="lex-note">${fmt(pt)}</div>`).join("");
+    const sourcesHtml = (r.sources || [])
+      .map(
+        (s, i) => `
+        <a class="lex-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="lex-source-title">[${i + 1}] ${esc(s.title)}</div>
+          <div class="lex-source-url">${esc(s.url)}</div>
+          ${s.snippet ? `<div class="lex-source-snip">${esc(s.snippet)}</div>` : ""}
+        </a>`
+      )
+      .join("");
+
+    shadow.getElementById("lexBody").innerHTML = `
+      <div class="lex-meta">
+        <span class="lex-tag">${esc(t("tab_search"))}</span>
+        <span class="lex-mono">${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${esc(r.model || "")}</span>
+      </div>
+      <div class="lex-translation" style="font-size:13.5px; font-weight:500;">${fmt(r.summary)}</div>
+      ${pointsHtml ? `<div><div class="lex-section-label">${esc(t("sec_key_points"))}</div><div class="lex-notes">${pointsHtml}</div></div>` : ""}
+      ${sourcesHtml ? `<div><div class="lex-section-label">${esc(t("sec_sources"))}</div><div class="lex-sources">${sourcesHtml}</div></div>` : ""}
+      <div id="lexFollowupSlot"></div>
+      <div class="lex-actions">
+        <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(t("btn_copy"))}</button>
+        <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
+      </div>`;
+    wireResultActions({ translation: r.summary, explanation: (r.key_points || []).join(" • ") });
+  }
+
   function runWebSearch() {
+    const cacheKey = `search|${currentTargetLang}|${currentSelectionText}`;
+    const hit = cacheGet(cacheKey);
+    if (hit) {
+      renderSearchResult({ ...hit, cached: true });
+      return;
+    }
+
+    const reqId = ++activeRequestId;
     showLoading(t("loading_search"));
     safeSend({ type: "LEXORA_WEB_SEARCH", payload: { query: currentSelectionText, targetLang: currentTargetLang } }, (resp) => {
+      if (reqId !== activeRequestId) return;
       updateQuotaFooter(resp?.usage);
       if (!resp || resp.error) return showError(resp);
-
-      const r = resp.result;
-      lastResultText = r.summary || "";
-      const pointsHtml = (r.key_points || []).map((pt) => `<div class="lex-note">${fmt(pt)}</div>`).join("");
-      const sourcesHtml = (r.sources || [])
-        .map(
-          (s, i) => `
-          <a class="lex-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">
-            <div class="lex-source-title">[${i + 1}] ${esc(s.title)}</div>
-            <div class="lex-source-url">${esc(s.url)}</div>
-            ${s.snippet ? `<div class="lex-source-snip">${esc(s.snippet)}</div>` : ""}
-          </a>`
-        )
-        .join("");
-
-      shadow.getElementById("lexBody").innerHTML = `
-        <div class="lex-meta">
-          <span class="lex-tag">${esc(t("tab_search"))}</span>
-          <span class="lex-mono">${r.latency_ms || 0} ms · ${esc(r.model || "")}</span>
-        </div>
-        <div class="lex-translation" style="font-size:13.5px; font-weight:500;">${fmt(r.summary)}</div>
-        ${pointsHtml ? `<div><div class="lex-section-label">${esc(t("sec_key_points"))}</div><div class="lex-notes">${pointsHtml}</div></div>` : ""}
-        ${sourcesHtml ? `<div><div class="lex-section-label">${esc(t("sec_sources"))}</div><div class="lex-sources">${sourcesHtml}</div></div>` : ""}
-        <div id="lexFollowupSlot"></div>
-        <div class="lex-actions">
-          <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(t("btn_copy"))}</button>
-          <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
-        </div>`;
-      wireResultActions({ translation: r.summary, explanation: (r.key_points || []).join(" • ") });
+      cacheSet(cacheKey, resp.result);
+      renderSearchResult(resp.result);
     });
   }
 
   function runPhotoVision() {
+    const reqId = ++activeRequestId;
     showLoading(t("loading_photo"));
     safeSend(
       {
@@ -1140,6 +1196,7 @@
         },
       },
       (resp) => {
+        if (reqId !== activeRequestId) return;
         updateQuotaFooter(resp?.usage);
         if (!resp || resp.error) return showError(resp);
 
@@ -1147,7 +1204,6 @@
         lastResultText = r.translation || r.extracted_text || r.explanation || "";
         currentSelectionText = r.extracted_text || currentSelectionText || "Snipped photo";
 
-        // Auto-copy to clipboard when user explicitly chose "Copy OCR"
         if (currentSnipMode === "ocr" && (r.extracted_text || r.translation)) {
           navigator.clipboard.writeText(r.extracted_text || r.translation).catch(() => {});
         }
@@ -1170,6 +1226,8 @@
           <div class="lex-actions">
             <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(currentSnipMode === "ocr" ? t("btn_copied") : t("btn_copy"))}</button>
             ${r.extracted_text ? `<button class="lex-btn" id="lexCopyOcrBtn">${esc(t("btn_copy_ocr"))}</button>` : ""}
+            ${r.extracted_text ? `<button class="lex-btn" id="lexSearchOcrBtn">${esc(t("btn_search_ocr"))}</button>` : ""}
+            <button class="lex-btn" id="lexResnipBtn">${esc(t("btn_resnip"))}</button>
             <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
           </div>`;
 
@@ -1178,6 +1236,13 @@
           navigator.clipboard.writeText(r.extracted_text || "");
           e.target.textContent = t("btn_copied");
         });
+        shadow.getElementById("lexSearchOcrBtn")?.addEventListener("click", () => {
+          currentSelectionText = r.extracted_text || r.translation || "";
+          currentMode = "search";
+          syncTabUI();
+          runWebSearch();
+        });
+        shadow.getElementById("lexResnipBtn")?.addEventListener("click", startSnipMode);
       }
     );
   }
@@ -1290,6 +1355,9 @@
     savedRange = null;
     savedInputRange = null;
 
+    if (active && active.tagName === "INPUT" && active.type === "password") {
+      return false;
+    }
     if (active && (active.tagName === "TEXTAREA" || (active.tagName === "INPUT" && /^(text|search|email|url)$/i.test(active.type)))) {
       const s = active.selectionStart;
       const e = active.selectionEnd;
@@ -1337,6 +1405,7 @@
     floatingEnabled = s.floatingEnabled !== false;
     snipActionMenuEnabled = s.snipActionMenu !== false;
     isLargeFont = s.fontScale === "large";
+    disabledDomains = Array.isArray(s.disabledDomains) ? s.disabledDomains : [];
     if (s.uiLang && s.uiLang !== "auto") {
       uiLang = s.uiLang;
     } else {
@@ -1361,6 +1430,7 @@
   document.addEventListener("mouseup", (e) => {
     if (host && e.composedPath().includes(host)) return;
     if (snipOverlayEl && snipOverlayEl.style.display === "block") return;
+    if (isSitePaused()) return;
     setTimeout(() => {
       if (detectSelection()) {
         if (floatingEnabled && (!cardEl || cardEl.style.display === "none" || isPinned)) {
@@ -1369,7 +1439,7 @@
       } else {
         hidePill();
       }
-    }, 10);
+    }, 15);
   });
 
   document.addEventListener("mousedown", (e) => {

@@ -230,6 +230,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({ ok: true });
       }
 
+      if (msg.type === "LEXORA_TOGGLE_SITE") {
+        const domain = String(msg.domain || "").trim().toLowerCase();
+        if (!domain) return sendResponse({ error: "Missing domain." });
+        const { settings, usage, phrases } = await getState();
+        const set = new Set(settings.disabledDomains || []);
+        if (set.has(domain)) set.delete(domain);
+        else set.add(domain);
+        const updated = { ...settings, disabledDomains: Array.from(set) };
+        await chrome.storage.local.set({ settings: updated });
+        return sendResponse({
+          ok: true,
+          disabled: set.has(domain),
+          settings: updated,
+          usage: buildUsageSummary(updated, usage, phrases),
+        });
+      }
+
       if (msg.type === "LEXORA_SAVE_SETTINGS") {
         const { settings, usage, phrases } = await getState();
         const updated = { ...settings, ...(msg.payload || {}) };
@@ -289,7 +306,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       sendResponse({ error: "Unknown message type" });
     } catch (err) {
-      sendResponse({ error: err?.message || "Unexpected error" });
+      sendResponse({ error: err?.message || "Unexpected error", code: err?.code || undefined });
     }
   })();
   return true;

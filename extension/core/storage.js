@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = {
   popupWideDefault: false,
   snipActionMenu: true,
   fontScale: "normal", // normal | large
+  disabledDomains: [],
   plan: "free",
   billingCycle: "monthly",
   licenseKey: "",
@@ -26,7 +27,12 @@ function todayKey() {
 
 export async function getState() {
   const data = await chrome.storage.local.get(["settings", "usage", "phrases", "history", "cardRect"]);
-  const settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+  const rawSettings = data.settings || {};
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    ...rawSettings,
+    disabledDomains: Array.isArray(rawSettings.disabledDomains) ? rawSettings.disabledDomains : [],
+  };
   let usage = data.usage || { date: todayKey(), count: 0, totalLatency: 0, totalAllTime: 0 };
   if (usage.date !== todayKey()) {
     usage = { ...usage, date: todayKey(), count: 0 };
@@ -92,6 +98,6 @@ export async function recordUsage(usage, history, entry) {
   usage.count += 1;
   usage.totalAllTime = (usage.totalAllTime || 0) + 1;
   usage.totalLatency = (usage.totalLatency || 0) + (entry.latency_ms || 0);
-  const updatedHistory = [{ id: Date.now(), ...entry, at: new Date().toISOString() }, ...history].slice(0, 25);
+  const updatedHistory = [{ id: Date.now(), ...entry, at: new Date().toISOString() }, ...history].slice(0, 30);
   await chrome.storage.local.set({ usage, history: updatedHistory });
 }

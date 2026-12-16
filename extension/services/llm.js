@@ -87,7 +87,9 @@ function buildCandidates(settings) {
 export async function callLLM(settings, messages, maxTokens = 1600) {
   const candidates = buildCandidates(settings);
   if (!candidates.length) {
-    throw new Error("Add your Cerebras or Groq API key in Controls.");
+    const err = new Error("Connect a Cerebras or Groq API key in Lexora Controls to get started.");
+    err.code = "NO_API_KEY";
+    throw err;
   }
 
   const errors = [];
@@ -110,6 +112,10 @@ export async function callLLM(settings, messages, maxTokens = 1600) {
 
       if (!res.ok) {
         const errText = await res.text().catch(() => "");
+        if (res.status === 401) {
+          errors.push(`${provider}: Invalid API key (401). Check your key in Controls.`);
+          break;
+        }
         errors.push(`${provider} (${model}) ${res.status}: ${errText.slice(0, 120)}`);
         continue;
       }

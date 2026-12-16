@@ -156,6 +156,9 @@
                     <div class="muted">In Chrome, press <code>Alt+Shift+S</code> to snip any area on screen.</div>
                     <img id="landingPhotoPreview" class="photo-preview hidden" alt="Uploaded preview" />
                   </div>
+                  <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+                    <button type="button" class="btn btn-outline" id="trySampleSnipBtn" style="font-size:0.78rem;padding:5px 10px;">Try sample Japanese menu snip</button>
+                  </div>
                 </div>
 
                 <div class="doc-actions">
@@ -192,6 +195,7 @@
                     <div class="out-meta">
                       <span class="lang-pill" id="demoLangTag">French → English</span>
                       <span class="muted" id="demoToneTag">Idiomatic</span>
+                      <button type="button" class="copy-mini" id="demoCopyBtn">Copy</button>
                     </div>
                     <div class="out-main" id="demoTranslation"></div>
                     <div class="out-pron" id="demoPron"></div>
@@ -315,8 +319,78 @@
       </div>
     </section>
 
+    <!-- Comparison Strip (Notion Table Style) -->
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Why Lexora instead of tab-switching?</h2>
+          <p>Plain translators give literal text. Lexora keeps you inside the page with full context.</p>
+        </div>
+        <div class="shortcut-table">
+          <div class="st-row st-head">
+            <span>Capability</span>
+            <span>Standard translator</span>
+            <span>Lexora</span>
+          </div>
+          <div class="st-row">
+            <strong>Idiom &amp; grammar breakdown</strong>
+            <span class="muted">Literal translation only</span>
+            <span class="cmp-yes">Explains nuance, tense, and register</span>
+          </div>
+          <div class="st-row">
+            <strong>Text inside images, PDFs &amp; slides</strong>
+            <span class="muted">Not selectable</span>
+            <span class="cmp-yes">Quick Snip (<code>Alt+Shift+S</code>) + Shift-snap OCR</span>
+          </div>
+          <div class="st-row">
+            <strong>Inline editing &amp; tone rewrites</strong>
+            <span class="muted">Copy-paste manually</span>
+            <span class="cmp-yes">1-click Replace inside Gmail, Notion &amp; inputs</span>
+          </div>
+          <div class="st-row">
+            <strong>Live fact &amp; context lookup</strong>
+            <span class="muted">Open new search tab</span>
+            <span class="cmp-yes">Cited Web Search inside the same floating card</span>
+          </div>
+          <div class="st-row">
+            <strong>Vocabulary retention</strong>
+            <span class="muted">Gone when tab closes</span>
+            <span class="cmp-yes">Searchable phrasebook + 1-click CSV / Anki export</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (Notion Toggle List Style) -->
+    <section class="section section-stone" id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Questions &amp; answers</h2>
+          <p>Everything about privacy, keys, and how Lexora runs in Chrome.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does Lexora send my browsing history anywhere?</summary>
+            <p>No. Lexora only sends the exact text or cropped screenshot region you explicitly select, directly to your configured Cerebras or Groq API endpoint (or your own Cloudflare Worker).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which AI models are supported?</summary>
+            <p>Lexora defaults to Cerebras <code>inkling-2-mini</code> with automatic fallback to <code>inkling-2-small</code>, <code>qwen-3.8-27b</code>, <code>qwen-3-32b</code>, and optional Groq fallback—all configurable in Controls.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I pause Lexora on specific sites like Figma or Google Docs?</summary>
+            <p>Yes. Click the Lexora toolbar icon on any site and click <strong>Pause</strong> to mute the floating selection bar for that domain while keeping keyboard shortcuts available.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I export my saved phrases to Anki or Excel?</summary>
+            <p>Yes. Open the <strong>Saved</strong> tab in the extension popup, filter if needed, and click <strong>Export CSV</strong> to download an Anki-ready spreadsheet.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- Pricing -->
-    <section class="section section-stone" id="pricing">
+    <section class="section" id="pricing">
       <div class="container">
         <div class="sec-head">
           <h2>Simple plans, clear limits.</h2>
@@ -342,7 +416,10 @@
         </svg>
         <span>Lexora</span>
       </div>
-      <div class="muted">Chrome Extension · Cerebras Inkling 2</div>
+      <div class="muted">
+        <a href="https://github.com/britexstudy-gif/lexora" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--border-hi);">GitHub</a>
+        &nbsp;·&nbsp; MIT License &nbsp;·&nbsp; Chrome Manifest V3
+      </div>
     </div>
   </footer>
 
