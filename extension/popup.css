@@ -13,6 +13,32 @@
   --red: #dc2626;
 }
 
+body.dark {
+  --bg: #191919;
+  --subtle: #222222;
+  --border: #2f2f2f;
+  --border-hi: #3d3d3d;
+  --ink: #f2f2f0;
+  --body: #d6d6d3;
+  --muted: #9b9a97;
+  --purple: #8b5cf6;
+  --purple-hover: #7c3aed;
+  --purple-soft: rgba(139, 92, 246, 0.16);
+  --purple-border: rgba(167, 139, 250, 0.35);
+}
+
+body.dark .input,
+body.dark .btn-secondary,
+body.dark .plan-card,
+body.dark .src-link,
+body.dark .site-row {
+  background: #242424;
+  color: var(--ink);
+}
+body.dark .plan-card.pro { background: #231e30; }
+body.dark .seg-btn.active { background: #2e2e2e; color: #ffffff; }
+body.dark .track { background: #303030; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {

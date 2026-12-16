@@ -69,6 +69,27 @@
   let isDockedRight = false;
   let isLargeFont = false;
   let userPositioned = false;
+  let themePref = "auto"; // auto | light | dark
+
+  // Session history inside the floating card so Back (←) works effortlessly
+  const cardHistory = [];
+  let cardHistoryIndex = -1;
+
+  function isDarkResolved() {
+    if (themePref === "dark") return true;
+    if (themePref === "light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
+  function applyTheme() {
+    if (!cardEl || !pillEl || !snipMenuEl) return;
+    const dark = isDarkResolved();
+    cardEl.classList.toggle("dark", dark);
+    pillEl.classList.toggle("dark", dark);
+    snipMenuEl.classList.toggle("dark", dark);
+    const btn = shadow?.getElementById("lexThemeBtn");
+    if (btn) btn.textContent = dark ? "☀" : "☾";
+  }
 
   // Vision & follow-up state
   let lastResultText = "";
@@ -178,6 +199,74 @@
       .lex-card.minimized .lex-body,
       .lex-card.minimized .lex-followup,
       .lex-card.minimized .lex-foot { display: none !important; }
+
+      /* Notion Dark Mode Tokens */
+      .lex-pill.dark, .lex-snip-menu.dark {
+        background: #202020;
+        color: #ececeb;
+        border-color: #333333;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+      .lex-pill.dark .lex-pill-btn { color: #d9d9d7; }
+      .lex-pill.dark .lex-pill-btn:hover { background: #2d2d2d; color: #ffffff; }
+      .lex-pill.dark .lex-pill-sep { background: #333333; }
+
+      .lex-card.dark {
+        background: #191919;
+        color: #e4e4e2;
+        border-color: #2f2f2f;
+        box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+      }
+      .lex-card.dark .lex-head,
+      .lex-card.dark .lex-foot { background: #202020; border-color: #2f2f2f; color: #9b9a97; }
+      .lex-card.dark .lex-brand { color: #f2f2f0; }
+      .lex-card.dark .lex-tabs { background: #191919; border-color: #2f2f2f; }
+      .lex-card.dark .lex-tab { color: #9b9a97; }
+      .lex-card.dark .lex-tab:hover { color: #f2f2f0; }
+      .lex-card.dark .lex-tab.active { color: #a78bfa; border-bottom-color: #a78bfa; }
+      .lex-card.dark .lex-select,
+      .lex-card.dark .lex-snip-mini,
+      .lex-card.dark .lex-tone-btn,
+      .lex-card.dark .lex-btn,
+      .lex-card.dark .lex-followup input,
+      .lex-card.dark .lex-alt,
+      .lex-card.dark .lex-source {
+        background: #242424;
+        color: #e4e4e2;
+        border-color: #363636;
+      }
+      .lex-card.dark .lex-btn:hover,
+      .lex-card.dark .lex-icon-btn:hover { background: #2f2f2f; color: #ffffff; }
+      .lex-card.dark .lex-btn-primary { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+      .lex-card.dark .lex-icon-btn.active { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+      .lex-card.dark .lex-translation,
+      .lex-card.dark .lex-note strong,
+      .lex-card.dark .lex-source-title { color: #f5f5f4; }
+      .lex-card.dark .lex-explain,
+      .lex-card.dark .lex-ocr-box { background: #222222; border-color: #303030; color: #d8d8d6; }
+      .lex-card.dark .lex-note { color: #c8c8c5; border-inline-start-color: #6d28d9; }
+      .lex-card.dark .lex-tag { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
+      .lex-card.dark .lex-followup { background: #191919; border-color: #2f2f2f; }
+      .lex-card.dark .lex-followup-ans { background: rgba(124, 58, 237, 0.18); border-color: #5b21b6; color: #ede9fe; }
+      .lex-card.dark .lex-inline-code { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+      .lex-card.dark .lex-skel { background: linear-gradient(90deg, #252525 25%, #303030 50%, #252525 75%); background-size: 200% 100%; }
+
+      /* Shimmer Skeleton */
+      .lex-skel-wrap { display: flex; flex-direction: column; gap: 9px; padding: 4px 0; }
+      .lex-skel {
+        height: 12px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #f0efec 25%, #e5e4e0 50%, #f0efec 75%);
+        background-size: 200% 100%;
+        animation: lexShimmer 1.2s ease-in-out infinite;
+      }
+      .lex-skel.lg { height: 18px; width: 88%; }
+      .lex-skel.md { width: 72%; }
+      .lex-skel.box { height: 52px; border-radius: 8px; }
+      @keyframes lexShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+      .lex-photo-thumb { cursor: zoom-in; transition: max-height 0.18s ease; }
+      .lex-photo-thumb.zoomed { max-height: 360px; cursor: zoom-out; }
 
       .lex-head {
         display: flex;
@@ -534,11 +623,15 @@
     cardEl.className = "lex-card";
     cardEl.innerHTML = `
       <div class="lex-head" id="lexDragBar">
-        <div class="lex-brand">${LOGO_SVG}<span>Lexora</span></div>
+        <div class="lex-brand">
+          <button class="lex-icon-btn" id="lexBackBtn" title="Previous" style="display:none;">←</button>
+          ${LOGO_SVG}<span>Lexora</span>
+        </div>
         <div class="lex-head-controls">
           <select class="lex-select" id="lexLangSelect">
             ${LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join("")}
           </select>
+          <button class="lex-icon-btn" id="lexThemeBtn" title="Toggle theme">☾</button>
           <button class="lex-icon-btn" id="lexFontBtn">Aa</button>
           <button class="lex-icon-btn" id="lexPinBtn">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>
@@ -624,6 +717,7 @@
     document.documentElement.appendChild(host);
 
     applyLocalization();
+    applyTheme();
     wireControls();
     wireSnipOverlay();
   }
@@ -692,6 +786,27 @@
       cardEl.style.width = "";
       cardEl.classList.toggle("wide", isWide);
       shadow.getElementById("lexWideBtn").classList.toggle("active", isWide);
+    });
+
+    shadow.getElementById("lexThemeBtn").addEventListener("click", () => {
+      themePref = isDarkResolved() ? "light" : "dark";
+      applyTheme();
+      safeSend({ type: "LEXORA_SAVE_SETTINGS", payload: { theme: themePref } });
+    });
+
+    shadow.getElementById("lexBackBtn").addEventListener("click", () => {
+      if (cardHistoryIndex > 0) {
+        cardHistoryIndex -= 1;
+        const snap = cardHistory[cardHistoryIndex];
+        if (snap) {
+          currentSelectionText = snap.text;
+          currentMode = snap.mode;
+          syncTabUI();
+          if (snap.mode === "search") renderSearchResult({ ...snap.result, cached: true });
+          else renderTextResult({ ...snap.result, cached: true });
+          shadow.getElementById("lexBackBtn").style.display = cardHistoryIndex > 0 ? "inline-flex" : "none";
+        }
+      }
     });
 
     shadow.getElementById("lexFontBtn").addEventListener("click", () => {
@@ -1033,10 +1148,27 @@
 
   function showLoading(label) {
     shadow.getElementById("lexBody").innerHTML = `
-      <div class="lex-loading">
-        <div class="lex-spinner"></div>
-        <span>${esc(label)}</span>
+      <div class="lex-skel-wrap">
+        <div class="lex-loading" style="padding:2px 0 4px;">
+          <div class="lex-spinner"></div>
+          <span>${esc(label)}</span>
+        </div>
+        <div class="lex-skel lg"></div>
+        <div class="lex-skel md"></div>
+        <div class="lex-skel box"></div>
       </div>`;
+  }
+
+  function pushCardHistory(mode, text, result) {
+    if (!text || !result) return;
+    const prev = cardHistory[cardHistoryIndex];
+    if (prev && prev.text === text && prev.mode === mode) return;
+    cardHistory.splice(cardHistoryIndex + 1);
+    cardHistory.push({ mode, text, result });
+    if (cardHistory.length > 15) cardHistory.shift();
+    cardHistoryIndex = cardHistory.length - 1;
+    const btn = shadow?.getElementById("lexBackBtn");
+    if (btn) btn.style.display = cardHistoryIndex > 0 ? "inline-flex" : "none";
   }
 
   function updateQuotaFooter(usage) {
@@ -1127,6 +1259,7 @@
         updateQuotaFooter(resp?.usage);
         if (!resp || resp.error) return showError(resp);
         cacheSet(cacheKey, resp.result);
+        pushCardHistory(currentMode, currentSelectionText, resp.result);
         renderTextResult(resp.result);
       }
     );
@@ -1177,6 +1310,7 @@
       updateQuotaFooter(resp?.usage);
       if (!resp || resp.error) return showError(resp);
       cacheSet(cacheKey, resp.result);
+      pushCardHistory("search", currentSelectionText, resp.result);
       renderSearchResult(resp.result);
     });
   }
@@ -1228,10 +1362,20 @@
             ${r.extracted_text ? `<button class="lex-btn" id="lexCopyOcrBtn">${esc(t("btn_copy_ocr"))}</button>` : ""}
             ${r.extracted_text ? `<button class="lex-btn" id="lexSearchOcrBtn">${esc(t("btn_search_ocr"))}</button>` : ""}
             <button class="lex-btn" id="lexResnipBtn">${esc(t("btn_resnip"))}</button>
+            ${r.image_preview ? `<button class="lex-btn" id="lexDownloadSnipBtn">PNG</button>` : ""}
             <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
           </div>`;
 
         wireResultActions(r);
+        shadow.querySelector(".lex-photo-thumb")?.addEventListener("click", (e) => {
+          e.target.classList.toggle("zoomed");
+        });
+        shadow.getElementById("lexDownloadSnipBtn")?.addEventListener("click", () => {
+          const a = document.createElement("a");
+          a.href = r.image_preview;
+          a.download = `lexora-snip-${Date.now()}.png`;
+          a.click();
+        });
         shadow.getElementById("lexCopyOcrBtn")?.addEventListener("click", (e) => {
           navigator.clipboard.writeText(r.extracted_text || "");
           e.target.textContent = t("btn_copied");
@@ -1405,13 +1549,17 @@
     floatingEnabled = s.floatingEnabled !== false;
     snipActionMenuEnabled = s.snipActionMenu !== false;
     isLargeFont = s.fontScale === "large";
+    themePref = s.theme || "auto";
     disabledDomains = Array.isArray(s.disabledDomains) ? s.disabledDomains : [];
     if (s.uiLang && s.uiLang !== "auto") {
       uiLang = s.uiLang;
     } else {
       uiLang = globalThis.lexoraDetectUiLang ? globalThis.lexoraDetectUiLang() : "en";
     }
-    if (shadow) applyLocalization();
+    if (shadow) {
+      applyLocalization();
+      applyTheme();
+    }
   }
 
   safeSend({ type: "LEXORA_GET_STATE" }, (res) => {

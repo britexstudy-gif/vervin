@@ -1,9 +1,24 @@
 // Layer 3: Thin Manifest V3 Service Worker Router
 import { LEXORA_CONFIG, PLANS } from "./core/config.js";
 import { buildUsageSummary, checkQuota, getEffectiveKeys, getState, recordUsage } from "./core/storage.js";
-import { callLLM, listCerebrasModels, parseAIJson, stripThinking } from "./services/llm.js";
+import { callLLM, fetchWithTimeout, listCerebrasModels, parseAIJson, stripThinking } from "./services/llm.js";
 import { runWebSearch } from "./services/search.js";
 import { runVisionAnalysis } from "./services/vision.js";
+
+async function callWorkerEndpoint(path, body, licenseKey = "") {
+  const base = (LEXORA_CONFIG.SAAS_WORKER_URL || "").replace(/\/$/, "");
+  const res = await fetchWithTimeout(`${base}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(licenseKey ? { Authorization: `Bearer ${licenseKey}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Worker error (${res.status})`);
+  return data.result;
+}
 
 async function handleTextAnalyze(payload) {
   const text = String(payload.text || "").trim();
@@ -17,9 +32,25 @@ async function handleTextAnalyze(payload) {
   const quotaErr = checkQuota(settings, usage, phrases, text.length);
   if (quotaErr) return quotaErr;
 
+  if (LEXORA_CONFIG.SAAS_WORKER_URL) {
+    const result = await callWorkerEndpoint(
+      "/api/analyze",
+      { text, targetLang, mode, tone, deepExplain: plan.deepExplain },
+      settings.licenseKey
+    );
+    await recordUsage(usage, history, {
+      mode,
+      source: text.slice(0, 120),
+      translation: String(result.translation || "").slice(0, 140),
+      provider: result.provider || "Worker",
+      latency_ms: result.latency_ms || 0,
+    });
+    return { result, usage: buildUsageSummary(settings, usage, phrases) };
+  }
+
   const taskMap = {
-    quick: `Translate naturally into ${targetLang} and briefly explain the meaning and any idioms in plain ${targetLang}.`,
-    explain: `Translate into ${targetLang}, explain nuance, context, and register in ${targetLang}, list grammar/vocabulary notes, and suggest natural alternatives.`,
+    quick: `Translate naturally into ${targetLang} and briefly explain the meaning and any idioms in plain ${targetLang}. If the text is already written in ${targetLang}, do NOT just repeat it verbatim—instead give a clearer, simpler plain-language phrasing in "translation" and unpack any tricky terms, jargon, or idioms in "explanation" and "grammar_notes".`,
+    explain: `Translate into ${targetLang} (or clarify clearly if already in ${targetLang}), explain nuance, context, and register in ${targetLang}, list grammar/vocabulary notes, and suggest natural alternatives.`,
     rewrite: `Fix grammar, clarity, and phrasing in ${targetLang} using a ${tone} tone. Put the improved version in "translation", explain key edits in "grammar_notes", and offer alternatives.`,
   };
 
@@ -83,6 +114,22 @@ async function handleFollowup(payload) {
   const { settings, usage, phrases, history } = await getState();
   const quotaErr = checkQuota(settings, usage, phrases, question.length);
   if (quotaErr) return quotaErr;
+
+  if (LEXORA_CONFIG.SAAS_WORKER_URL) {
+    const result = await callWorkerEndpoint(
+      "/api/followup",
+      { question, contextText, previousTranslation, targetLang },
+      settings.licenseKey
+    );
+    await recordUsage(usage, history, {
+      mode: "followup",
+      source: question.slice(0, 120),
+      translation: String(result.answer || "").slice(0, 140),
+      provider: result.provider || "Worker",
+      latency_ms: result.latency_ms || 0,
+    });
+    return { result, usage: buildUsageSummary(settings, usage, phrases) };
+  }
 
   const llm = await callLLM(
     settings,
@@ -156,7 +203,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({
           settings: {
             ...settings,
-            hasDefaultCerebrasKey: Boolean(LEXORA_CONFIG.CEREBRAS_API_KEY),
+            hasDefaultCerebrasKey: Boolean(LEXORA_CONFIG.CEREBRAS_API_KEY || keys.hasLocalOverride),
             effectiveCerebrasMasked: keys.cerebrasKey ? `${keys.cerebrasKey.slice(0, 8)}••••` : "",
           },
           usage: buildUsageSummary(settings, usage, phrases),
@@ -185,7 +232,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const quotaErr = checkQuota(settings, usage, phrases, query.length);
         if (quotaErr) return sendResponse(quotaErr);
 
-        const result = await runWebSearch(settings, query, targetLang);
+        const result = LEXORA_CONFIG.SAAS_WORKER_URL
+          ? await callWorkerEndpoint("/api/search", { query, targetLang }, settings.licenseKey)
+          : await runWebSearch(settings, query, targetLang);
         await recordUsage(usage, history, {
           mode: "search",
           source: query.slice(0, 120),
@@ -201,7 +250,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const quotaErr = checkQuota(settings, usage, phrases, 0);
         if (quotaErr) return sendResponse(quotaErr);
 
-        const result = await runVisionAnalysis(settings, msg.payload || {});
+        const result = LEXORA_CONFIG.SAAS_WORKER_URL
+          ? await callWorkerEndpoint("/api/vision", msg.payload || {}, settings.licenseKey)
+          : await runVisionAnalysis(settings, msg.payload || {});
         await recordUsage(usage, history, {
           mode: "photo",
           source: (result.extracted_text || "Photo snip").slice(0, 120),

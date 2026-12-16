@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = {
   groqModel: LEXORA_CONFIG.GROQ_MODEL,
   provider: LEXORA_CONFIG.DEFAULT_PROVIDER,
   uiLang: "auto",
+  theme: "auto", // auto | light | dark
   targetLang: "English",
   tone: "Natural",
   floatingEnabled: true,
@@ -21,11 +22,30 @@ export const DEFAULT_SETTINGS = {
   licenseKey: "",
 };
 
+let localConfigCache = null;
+let localConfigLoaded = false;
+
+export async function loadLocalConfig() {
+  if (localConfigLoaded) return localConfigCache || {};
+  localConfigLoaded = true;
+  try {
+    const url = chrome.runtime.getURL("core/local.config.json");
+    const res = await fetch(url);
+    if (res.ok) {
+      localConfigCache = await res.json();
+    }
+  } catch {
+    localConfigCache = {};
+  }
+  return localConfigCache || {};
+}
+
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
 }
 
 export async function getState() {
+  await loadLocalConfig();
   const data = await chrome.storage.local.get(["settings", "usage", "phrases", "history", "cardRect"]);
   const rawSettings = data.settings || {};
   const settings = {
@@ -45,11 +65,13 @@ export async function getState() {
 }
 
 export function getEffectiveKeys(settings) {
+  const local = localConfigCache || {};
   return {
-    cerebrasKey: (settings.cerebrasApiKey || LEXORA_CONFIG.CEREBRAS_API_KEY || "").trim(),
-    cerebrasModel: (settings.cerebrasModel || LEXORA_CONFIG.CEREBRAS_MODEL || "inkling-2-mini").trim(),
-    groqKey: (settings.groqApiKey || LEXORA_CONFIG.GROQ_API_KEY || "").trim(),
-    groqModel: (settings.groqModel || LEXORA_CONFIG.GROQ_MODEL || "qwen/qwen3-32b").trim(),
+    cerebrasKey: (settings.cerebrasApiKey || local.CEREBRAS_API_KEY || LEXORA_CONFIG.CEREBRAS_API_KEY || "").trim(),
+    cerebrasModel: (settings.cerebrasModel || local.CEREBRAS_MODEL || LEXORA_CONFIG.CEREBRAS_MODEL || "inkling-2-mini").trim(),
+    groqKey: (settings.groqApiKey || local.GROQ_API_KEY || LEXORA_CONFIG.GROQ_API_KEY || "").trim(),
+    groqModel: (settings.groqModel || local.GROQ_MODEL || LEXORA_CONFIG.GROQ_MODEL || "qwen/qwen3-32b").trim(),
+    hasLocalOverride: Boolean(local.CEREBRAS_API_KEY || local.GROQ_API_KEY),
   };
 }
 

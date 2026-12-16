@@ -51,6 +51,8 @@ def test_classic_and_module_scripts():
     for html_path in [EXT / "popup.html", LANDING / "index.html"]:
         html = html_path.read_text(encoding="utf-8")
         for ref in re.findall(r"""(?:src|href)=["']([^"'#http][^"']*)["']""", html):
+            if ref == "local.config.js":
+                continue  # optional gitignored local override
             assert (html_path.parent / ref).exists(), f"Missing HTML ref in {html_path.relative_to(ROOT)}: {ref}"
 
     print("PASS classic scripts, ES imports & HTML asset links")
@@ -89,14 +91,20 @@ def test_i18n_parity():
 
 def test_no_leaked_secrets():
     secret_re = re.compile(r"(csk-[A-Za-z0-9]{12,}|gsk_[A-Za-z0-9]{12,}|sk_live_[A-Za-z0-9]{12,})")
+    local_only = {"local.config.json", "local.config.js"}
     checked = 0
     for folder in [EXT, LANDING, WORKER]:
         for p in folder.rglob("*"):
+            if p.name in local_only:
+                continue
             if p.is_file() and p.suffix in {".js", ".html", ".css", ".json", ".toml", ".md"}:
                 text = p.read_text(encoding="utf-8")
                 assert not secret_re.search(text), f"Potential secret found in {p.relative_to(ROOT)}"
                 checked += 1
-    print(f"PASS secret scan ({checked} source files clean)")
+    gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    assert "extension/core/local.config.json" in gitignore, "local.config.json must be gitignored"
+    assert "landing/local.config.js" in gitignore, "landing/local.config.js must be gitignored"
+    print(f"PASS secret scan ({checked} public source files clean, local configs gitignored)")
 
 
 def main():

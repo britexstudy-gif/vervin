@@ -4,3 +4,6 @@
 .vscode/
 *.zip
 node_modules/
+extension/core/local.config.json
+landing/local.config.js
+

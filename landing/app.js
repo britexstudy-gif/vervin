@@ -3,7 +3,9 @@
   const CEREBRAS_MODELS = ["inkling-2-mini", "inkling-2-small", "qwen-3.8-27b", "qwen-3-32b", "gpt-oss-120b"];
 
   function getCerebrasKey() {
-    return (localStorage.getItem("lexora_cerebras_key") || "").trim();
+    const stored = (localStorage.getItem("lexora_cerebras_key") || "").trim();
+    if (stored) return stored;
+    return (window.LEXORA_LOCAL_CONFIG?.CEREBRAS_API_KEY || "").trim();
   }
 
   const PRESETS = {

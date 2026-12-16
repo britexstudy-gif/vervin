@@ -19,6 +19,15 @@ function sendMsg(msg) {
   });
 }
 
+function applyTheme(themePref = "auto") {
+  const dark =
+    themePref === "dark" ||
+    (themePref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.body.classList.toggle("dark", dark);
+  const btn = $("#popupThemeBtn");
+  if (btn) btn.textContent = dark ? "☀" : "☾";
+}
+
 function applyLocalization() {
   const rtl = globalThis.lexoraIsRtl ? globalThis.lexoraIsRtl(uiLang) : false;
   $("#popupRoot").dir = rtl ? "rtl" : "ltr";
@@ -47,6 +56,8 @@ function renderState() {
       ? globalThis.lexoraDetectUiLang()
       : "en";
   applyLocalization();
+  applyTheme(settings.theme || "auto");
+  if ($("#themeSelect")) $("#themeSelect").value = settings.theme || "auto";
 
   $("#planBadge").textContent = usage.planBadge;
   $("#engineSub").textContent = usage.liveAI
@@ -462,6 +473,23 @@ async function init() {
     if (res.ok) state.settings = res.settings;
   });
 
+  $("#popupThemeBtn")?.addEventListener("click", async () => {
+    const next = document.body.classList.contains("dark") ? "light" : "dark";
+    const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { theme: next } });
+    if (res.ok) {
+      state.settings = res.settings;
+      renderState();
+    }
+  });
+
+  $("#themeSelect")?.addEventListener("change", async () => {
+    const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { theme: $("#themeSelect").value } });
+    if (res.ok) {
+      state.settings = res.settings;
+      renderState();
+    }
+  });
+
   $("#uiLangSelect").addEventListener("change", async () => {
     const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { uiLang: $("#uiLangSelect").value } });
     if (res.ok) {
@@ -486,6 +514,7 @@ async function init() {
       type: "LEXORA_SAVE_SETTINGS",
       payload: {
         uiLang: $("#uiLangSelect").value,
+        theme: $("#themeSelect")?.value || "auto",
         floatingEnabled: $("#floatingToggle").checked,
         snipActionMenu: $("#snipMenuToggle").checked,
         popupPinnedDefault: $("#pinnedDefaultToggle").checked,
