@@ -36,11 +36,13 @@ worker/                      # Optional Cloudflare Worker API (analyze, vision, 
 tests/verify.py              # Automated manifest, import, i18n parity & secret-safety test suite
 ```
 
-## Quick Start
+## Quick Start (Local Development)
 
-1. Open `chrome://extensions` → enable **Developer mode** → click **Load unpacked** → select `extension/`.
-2. Click the purple **Vervin** icon → **Controls** → paste your **Cerebras** (`inkling-2-mini`, with auto-fallback) or **Groq** API key.
-3. Highlight text (`Alt+L`) or snip any region on screen (`Alt+Shift+S`).
+1. Copy `extension/core/local.config.example.json` to `extension/core/local.config.json` (gitignored) and add your inference key.
+2. Open `chrome://extensions` → enable **Developer mode** → click **Load unpacked** → select `extension/`.
+3. Highlight any text (`Alt+L`) or snip any region on screen (`Alt+Shift+S`).
+
+See [founder/positioning.md](founder/positioning.md) for the positioning statement, brand system, pricing ladder, and 30-day launch plan.
 
 ## Production Edge Worker (Optional)
 

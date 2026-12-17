@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vervin — AI Translate, Explain, Search & Vision",
   "short_name": "Vervin",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Minimalist AI companion for Chrome. Translate, explain grammar, rewrite inline, search the web, and snip photos in one click.",
   "permissions": [
     "storage",

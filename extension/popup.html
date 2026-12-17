@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="app" id="popupRoot">
-    <!-- Slim Unified Header -->
+    <!-- Slim Consumer Header (zero developer jargon) -->
     <header class="header">
       <div class="brand">
         <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -23,11 +23,8 @@
           </defs>
         </svg>
         <div class="brand-meta">
-          <div class="brand-row">
-            <span class="brand-name">Vervin</span>
-            <span class="status-dot" id="statusDot" title="Engine status"></span>
-          </div>
-          <div class="brand-sub" id="engineSub">Cerebras · inkling-2-mini</div>
+          <div class="brand-name">Vervin</div>
+          <div class="brand-sub" id="statusSub">Ready</div>
         </div>
       </div>
 
@@ -42,19 +39,13 @@
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
           <span data-i18n="pill_snip">Snip</span>
         </button>
-        <button class="quota-chip" id="quickUpgradeBtn" title="Usage & Plans">
+        <button class="quota-chip" id="quickUpgradeBtn" title="Daily quota & plan">
           <span id="quotaNumbers">0/30</span>
           <span class="chip-sep">·</span>
           <span id="planBadge">Free</span>
         </button>
       </div>
     </header>
-
-    <!-- Slim Onboarding Bar (shown only when no API key is set) -->
-    <div id="onboardingBanner" class="onboard-bar hidden">
-      <span class="muted">Connect a Cerebras or Groq API key to activate Vervin.</span>
-      <button class="btn btn-primary btn-xs" id="onboardSetupBtn" data-i18n="btn_setup_key">Set API key</button>
-    </div>
 
     <!-- Segmented Pill Navigation -->
     <nav class="nav-seg">
@@ -74,12 +65,12 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         <span data-i18n="tab_saved">Saved</span>
       </button>
-      <button class="nav-tab" data-tab="settings" title="Controls">
+      <button class="nav-tab" data-tab="settings" title="Preferences">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
       </button>
     </nav>
 
-    <!-- TAB 1: UNIFIED TRANSLATE / EXPLAIN / REWRITE COMPOSER -->
+    <!-- TAB 1: UNIFIED COMPOSER -->
     <section class="panel" id="panel-translate">
       <div class="composer">
         <div class="composer-top">
@@ -103,7 +94,7 @@
       <div id="resultBox" class="result-wrap hidden"></div>
     </section>
 
-    <!-- TAB 2: LIVE WEB SEARCH -->
+    <!-- TAB 2: WEB SEARCH -->
     <section class="panel hidden" id="panel-search">
       <form id="searchForm" class="search-shell">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-ico"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -122,7 +113,7 @@
         </span>
         <div>
           <div class="snip-hero-title" data-i18n="btn_snip_region">Snip screen region (Alt+Shift+S)</div>
-          <div class="muted">Hold Shift while snipping to auto-lock any image</div>
+          <div class="muted">Hold Shift while dragging to snap onto any image</div>
         </div>
       </button>
 
@@ -135,14 +126,14 @@
       <div class="dropzone" id="photoDropzone">
         <input type="file" id="photoFileInput" accept="image/*" class="hidden" />
         <div class="label-strong" data-i18n="drop_title">Drop, paste (Cmd+V), or click to upload an image</div>
-        <div class="muted" data-i18n="drop_sub">Extract text, translate signs/screenshots, or explain charts</div>
+        <div class="muted" data-i18n="drop_sub">Extract text, translate screenshots, or explain charts</div>
       </div>
 
       <div id="photoError" class="error-box hidden"></div>
       <div id="photoResult" class="result-wrap hidden"></div>
     </section>
 
-    <!-- TAB 4: SEARCHABLE SAVED PHRASEBOOK -->
+    <!-- TAB 4: SAVED PHRASEBOOK -->
     <section class="panel hidden" id="panel-saved">
       <div class="saved-head">
         <input type="text" id="savedSearchInput" class="input" />
@@ -154,7 +145,7 @@
       <div id="phrasesList" class="list"></div>
     </section>
 
-    <!-- TAB 5: GROUPED SETTINGS, CONTROLS & BILLING -->
+    <!-- TAB 5: CLEAN CONSUMER PREFERENCES & PLANS (ZERO API KEY VIEW) -->
     <section class="panel hidden" id="panel-settings">
       <div class="settings-group">
         <div class="group-title" data-i18n="sec_controls">Comfort &amp; window controls</div>
@@ -168,6 +159,15 @@
             <option value="auto">Auto</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="defaultToneSelect">Rewrite tone</label>
+          <select id="defaultToneSelect" class="select-mini">
+            <option value="Natural">Natural</option>
+            <option value="Concise">Concise</option>
+            <option value="Formal">Formal</option>
+            <option value="Casual">Casual</option>
           </select>
         </div>
         <label class="setting-row check-row">
@@ -194,38 +194,10 @@
         <label class="setting-row check-row">
           <div>
             <div class="label-strong" data-i18n="ctrl_wide">Wide reading card</div>
-            <div class="muted" data-i18n="ctrl_wide_sub">Default to 500px layout for detailed notes</div>
+            <div class="muted" data-i18n="ctrl_wide_sub">Default to 530px layout for detailed notes</div>
           </div>
           <input type="checkbox" id="wideDefaultToggle" />
         </label>
-      </div>
-
-      <div class="settings-group">
-        <div class="group-title-row">
-          <span class="group-title" data-i18n="sec_model">Model &amp; API</span>
-          <button type="button" class="link" id="fetchModelsBtn" data-i18n="btn_check_models">Check available</button>
-        </div>
-        <div class="field">
-          <label for="cerebrasModel">Cerebras model</label>
-          <input type="text" id="cerebrasModel" class="input" value="inkling-2-mini" list="modelSuggestions" />
-          <datalist id="modelSuggestions">
-            <option value="inkling-2-mini"></option>
-            <option value="inkling-2-small"></option>
-            <option value="qwen-3.8-27b"></option>
-            <option value="qwen-3-32b"></option>
-            <option value="gpt-oss-120b"></option>
-          </datalist>
-          <div id="modelsListHint" class="muted"></div>
-        </div>
-        <div class="field">
-          <label for="cerebrasKey">Cerebras API key <span class="muted" id="cerebrasKeyHint"></span></label>
-          <input type="password" id="cerebrasKey" class="input" placeholder="csk-... (saved locally)" />
-        </div>
-        <div class="field">
-          <label for="groqKey">Groq fallback key (optional)</label>
-          <input type="password" id="groqKey" class="input" placeholder="gsk_..." />
-        </div>
-        <button class="btn btn-primary full" id="saveKeysBtn" data-i18n="btn_save_settings">Save controls &amp; model</button>
         <div id="saveStatus" class="status-msg"></div>
       </div>
 
@@ -241,7 +213,7 @@
         </div>
         <div id="plansList" class="stack"></div>
         <div class="license-row">
-          <input type="text" id="licenseInput" class="input" placeholder="VERVIN-PRO-2026" />
+          <input type="text" id="licenseInput" class="input" placeholder="Enter license key" />
           <button class="btn btn-secondary btn-xs" id="activateLicenseBtn">Apply</button>
         </div>
         <div id="licenseMsg" class="muted"></div>

@@ -1258,12 +1258,10 @@
   function showError(resp) {
     const body = shadow.getElementById("vvBody");
     const isQuota = resp?.code === "LIMIT_REACHED" || resp?.code === "CHAR_LIMIT_EXCEEDED";
-    const isNoKey = resp?.code === "NO_API_KEY";
     body.innerHTML = `
       <div class="vv-error">
-        <div>${esc(resp?.error || "Request failed.")}</div>
+        <div>${esc(resp?.error || "Could not complete request. Please try again.")}</div>
         ${isQuota ? `<button class="vv-btn vv-btn-primary" id="vvInlineUpgrade">${esc(t("btn_upgrade"))}</button>` : ""}
-        ${isNoKey ? `<button class="vv-btn vv-btn-primary" id="vvInlineUpgrade">${esc(t("btn_setup_key"))}</button>` : ""}
       </div>`;
     shadow.getElementById("vvInlineUpgrade")?.addEventListener("click", () => {
       safeSend({ type: "VERVIN_OPEN_POPUP_UPGRADE" });
@@ -1272,7 +1270,7 @@
 
   function renderTextResult(r) {
     lastResultText = r.translation || "";
-    shadow.getElementById("vvLatencyFoot").textContent = `${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${r.model || ""}`;
+    shadow.getElementById("vvLatencyFoot").textContent = r.cached ? "cached" : `${r.latency_ms || 0} ms`;
 
     const notesHtml = (r.grammar_notes || [])
       .map((n) => `<div class="vv-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
@@ -1314,7 +1312,7 @@
 
   function renderSearchResult(r) {
     lastResultText = r.summary || "";
-    shadow.getElementById("vvLatencyFoot").textContent = `${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${r.model || ""}`;
+    shadow.getElementById("vvLatencyFoot").textContent = r.cached ? "cached" : `${r.latency_ms || 0} ms`;
 
     const pointsHtml = (r.key_points || []).map((pt) => `<div class="vv-note">${fmt(pt)}</div>`).join("");
     const sourcesHtml = (r.sources || [])
@@ -1414,7 +1412,7 @@
         const r = resp.result;
         lastResultText = r.translation || r.extracted_text || r.explanation || "";
         currentSelectionText = r.extracted_text || currentSelectionText || "Snipped photo";
-        shadow.getElementById("vvLatencyFoot").textContent = `${r.latency_ms || 0} ms · ${r.model || ""}`;
+        shadow.getElementById("vvLatencyFoot").textContent = `${r.latency_ms || 0} ms`;
 
         if (currentSnipMode === "ocr" && (r.extracted_text || r.translation)) {
           navigator.clipboard.writeText(r.extracted_text || r.translation).catch(() => {});

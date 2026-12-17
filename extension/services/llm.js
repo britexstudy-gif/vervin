@@ -87,8 +87,8 @@ function buildCandidates(settings) {
 export async function callLLM(settings, messages, maxTokens = 1600) {
   const candidates = buildCandidates(settings);
   if (!candidates.length) {
-    const err = new Error("Connect a Cerebras or Groq API key in Vervin Settings to get started.");
-    err.code = "NO_API_KEY";
+    const err = new Error("Vervin service is currently unavailable. Configure your local config or edge worker.");
+    err.code = "SERVICE_UNAVAILABLE";
     throw err;
   }
 

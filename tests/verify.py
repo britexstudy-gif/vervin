@@ -107,11 +107,22 @@ def test_no_leaked_secrets():
     print(f"PASS secret scan ({checked} public source files clean, local configs gitignored)")
 
 
+def test_consumer_ui_clean():
+    # Ensure user-facing UI never exposes raw developer API key inputs or model jargon
+    forbidden = ["Cerebras API key", "Groq fallback key", "inkling-2-mini", "qwen-3.8"]
+    for p in [EXT / "popup.html", LANDING / "index.html"]:
+        text = p.read_text(encoding="utf-8")
+        for term in forbidden:
+            assert term.lower() not in text.lower(), f"Developer jargon '{term}' leaked into {p.relative_to(ROOT)}"
+    print("PASS consumer UI check (zero API key views or raw model jargon)")
+
+
 def main():
     test_manifest_and_assets()
     test_classic_and_module_scripts()
     test_i18n_parity()
     test_no_leaked_secrets()
+    test_consumer_ui_clean()
     print("ALL TESTS PASSED")
 
 

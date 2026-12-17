@@ -65,12 +65,8 @@ function renderState() {
   applyLocalization();
   applyTheme(settings.theme || "auto");
 
-  $("#statusDot").classList.toggle("live", Boolean(usage.liveAI));
   $("#planBadge").textContent = usage.planBadge;
-  $("#engineSub").textContent = usage.liveAI
-    ? `Cerebras · ${usage.activeModel || "inkling-2-mini"}`
-    : "No API key configured";
-  $("#onboardingBanner").classList.toggle("hidden", Boolean(usage.liveAI));
+  $("#statusSub").textContent = `${usage.remainingToday} lookups left today`;
 
   if (currentTabDomain) {
     const paused = (settings.disabledDomains || []).includes(currentTabDomain);
@@ -88,15 +84,11 @@ function renderState() {
   $("#targetLang").value = settings.targetLang || "English";
   $("#uiLangSelect").value = settings.uiLang || "auto";
   $("#themeSelect").value = settings.theme || "auto";
+  $("#defaultToneSelect").value = settings.tone || "Natural";
   $("#floatingToggle").checked = settings.floatingEnabled !== false;
   $("#snipMenuToggle").checked = settings.snipActionMenu !== false;
   $("#pinnedDefaultToggle").checked = Boolean(settings.popupPinnedDefault);
   $("#wideDefaultToggle").checked = Boolean(settings.popupWideDefault);
-  $("#cerebrasModel").value = settings.cerebrasModel || "inkling-2-mini";
-  $("#cerebrasKey").value = settings.cerebrasApiKey || "";
-  $("#groqKey").value = settings.groqApiKey || "";
-  $("#cerebrasKeyHint").textContent =
-    settings.hasDefaultCerebrasKey && !settings.cerebrasApiKey ? `(active: ${settings.effectiveCerebrasMasked})` : "";
 
   updateCharCounter();
   renderPhrases(phrases, usage);
@@ -164,7 +156,7 @@ function renderPlans(plans, currentPlan) {
         ? "Current plan"
         : p.id === "free"
         ? "Switch to Starter"
-        : `Upgrade to ${p.name} ($${price}/mo)`;
+        : `Choose ${p.name} ($${price}/mo)`;
       return `
         <div class="plan-card ${p.id === "pro" ? "pro" : ""}">
           <div class="plan-top">
@@ -212,7 +204,7 @@ async function runTranslate() {
 
   const res = await sendMsg({
     type: "VERVIN_ANALYZE",
-    payload: { text, targetLang, mode: activeMode, tone: "Natural" },
+    payload: { text, targetLang, mode: activeMode, tone: state?.settings?.tone || "Natural" },
   });
   if (reqId !== popupRequestId) return;
 
@@ -317,7 +309,7 @@ async function runWebSearch(e) {
   box.innerHTML = `
     <div class="res-top">
       <span class="res-tag">${esc(t("tab_search"))}</span>
-      <span class="muted mono">${r.latency_ms}ms · ${esc(r.model || "")}</span>
+      <span class="muted mono">${r.latency_ms}ms</span>
     </div>
     <div class="res-trans" style="font-size:13.5px; font-weight:500;">${fmt(r.summary)}</div>
     ${pts}
@@ -331,7 +323,7 @@ async function triggerScreenSnip() {
     window.close();
   } else {
     switchTab("photo");
-    $("#photoError").textContent = "Open a standard webpage tab to snip on screen, or drop/paste an image below.";
+    $("#photoError").textContent = "Open any webpage tab to snip on screen, or drop an image below.";
     $("#photoError").classList.remove("hidden");
   }
 }
@@ -402,6 +394,17 @@ function exportPhrasesCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+async function autoSavePrefs(patch) {
+  const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: patch });
+  if (res.ok) {
+    state.settings = res.settings;
+    state.usage = res.usage;
+    renderState();
+    $("#saveStatus").textContent = t("settings_saved");
+    setTimeout(() => ($("#saveStatus").textContent = ""), 1400);
+  }
+}
+
 async function init() {
   $("#targetLang").innerHTML = LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join("");
   const uiOpts = [{ code: "auto", label: "Auto" }, ...(globalThis.VERVIN_UI_LANGS || [])];
@@ -427,10 +430,6 @@ async function init() {
     switchTab("settings");
     $("#billingAnchor").scrollIntoView({ behavior: "smooth" });
   });
-  $("#onboardSetupBtn")?.addEventListener("click", () => {
-    switchTab("settings");
-    $("#cerebrasKey")?.focus();
-  });
 
   $("#siteToggleBtn")?.addEventListener("click", async () => {
     if (!currentTabDomain) return;
@@ -441,22 +440,20 @@ async function init() {
     }
   });
 
-  $("#popupThemeBtn").addEventListener("click", async () => {
+  $("#popupThemeBtn").addEventListener("click", () => {
     const next = document.body.classList.contains("dark") ? "light" : "dark";
-    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { theme: next } });
-    if (res.ok) {
-      state.settings = res.settings;
-      renderState();
-    }
+    autoSavePrefs({ theme: next });
   });
 
-  $("#themeSelect").addEventListener("change", async () => {
-    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { theme: $("#themeSelect").value } });
-    if (res.ok) {
-      state.settings = res.settings;
-      renderState();
-    }
-  });
+  // Auto-save every preference immediately (macOS/Notion instant-apply feel — no Save button clutter!)
+  $("#uiLangSelect").addEventListener("change", () => autoSavePrefs({ uiLang: $("#uiLangSelect").value }));
+  $("#themeSelect").addEventListener("change", () => autoSavePrefs({ theme: $("#themeSelect").value }));
+  $("#defaultToneSelect").addEventListener("change", () => autoSavePrefs({ tone: $("#defaultToneSelect").value }));
+  $("#floatingToggle").addEventListener("change", () => autoSavePrefs({ floatingEnabled: $("#floatingToggle").checked }));
+  $("#snipMenuToggle").addEventListener("change", () => autoSavePrefs({ snipActionMenu: $("#snipMenuToggle").checked }));
+  $("#pinnedDefaultToggle").addEventListener("change", () => autoSavePrefs({ popupPinnedDefault: $("#pinnedDefaultToggle").checked }));
+  $("#wideDefaultToggle").addEventListener("change", () => autoSavePrefs({ popupWideDefault: $("#wideDefaultToggle").checked }));
+  $("#targetLang").addEventListener("change", () => autoSavePrefs({ targetLang: $("#targetLang").value }));
 
   $("#headerSnipBtn").addEventListener("click", triggerScreenSnip);
   $("#snipRegionBtn").addEventListener("click", triggerScreenSnip);
@@ -499,54 +496,6 @@ async function init() {
     if (item) {
       switchTab("photo");
       readImageFile(item.getAsFile());
-    }
-  });
-
-  $("#targetLang").addEventListener("change", async () => {
-    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { targetLang: $("#targetLang").value } });
-    if (res.ok) state.settings = res.settings;
-  });
-
-  $("#uiLangSelect").addEventListener("change", async () => {
-    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { uiLang: $("#uiLangSelect").value } });
-    if (res.ok) {
-      state.settings = res.settings;
-      renderState();
-    }
-  });
-
-  $("#fetchModelsBtn").addEventListener("click", async () => {
-    $("#modelsListHint").textContent = "Checking Cerebras models...";
-    const res = await sendMsg({ type: "VERVIN_LIST_MODELS" });
-    if (res.ok && res.models?.length) {
-      $("#modelsListHint").textContent = `Available: ${res.models.join(", ")}`;
-      $("#modelSuggestions").innerHTML = res.models.map((m) => `<option value="${esc(m)}"></option>`).join("");
-    } else {
-      $("#modelsListHint").textContent = res.error || "Could not fetch model list.";
-    }
-  });
-
-  $("#saveKeysBtn").addEventListener("click", async () => {
-    const res = await sendMsg({
-      type: "VERVIN_SAVE_SETTINGS",
-      payload: {
-        uiLang: $("#uiLangSelect").value,
-        theme: $("#themeSelect").value,
-        floatingEnabled: $("#floatingToggle").checked,
-        snipActionMenu: $("#snipMenuToggle").checked,
-        popupPinnedDefault: $("#pinnedDefaultToggle").checked,
-        popupWideDefault: $("#wideDefaultToggle").checked,
-        cerebrasModel: $("#cerebrasModel").value.trim() || "inkling-2-mini",
-        cerebrasApiKey: $("#cerebrasKey").value.trim(),
-        groqApiKey: $("#groqKey").value.trim(),
-      },
-    });
-    if (res.ok) {
-      state.settings = res.settings;
-      state.usage = res.usage;
-      renderState();
-      $("#saveStatus").textContent = t("settings_saved");
-      setTimeout(() => ($("#saveStatus").textContent = ""), 2000);
     }
   });
 

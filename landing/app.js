@@ -2,9 +2,7 @@
   const CEREBRAS_URL = "https://api.cerebras.ai/v1/chat/completions";
   const CEREBRAS_MODELS = ["inkling-2-mini", "inkling-2-small", "qwen-3.8-27b", "qwen-3-32b", "gpt-oss-120b"];
 
-  function getCerebrasKey() {
-    const stored = (localStorage.getItem("vervin_cerebras_key") || "").trim();
-    if (stored) return stored;
+  function getLocalKey() {
     return (window.VERVIN_LOCAL_CONFIG?.CEREBRAS_API_KEY || "").trim();
   }
 
@@ -16,7 +14,7 @@
       translation: "That's life, but you have to strike while the iron is hot.",
       pronunciation: "seh lah vee, meh eel foh bah-truh luh fehr pahn-dahn keel eh shoh",
       tone: "Idiomatic",
-      explanation: "Pairs two classic French expressions—accepting setbacks calmly while urging immediate action before an opportunity passes.",
+      explanation: "Pairs two French expressions—accepting setbacks calmly while urging immediate action before an opportunity passes.",
       grammar_notes: [
         { term: "il faut + infinitive", note: "Impersonal form meaning 'one must' or 'you have to'." },
         { term: "battre le fer pendant qu'il est chaud", note: "Idiom matching 'strike while the iron is hot'." },
@@ -43,7 +41,7 @@
       ],
     },
     grammar: {
-      title: "Draft email polish",
+      title: "Draft email rewrite",
       text: "We was gonna shipped the update yesterday but the api keep throwing weird timeout errors.",
       detected_language: "English",
       translation: "We planned to ship the update yesterday, but the API kept throwing unexpected timeout errors.",
@@ -59,24 +57,29 @@
       ],
     },
     search: {
-      title: "Live web lookup",
-      text: "What is Cerebras wafer-scale engine inference?",
+      title: "Cited web lookup",
+      text: "What is spaced repetition for language learning?",
       detected_language: "Web Search",
-      translation: "Cerebras uses a single dinner-plate-sized wafer-scale chip (WSE) with massive on-chip SRAM to run LLM inference at thousands of tokens per second without off-chip memory bottlenecks.",
+      translation: "Spaced repetition schedules vocabulary reviews at widening intervals—right before you forget a word—which strengthens long-term memory with less study time [1].",
       pronunciation: "",
       tone: "Cited summary",
-      explanation: "Click Run Vervin to query live Wikipedia/web snippets and synthesize an answer with Cerebras.",
-      grammar_notes: [],
+      explanation: "Vervin pulls live web sources and pairs them with a concise summary inside the same floating card.",
+      grammar_notes: [
+        { term: "Active recall", note: "Testing yourself on a phrase strengthens retention far more than re-reading." },
+      ],
       alternatives: [],
+      sources: [
+        { title: "Spaced repetition — Wikipedia", url: "https://en.wikipedia.org/wiki/Spaced_repetition" },
+      ],
     },
     photo: {
-      title: "Quick photo vision",
+      title: "Photo snip OCR",
       text: "",
       detected_language: "Photo Vision",
-      translation: "Upload or paste any screenshot, foreign menu, slide, or chart on the left.",
+      translation: "Drop an image on the left or click 'Load sample Japanese menu' to preview photo OCR and translation.",
       pronunciation: "",
-      tone: "Multimodal",
-      explanation: "Vervin sends your cropped image directly to Cerebras Inkling 2 vision to extract text, translate it, and explain what it means.",
+      tone: "Visual OCR",
+      explanation: "In Chrome, press Alt+Shift+S to drag over any slide, chart, PDF, or menu and pick Translate, Explain, Copy OCR, or Ask.",
       grammar_notes: [],
       alternatives: [],
     },
@@ -91,10 +94,10 @@
       yearly: 0,
       license: null,
       features: [
-        "30 requests per day",
+        "30 lookups per day",
         "Up to 600 characters per selection",
         "Translate, explain, web search & photo snip",
-        "20 saved items",
+        "25 saved phrases",
       ],
     },
     {
@@ -105,11 +108,11 @@
       yearly: 7,
       license: "VERVIN-PRO-2026",
       features: [
-        "500 requests per day",
+        "500 lookups per day",
         "Up to 4,000 characters per selection",
-        "Deep grammar notes, 3 tone rewrites & follow-ups",
-        "Unlimited photo vision & live web search",
-        "1,000 saved items",
+        "Full grammar notes, 3 tone rewrites & follow-ups",
+        "Unlimited photo snipping & cited web search",
+        "1,000 saved phrases + CSV / Anki export",
       ],
     },
     {
@@ -120,10 +123,10 @@
       yearly: 19,
       license: "VERVIN-POWER-2026",
       features: [
-        "3,000 requests per day",
+        "3,000 lookups per day",
         "Up to 10,000 characters per selection",
-        "Priority Cerebras Inkling 2 & Groq routing",
-        "10,000 saved items",
+        "Priority response queue",
+        "10,000 saved phrases",
       ],
     },
   ];
@@ -171,12 +174,9 @@
       .replace(/\n/g, "<br/>");
   }
 
-  async function callCerebras(messages) {
-    const apiKey = getCerebrasKey();
-    if (!apiKey) {
-      throw new Error("Add your Cerebras API key via the API Key button above to test live");
-    }
-    let lastErr = "API error";
+  async function callBackend(messages) {
+    const apiKey = getLocalKey();
+    if (!apiKey) return null;
     for (const model of CEREBRAS_MODELS) {
       const t0 = performance.now();
       const ctrl = new AbortController();
@@ -189,19 +189,15 @@
           body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 1500 }),
         });
         clearTimeout(timer);
-        if (!res.ok) {
-          lastErr = `${model} (${res.status})`;
-          continue;
-        }
+        if (!res.ok) continue;
         const data = await res.json();
         const raw = stripThink(data?.choices?.[0]?.message?.content || "");
-        return { raw, model, latency_ms: Math.round(performance.now() - t0) };
-      } catch (e) {
+        return { raw, latency_ms: Math.round(performance.now() - t0) };
+      } catch {
         clearTimeout(timer);
-        lastErr = e.name === "AbortError" ? "Timeout" : e.message;
       }
     }
-    throw new Error(lastErr);
+    return null;
   }
 
   function renderResult(r, targetLang) {
@@ -210,9 +206,7 @@
         ? r.detected_language
         : `${r.detected_language || "Auto"} → ${targetLang}`;
     $("#demoToneTag").textContent = r.tone || "";
-    $("#demoSpeedTag").textContent = r.latency_ms
-      ? `${r.latency_ms} ms · ${r.model || "inkling-2-mini"}`
-      : "Cerebras · inkling-2-mini";
+    $("#demoSpeedTag").textContent = r.latency_ms ? `${r.latency_ms} ms` : "Instant";
 
     $("#demoTranslation").innerHTML = fmtRich(r.translation || "");
     $("#demoPron").textContent = r.pronunciation || "";
@@ -252,21 +246,18 @@
     const targetLang = $("#demoTargetLang").value;
     const btn = $("#demoRunBtn");
     btn.disabled = true;
-    btn.textContent = "Running...";
+    btn.textContent = "Working...";
 
     try {
       if (mode === "photo") {
         if (!uploadedPhotoDataUrl) {
-          $("#demoStatusText").textContent = "Drop or upload an image first.";
-          btn.disabled = false;
-          btn.textContent = "Run Vervin";
+          $("#demoStatusText").textContent = "Load a sample or drop an image first.";
           return;
         }
-        $("#demoStatusText").textContent = "Reading image with Cerebras vision...";
-        const llm = await callCerebras([
+        const llm = await callBackend([
           {
             role: "system",
-            content: 'Return ONLY JSON: {"detected_language":"Photo Vision","translation":"main translation or summary","explanation":"2 concise sentences","grammar_notes":[{"term":"Detected text","note":"..."}]}\n/no_think',
+            content: 'Return ONLY JSON: {"detected_language":"Photo Vision","translation":"","explanation":"","grammar_notes":[{"term":"Detected text","note":""}]}\n/no_think',
           },
           {
             role: "user",
@@ -276,15 +267,15 @@
             ],
           },
         ]);
-        const parsed = safeParseJson(llm.raw, { detected_language: "Photo Vision", explanation: "" });
-        parsed.latency_ms = llm.latency_ms;
-        parsed.model = llm.model;
-        renderResult(parsed, targetLang);
-        $("#demoStatusText").textContent = `Done in ${llm.latency_ms} ms (${llm.model})`;
+        if (llm) {
+          const parsed = safeParseJson(llm.raw, { detected_language: "Photo Vision", explanation: "" });
+          parsed.latency_ms = llm.latency_ms;
+          renderResult(parsed, targetLang);
+          $("#demoStatusText").textContent = `Translated in ${llm.latency_ms} ms`;
+        }
       } else if (mode === "search") {
         const q = $("#demoInput").value.trim();
         if (!q) return;
-        $("#demoStatusText").textContent = "Fetching live web sources...";
         let sources = [];
         try {
           const w = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`);
@@ -296,44 +287,56 @@
           }));
         } catch {}
 
-        const llm = await callCerebras([
+        const llm = await callBackend([
           {
             role: "system",
-            content: `Return ONLY JSON: {"detected_language":"Web Search","tone":"Cited summary","translation":"2-3 crisp sentences in ${targetLang} with [1] citations","explanation":"","grammar_notes":[{"term":"Key fact","note":"..."}]}\n/no_think`,
+            content: `Return ONLY JSON: {"detected_language":"Web Search","tone":"Cited summary","translation":"2-3 crisp sentences in ${targetLang} with [1] citations","explanation":"","grammar_notes":[{"term":"Key point","note":"..."}]}\n/no_think`,
           },
           {
             role: "user",
             content: `Query: ${q}\nSources:\n${sources.map((s, i) => `[${i + 1}] ${s.title}: ${s.snippet}`).join("\n")}`,
           },
         ]);
-        const parsed = safeParseJson(llm.raw, { detected_language: "Web Search", tone: "Cited summary" });
-        parsed.sources = sources;
-        parsed.latency_ms = llm.latency_ms;
-        parsed.model = llm.model;
-        renderResult(parsed, targetLang);
-        $("#demoStatusText").textContent = `Searched & synthesized in ${llm.latency_ms} ms`;
+        if (llm) {
+          const parsed = safeParseJson(llm.raw, { detected_language: "Web Search", tone: "Cited summary" });
+          parsed.sources = sources;
+          parsed.latency_ms = llm.latency_ms;
+          renderResult(parsed, targetLang);
+          $("#demoStatusText").textContent = `Answered in ${llm.latency_ms} ms`;
+        } else if (sources.length) {
+          renderResult({
+            detected_language: "Web Search",
+            tone: "Live Wikipedia sources",
+            translation: sources[0].snippet || PRESETS.search.translation,
+            explanation: "Install the Chrome extension for full cited summaries on any selection.",
+            sources,
+          }, targetLang);
+          $("#demoStatusText").textContent = `${sources.length} live sources found`;
+        }
       } else {
         const text = $("#demoInput").value.trim();
         if (!text) return;
-        $("#demoStatusText").textContent = "Calling Cerebras...";
-        const llm = await callCerebras([
+        const llm = await callBackend([
           {
             role: "system",
             content: 'Return ONLY JSON: {"detected_language":"","translation":"","pronunciation":"","tone":"","explanation":"","grammar_notes":[{"term":"","note":""}],"alternatives":[{"label":"","text":""}]}\nInclude 2 concise grammar_notes and 2 alternatives.\n/no_think',
           },
           { role: "user", content: `Mode: ${mode}. Target language: ${targetLang}.\nText:\n"""${text}"""` },
         ]);
-        const parsed = safeParseJson(llm.raw, { detected_language: "Auto", explanation: "" });
-        parsed.latency_ms = llm.latency_ms;
-        parsed.model = llm.model;
-        renderResult(parsed, targetLang);
-        $("#demoStatusText").textContent = `Done in ${llm.latency_ms} ms (${llm.model})`;
+        if (llm) {
+          const parsed = safeParseJson(llm.raw, { detected_language: "Auto", explanation: "" });
+          parsed.latency_ms = llm.latency_ms;
+          renderResult(parsed, targetLang);
+          $("#demoStatusText").textContent = `Done in ${llm.latency_ms} ms`;
+        } else {
+          const match = Object.values(PRESETS).find((p) => p.text && p.text.toLowerCase() === text.toLowerCase());
+          if (match) renderResult(match, targetLang);
+          $("#demoStatusText").textContent = "Showing interactive sample";
+        }
       }
-    } catch (err) {
-      $("#demoStatusText").textContent = `Preview mode (${err.message})`;
     } finally {
       btn.disabled = false;
-      btn.textContent = "Run Vervin";
+      btn.textContent = "Translate selection";
     }
   }
 
@@ -352,7 +355,7 @@
           </div>
           <ul class="price-list">${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
           <button class="btn ${p.id === "pro" ? "btn-purple" : "btn-outline"} full" data-buy="${p.id}">
-            ${p.id === "free" ? "Get started free" : `Choose ${p.name}`}
+            ${p.id === "free" ? "Install Chrome extension" : `Choose ${p.name}`}
           </button>
         </div>`;
     }).join("");
@@ -376,12 +379,10 @@
     });
   }
 
-  // Sidebar preset switching
   $$(".sb-item").forEach((item) => {
     item.addEventListener("click", () => {
       $$(".sb-item").forEach((x) => x.classList.toggle("active", x === item));
-      const key = item.dataset.preset;
-      const p = PRESETS[key];
+      const p = PRESETS[item.dataset.preset];
       mode = item.dataset.mode || "quick";
       $("#docTitleCrumb").textContent = p.title;
       $("#docHeading").textContent = p.title;
@@ -404,7 +405,6 @@
   });
   $("#demoRunBtn").addEventListener("click", runDemo);
 
-  // Photo upload & paste in landing workspace
   const drop = $("#landingPhotoDrop");
   const fileIn = $("#landingPhotoFile");
   function handleFile(file) {
@@ -432,70 +432,6 @@
     if (imgItem) handleFile(imgItem.getAsFile());
   });
 
-  $$("#billingToggle .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      cycle = btn.dataset.cycle;
-      $$("#billingToggle .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      renderPricing();
-    });
-  });
-
-  $("#completeCheckoutBtn").addEventListener("click", () => {
-    if (!selectedPlan) return;
-    $("#completeCheckoutBtn").classList.add("hidden");
-    $("#issuedKeyText").textContent = selectedPlan.license;
-    $("#issuedKeyBox").classList.remove("hidden");
-  });
-  $("#copyIssuedKeyBtn").addEventListener("click", (e) => {
-    navigator.clipboard.writeText($("#issuedKeyText").textContent);
-    e.target.textContent = "Copied";
-  });
-  $$("[data-close]").forEach((btn) => {
-    btn.addEventListener("click", () => $(`#${btn.dataset.close}`).classList.add("hidden"));
-  });
-
-  const LANDING_I18N = {
-    en: {
-      cta: "Add to Chrome — Free",
-      demoBtn: "Try live workspace",
-      runBtn: "Run Vervin",
-      lead: "Select text, drag across any image, or search the live web from a controllable floating card—without leaving the page you are reading.",
-    },
-    ru: {
-      cta: "Установить в Chrome — Бесплатно",
-      demoBtn: "Открыть демо",
-      runBtn: "Запустить Vervin",
-      lead: "Выделяйте текст, вырезайте любую картинку с экрана или ищите в сети из управляемой плавающей карточки — не покидая вкладку.",
-    },
-    uz: {
-      cta: "Chrome'ga qo'shish — Bepul",
-      demoBtn: "Jonli sinab ko'rish",
-      runBtn: "Vervin'ni ishga tushirish",
-      lead: "Matnni belgilang, ekrandan rasm kesing yoki boshqariladigan suzuvchi oynadan internetda qidiring — sahifadan chiqmasdan.",
-    },
-    es: {
-      cta: "Añadir a Chrome — Gratis",
-      demoBtn: "Probar demo",
-      runBtn: "Ejecutar Vervin",
-      lead: "Selecciona texto, recorta cualquier imagen o busca en la web desde una tarjeta flotante controlable sin salir de tu pestaña.",
-    },
-    fr: {
-      cta: "Ajouter à Chrome — Gratuit",
-      demoBtn: "Essayer la démo",
-      runBtn: "Lancer Vervin",
-      lead: "Sélectionnez du texte, capturez n'importe quelle image ou cherchez sur le web depuis une fenêtre flottante sans quitter votre onglet.",
-    },
-  };
-
-  $("#landingUiLang")?.addEventListener("change", (e) => {
-    const loc = LANDING_I18N[e.target.value] || LANDING_I18N.en;
-    const ctas = $$(".hero-cta a");
-    if (ctas[0]) ctas[0].textContent = loc.cta;
-    if (ctas[1]) ctas[1].textContent = loc.demoBtn;
-    $(".hero-lead").textContent = loc.lead;
-    $("#demoRunBtn").textContent = loc.runBtn;
-  });
-
   $("#demoCopyBtn")?.addEventListener("click", (e) => {
     const txt = $("#demoTranslation").textContent || "";
     if (!txt) return;
@@ -505,7 +441,6 @@
   });
 
   $("#trySampleSnipBtn")?.addEventListener("click", () => {
-    // Render a crisp realistic Japanese cafe menu card to canvas as a sample snip image
     const c = document.createElement("canvas");
     c.width = 520;
     c.height = 240;
@@ -532,26 +467,79 @@
     syncModePanels();
     renderResult({
       detected_language: "Photo Vision",
-      tone: "Sample OCR + Translate",
+      tone: "OCR + Translation",
       translation: "Today's Special: Matcha Latte (Hot/Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included, Wi-Fi available.",
-      explanation: "Extracted Japanese menu text and translated each item cleanly. Click API Key above and Run Vervin to test live with Cerebras Inkling 2 vision.",
+      explanation: "Extracted the Japanese text directly from the image and translated each menu line cleanly.",
       grammar_notes: [
         { term: "本日のおすすめ", note: "Today's recommendation / house special." },
-        { term: "税込価格", note: "Tax-included price (no extra consumption tax added)." },
+        { term: "税込価格", note: "Tax-included price." },
       ],
     }, $("#demoTargetLang").value);
-    if (getCerebrasKey()) runDemo();
+    if (getLocalKey()) runDemo();
   });
 
-  $("#setDemoKeyBtn")?.addEventListener("click", () => {
-    const current = getCerebrasKey();
-    const entered = window.prompt("Enter your Cerebras API key (stored only in your browser localStorage):", current);
-    if (entered !== null) {
-      localStorage.setItem("vervin_cerebras_key", entered.trim());
-      $("#demoStatusText").textContent = entered.trim()
-        ? "Live Cerebras key saved locally"
-        : "Preview mode (no key set)";
-    }
+  $$("#billingToggle .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      cycle = btn.dataset.cycle;
+      $$("#billingToggle .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderPricing();
+    });
+  });
+
+  $("#completeCheckoutBtn").addEventListener("click", () => {
+    if (!selectedPlan) return;
+    $("#completeCheckoutBtn").classList.add("hidden");
+    $("#issuedKeyText").textContent = selectedPlan.license;
+    $("#issuedKeyBox").classList.remove("hidden");
+  });
+  $("#copyIssuedKeyBtn").addEventListener("click", (e) => {
+    navigator.clipboard.writeText($("#issuedKeyText").textContent);
+    e.target.textContent = "Copied";
+  });
+  $$("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => $(`#${btn.dataset.close}`).classList.add("hidden"));
+  });
+
+  const LANDING_I18N = {
+    en: {
+      cta: "Install Chrome extension",
+      demoBtn: "Try the demo",
+      runBtn: "Translate selection",
+      lead: "Highlight text or snip any image for instant translation, grammar notes, inline rewrites, and cited web search. Works inside Gmail, Notion, PDFs, and every tab.",
+    },
+    ru: {
+      cta: "Установить в Chrome",
+      demoBtn: "Открыть демо",
+      runBtn: "Перевести фрагмент",
+      lead: "Выделяйте текст или вырезайте картинку для мгновенного перевода, разбора грамматики, рерайта и поиска с источниками. Работает в Gmail, Notion, PDF и на любом сайте.",
+    },
+    uz: {
+      cta: "Chrome'ga o'rnatish",
+      demoBtn: "Demoni sinash",
+      runBtn: "Matnni tarjima qilish",
+      lead: "Matnni belgilang yoki rasm kesing — tezkor tarjima, grammatika izohi, qayta yozish va manbali qidiruv bir oynada. Gmail, Notion, PDF va har qanday saytda ishlaydi.",
+    },
+    es: {
+      cta: "Instalar en Chrome",
+      demoBtn: "Probar demo",
+      runBtn: "Traducir selección",
+      lead: "Resalta texto o recorta cualquier imagen para obtener traducción, notas de gramática, reescritura en línea y búsqueda con fuentes en Gmail, Notion, PDF y cualquier pestaña.",
+    },
+    fr: {
+      cta: "Installer sur Chrome",
+      demoBtn: "Essayer la démo",
+      runBtn: "Traduire la sélection",
+      lead: "Sélectionnez un texte ou capturez une image pour traduire, expliquer la grammaire, réécrire sur place et chercher des sources dans Gmail, Notion, PDF et chaque onglet.",
+    },
+  };
+
+  $("#landingUiLang")?.addEventListener("change", (e) => {
+    const loc = LANDING_I18N[e.target.value] || LANDING_I18N.en;
+    const ctas = $$(".hero-cta a");
+    if (ctas[0]) ctas[0].textContent = loc.cta;
+    if (ctas[1]) ctas[1].textContent = loc.demoBtn;
+    $(".hero-lead").textContent = loc.lead;
+    $("#demoRunBtn").textContent = loc.runBtn;
   });
 
   syncModePanels();

@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vervin — Translate, explain, search, and snip anything on the web.</title>
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>Vervin — Chrome Translator and Explainer</title>
+  <meta name="description" content="Highlight text or snip any image on the web for instant translation, grammar notes, inline rewrites, and cited web search. Free for 30 lookups a day." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -28,11 +31,10 @@
       </a>
 
       <nav class="nav-links">
-        <a href="#workspace">Demo</a>
-        <a href="#capabilities">Capabilities</a>
+        <a href="#demo">Demo</a>
+        <a href="#modes">Modes</a>
         <a href="#shortcuts">Shortcuts</a>
-        <a href="#install">Install</a>
-        <a href="#pricing">Pricing</a>
+        <a href="#pricing">Plans</a>
       </nav>
 
       <div class="nav-right">
@@ -43,44 +45,41 @@
           <option value="es">ES</option>
           <option value="fr">FR</option>
         </select>
-        <a href="#pricing" class="btn btn-ghost">Pricing</a>
-        <a href="#install" class="btn btn-ink">Get Chrome extension</a>
+        <a href="#install" class="btn btn-ink">Install Chrome extension</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Notion-style Editorial Hero -->
+    <!-- Hero: Plain category h1 + hard fact + 2 actions -->
     <section class="hero">
       <div class="container hero-wrap">
-        <div class="hero-kicker">Chrome extension · Cerebras Inkling 2</div>
+        <div class="hero-kicker">Chrome extension · 30 free lookups daily</div>
         <h1>
-          One quiet toolbar to<br />
-          <span class="serif-accent">translate, explain, search, and snip</span><br />
-          anything on the web.
+          Chrome translator and<br />
+          <span class="serif-accent">explainer</span> for every page.
         </h1>
         <p class="hero-lead">
-          Select text, drag across any image, or search the live web from a controllable floating card—without leaving the page you are reading.
+          Highlight text or snip any image for instant translation, grammar notes, inline rewrites, and cited web search. Works inside Gmail, Notion, PDFs, and every tab.
         </p>
         <div class="hero-cta">
-          <a href="#install" class="btn btn-purple btn-lg">Add to Chrome — Free</a>
-          <a href="#workspace" class="btn btn-outline btn-lg">Try live workspace</a>
+          <a href="#install" class="btn btn-purple btn-lg">Install Chrome extension</a>
+          <a href="#demo" class="btn btn-outline btn-lg">Try the demo</a>
         </div>
         <div class="hero-meta">
-          <span>Works on every website</span>
+          <span>30 free lookups / day</span>
           <span class="sep">·</span>
-          <span>Draggable &amp; pinnable card</span>
+          <span>14 translation languages</span>
           <span class="sep">·</span>
-          <span>Text, Web Search &amp; Photo Vision</span>
+          <span>Light and dark floating card</span>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Notion-Style Document Workspace -->
-    <section class="workspace-sec" id="workspace">
+    <!-- Interactive Notion-Style Product Preview -->
+    <section class="workspace-sec" id="demo">
       <div class="container">
         <div class="notion-window">
-          <!-- Minimal Sidebar -->
           <aside class="notion-sidebar">
             <div class="sb-head">
               <svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -94,9 +93,9 @@
                   </linearGradient>
                 </defs>
               </svg>
-              <span>Vervin Playground</span>
+              <span>Examples</span>
             </div>
-            <div class="sb-group">Try a page</div>
+            <div class="sb-group">Pages</div>
             <button class="sb-item active" data-preset="french" data-mode="quick">
               <span class="sb-dot"></span>French reading notes
             </button>
@@ -104,47 +103,44 @@
               <span class="sb-dot"></span>Japanese idiom study
             </button>
             <button class="sb-item" data-preset="grammar" data-mode="rewrite">
-              <span class="sb-dot"></span>Draft email polish
+              <span class="sb-dot"></span>Draft email rewrite
             </button>
             <button class="sb-item" data-preset="search" data-mode="search">
-              <span class="sb-dot"></span>Live web lookup
+              <span class="sb-dot"></span>Cited web lookup
             </button>
             <button class="sb-item" data-preset="photo" data-mode="photo">
-              <span class="sb-dot"></span>Quick photo vision
+              <span class="sb-dot"></span>Photo snip OCR
             </button>
 
             <div class="sb-callout">
-              <div class="sb-callout-title">Bring your API key</div>
-              <p>Click <strong>API Key</strong> to test Cerebras <code>inkling-2-mini</code> live in your browser.</p>
+              <div class="sb-callout-title">Floating card controls</div>
+              <p>Drag anywhere, pin open, dock right, switch light/dark, or press <code>1–4</code> to change modes.</p>
             </div>
           </aside>
 
-          <!-- Main Document + Floating Vervin Card -->
           <div class="notion-canvas">
             <div class="canvas-topbar">
-              <div class="breadcrumb">Workspace / <span id="docTitleCrumb">French reading notes</span></div>
-              <div class="canvas-controls" style="display:flex;gap:8px;align-items:center;">
-                <button type="button" class="btn btn-outline" id="setDemoKeyBtn" style="padding:4px 9px;font-size:0.78rem;">API Key</button>
+              <div class="breadcrumb">Reading / <span id="docTitleCrumb">French reading notes</span></div>
+              <div class="canvas-controls">
                 <select id="demoTargetLang" class="select" aria-label="Target language">
                   <option value="English">English</option>
+                  <option value="Russian">Russian</option>
+                  <option value="Uzbek">Uzbek</option>
                   <option value="Spanish">Spanish</option>
                   <option value="French">French</option>
                   <option value="German">German</option>
                   <option value="Japanese">Japanese</option>
-                  <option value="Russian">Russian</option>
-                  <option value="Uzbek">Uzbek</option>
                 </select>
               </div>
             </div>
 
             <div class="canvas-split">
-              <!-- Document / Input Pane -->
               <div class="doc-pane">
                 <h2 class="doc-h2" id="docHeading">French reading notes</h2>
 
                 <div id="textInputBlock">
                   <div class="notion-callout">
-                    <div class="callout-label">Highlighted passage (editable)</div>
+                    <div class="callout-label">Selected passage</div>
                     <textarea id="demoInput" rows="4" spellcheck="false">C'est la vie, mais il faut battre le fer pendant qu'il est chaud.</textarea>
                   </div>
                 </div>
@@ -152,22 +148,21 @@
                 <div id="photoInputBlock" class="hidden">
                   <div class="photo-drop" id="landingPhotoDrop">
                     <input type="file" id="landingPhotoFile" accept="image/*" class="hidden" />
-                    <div class="photo-drop-title">Drop, paste (Cmd+V), or click to test a photo</div>
+                    <div class="photo-drop-title">Drop, paste (Cmd+V), or click to load an image</div>
                     <div class="muted">In Chrome, press <code>Alt+Shift+S</code> to snip any area on screen.</div>
-                    <img id="landingPhotoPreview" class="photo-preview hidden" alt="Uploaded preview" />
+                    <img id="landingPhotoPreview" class="photo-preview hidden" alt="Selected screenshot" />
                   </div>
-                  <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
-                    <button type="button" class="btn btn-outline" id="trySampleSnipBtn" style="font-size:0.78rem;padding:5px 10px;">Try sample Japanese menu snip</button>
+                  <div class="sample-snip-row">
+                    <button type="button" class="btn btn-outline btn-sm" id="trySampleSnipBtn">Load sample Japanese menu</button>
                   </div>
                 </div>
 
                 <div class="doc-actions">
-                  <span class="muted" id="demoStatusText">Ready</span>
-                  <button class="btn btn-purple" id="demoRunBtn">Run Vervin</button>
+                  <span class="muted" id="demoStatusText">Select a sample or edit the text</span>
+                  <button class="btn btn-purple" id="demoRunBtn">Translate selection</button>
                 </div>
               </div>
 
-              <!-- Simulated Controllable Vervin Popover -->
               <div class="card-pane">
                 <div class="vervin-preview-card">
                   <div class="card-head">
@@ -180,7 +175,7 @@
                       </svg>
                       <span>Vervin</span>
                     </div>
-                    <span class="mono" id="demoSpeedTag">Cerebras · inkling-2-mini</span>
+                    <span class="mono" id="demoSpeedTag">Instant</span>
                   </div>
 
                   <div class="card-tabs" id="demoModes">
@@ -211,12 +206,12 @@
       </div>
     </section>
 
-    <!-- Notion-Style Capabilities Grid -->
-    <section class="section" id="capabilities">
+    <!-- Four Modes -->
+    <section class="section" id="modes">
       <div class="container">
         <div class="sec-head">
-          <h2>Four tools in one calm window.</h2>
-          <p>Designed to feel native to your browser—never loud, never blocking your reading.</p>
+          <h2>Four modes, one floating card</h2>
+          <p>Read, write, verify facts, and translate text inside images without opening another tab.</p>
         </div>
 
         <div class="cap-grid">
@@ -224,167 +219,139 @@
             <div class="cap-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10m2-4h6"/></svg>
             </div>
-            <h3>One-click translate &amp; explain</h3>
-            <p>Highlight text anywhere for a natural translation, grammar notes, idiom context, and tone rewrites with inline replacement.</p>
+            <h3>Translate and explain grammar</h3>
+            <p>Highlight text anywhere for a natural translation, idiom notes, pronunciation, and tone rewrites with one-click Replace.</p>
           </article>
 
           <article class="cap-card">
             <div class="cap-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
             </div>
-            <h3>Quick photo snip &amp; vision</h3>
-            <p>Press <code>Alt+Shift+S</code> to drag across any photo, slide, PDF, or chart—or hold <code>Shift</code> to snap straight to an image—then pick <strong>Translate</strong>, <strong>Explain</strong>, <strong>Copy OCR</strong>, or <strong>Ask</strong>.</p>
+            <h3>Snip photos, slides, and PDFs</h3>
+            <p>Press <code>Alt+Shift+S</code> to drag over any image—or hold <code>Shift</code> to lock onto it—then translate, explain, copy OCR, or ask a question.</p>
           </article>
 
           <article class="cap-card">
             <div class="cap-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </div>
-            <h3>Grounded web search</h3>
-            <p>Select any term, person, or claim and click Search to pull live web snippets synthesized into a concise, cited answer.</p>
+            <h3>Search the web with citations</h3>
+            <p>Select any term, company, or claim to pull live sources into a short summary with clickable links right beside your text.</p>
           </article>
 
           <article class="cap-card">
             <div class="cap-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
             </div>
-            <h3>Controllable floating window</h3>
-            <p>Drag anywhere, pin open, dock to the right edge, switch text size (<code>Aa</code>), resize from the corner, and ask follow-up questions—in 8 localized UI languages.</p>
+            <h3>Control the window your way</h3>
+            <p>Drag, pin open, dock to the right edge, switch light or dark mode, resize text, mute noisy sites, and export saved phrases to CSV.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Keyboard Shortcuts Table (Notion Database Feel) -->
-    <section class="section section-stone" id="shortcuts">
+    <!-- What Vervin Replaces -->
+    <section class="section section-stone" id="compare">
       <div class="container">
         <div class="sec-head">
-          <h2>Built for keyboard flow.</h2>
-          <p>Trigger any action without touching your toolbar.</p>
+          <h2>What Vervin replaces</h2>
+          <p>One lightweight extension instead of juggling a translator tab, screenshot tool, and grammar checker.</p>
+        </div>
+        <div class="shortcut-table">
+          <div class="st-row st-head">
+            <span>Task</span>
+            <span>Separate tools</span>
+            <span>Vervin</span>
+          </div>
+          <div class="st-row">
+            <strong>Idiom and grammar context</strong>
+            <span class="muted">Literal translation only</span>
+            <span class="cmp-yes">Translation plus plain notes on nuance and tense</span>
+          </div>
+          <div class="st-row">
+            <strong>Text inside images and PDFs</strong>
+            <span class="muted">Not selectable</span>
+            <span class="cmp-yes">Quick Snip (<code>Alt+Shift+S</code>) with instant OCR</span>
+          </div>
+          <div class="st-row">
+            <strong>Editing emails and messages</strong>
+            <span class="muted">Copy and paste across tabs</span>
+            <span class="cmp-yes">Tone rewrite with one-click Replace in place</span>
+          </div>
+          <div class="st-row">
+            <strong>Checking unfamiliar terms</strong>
+            <span class="muted">Open a new search tab</span>
+            <span class="cmp-yes">Cited web summary inside the same card</span>
+          </div>
+          <div class="st-row">
+            <strong>Reviewing vocabulary later</strong>
+            <span class="muted">Lost when you close the tab</span>
+            <span class="cmp-yes">Searchable phrasebook with CSV / Anki export</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="section" id="shortcuts">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Keyboard shortcuts</h2>
+          <p>Trigger translations, screen snips, and mode switches without moving your hand off the keyboard.</p>
         </div>
         <div class="shortcut-table">
           <div class="st-row st-head">
             <span>Action</span>
-            <span>Shortcut / Trigger</span>
-            <span>Where it works</span>
+            <span>Shortcut</span>
+            <span>Scope</span>
           </div>
           <div class="st-row">
-            <strong>Translate &amp; Explain selection</strong>
+            <strong>Translate and explain selection</strong>
             <span><code>Alt + L</code> or click floating pill</span>
-            <span class="muted">Any webpage, Gmail, Notion, PDF</span>
+            <span class="muted">Any webpage, Gmail, Notion, Docs</span>
           </div>
           <div class="st-row">
-            <strong>Quick Photo Snip (Vision OCR)</strong>
-            <span><code>Alt + Shift + S</code> or Snip button</span>
-            <span class="muted">Any visible screen area or image</span>
+            <strong>Snip screen region</strong>
+            <span><code>Alt + Shift + S</code> (hold <code>Shift</code> to snap image)</span>
+            <span class="muted">Any visible image, chart, or PDF</span>
           </div>
           <div class="st-row">
-            <strong>Live Web Search</strong>
-            <span>Highlight → <code>Search</code> or right-click</span>
-            <span class="muted">Selection or popup search bar</span>
+            <strong>Switch card mode</strong>
+            <span>Press <code>1</code> <code>2</code> <code>3</code> <code>4</code> while card is open</span>
+            <span class="muted">Translate, Explain, Rewrite, Search</span>
           </div>
           <div class="st-row">
-            <strong>Analyze any webpage image</strong>
-            <span>Right-click image → <code>Vervin</code></span>
-            <span class="muted">Any &lt;img&gt; element on the web</span>
+            <strong>Close card or snip</strong>
+            <span><code>Esc</code></span>
+            <span class="muted">Cancels capture or closes card</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Install -->
-    <section class="section" id="install">
+    <section class="section section-stone" id="install">
       <div class="container">
         <div class="sec-head">
-          <h2>Load in Chrome in 15 seconds.</h2>
-          <p>Plain Manifest V3 extension—zero build step, ready immediately.</p>
+          <h2>Install in Chrome</h2>
+          <p>Three steps to run Vervin in Chrome, Arc, Brave, or Edge.</p>
         </div>
         <div class="steps">
           <div class="step">
             <span class="step-idx">1</span>
-            <h3>Open chrome://extensions</h3>
-            <p>Toggle <strong>Developer mode</strong> on in the top right corner of Chrome.</p>
+            <h3>Open extensions page</h3>
+            <p>Visit <code>chrome://extensions</code> and switch <strong>Developer mode</strong> on in the top right.</p>
           </div>
           <div class="step">
             <span class="step-idx">2</span>
-            <h3>Click Load unpacked</h3>
-            <p>Select the <code>extension/</code> folder in this project directory.</p>
+            <h3>Load the extension folder</h3>
+            <p>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder.</p>
           </div>
           <div class="step">
             <span class="step-idx">3</span>
-            <h3>Highlight or snip anywhere</h3>
-            <p>Paste your Cerebras or Groq API key in <strong>Controls</strong>, then press <code>Alt+L</code> for text or <code>Alt+Shift+S</code> for photos.</p>
+            <h3>Highlight text or snip</h3>
+            <p>Select any sentence on the web or press <code>Alt+Shift+S</code> to snip an image.</p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Comparison Strip (Notion Table Style) -->
-    <section class="section" id="compare">
-      <div class="container">
-        <div class="sec-head">
-          <h2>Why Vervin instead of tab-switching?</h2>
-          <p>Plain translators give literal text. Vervin keeps you inside the page with full context.</p>
-        </div>
-        <div class="shortcut-table">
-          <div class="st-row st-head">
-            <span>Capability</span>
-            <span>Standard translator</span>
-            <span>Vervin</span>
-          </div>
-          <div class="st-row">
-            <strong>Idiom &amp; grammar breakdown</strong>
-            <span class="muted">Literal translation only</span>
-            <span class="cmp-yes">Explains nuance, tense, and register</span>
-          </div>
-          <div class="st-row">
-            <strong>Text inside images, PDFs &amp; slides</strong>
-            <span class="muted">Not selectable</span>
-            <span class="cmp-yes">Quick Snip (<code>Alt+Shift+S</code>) + Shift-snap OCR</span>
-          </div>
-          <div class="st-row">
-            <strong>Inline editing &amp; tone rewrites</strong>
-            <span class="muted">Copy-paste manually</span>
-            <span class="cmp-yes">1-click Replace inside Gmail, Notion &amp; inputs</span>
-          </div>
-          <div class="st-row">
-            <strong>Live fact &amp; context lookup</strong>
-            <span class="muted">Open new search tab</span>
-            <span class="cmp-yes">Cited Web Search inside the same floating card</span>
-          </div>
-          <div class="st-row">
-            <strong>Vocabulary retention</strong>
-            <span class="muted">Gone when tab closes</span>
-            <span class="cmp-yes">Searchable phrasebook + 1-click CSV / Anki export</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ (Notion Toggle List Style) -->
-    <section class="section section-stone" id="faq">
-      <div class="container">
-        <div class="sec-head">
-          <h2>Questions &amp; answers</h2>
-          <p>Everything about privacy, keys, and how Vervin runs in Chrome.</p>
-        </div>
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>Does Vervin send my browsing history anywhere?</summary>
-            <p>No. Vervin only sends the exact text or cropped screenshot region you explicitly select, directly to your configured Cerebras or Groq API endpoint (or your own Cloudflare Worker).</p>
-          </details>
-          <details class="faq-item">
-            <summary>Which AI models are supported?</summary>
-            <p>Vervin defaults to Cerebras <code>inkling-2-mini</code> with automatic fallback to <code>inkling-2-small</code>, <code>qwen-3.8-27b</code>, <code>qwen-3-32b</code>, and optional Groq fallback—all configurable in Controls.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Can I pause Vervin on specific sites like Figma or Google Docs?</summary>
-            <p>Yes. Click the Vervin toolbar icon on any site and click <strong>Pause</strong> to mute the floating selection bar for that domain while keeping keyboard shortcuts available.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Can I export my saved phrases to Anki or Excel?</summary>
-            <p>Yes. Open the <strong>Saved</strong> tab in the extension popup, filter if needed, and click <strong>Export CSV</strong> to download an Anki-ready spreadsheet.</p>
-          </details>
         </div>
       </div>
     </section>
@@ -393,14 +360,51 @@
     <section class="section" id="pricing">
       <div class="container">
         <div class="sec-head">
-          <h2>Simple plans, clear limits.</h2>
-          <p>Start free with 30 daily actions. Upgrade anytime for higher quotas and deep grammar notes.</p>
+          <h2>Plans and daily limits</h2>
+          <p>Start free with 30 lookups every day. Upgrade when you need higher daily limits and deep notes.</p>
           <div class="seg" id="billingToggle">
             <button class="seg-btn active" data-cycle="monthly">Monthly</button>
             <button class="seg-btn" data-cycle="yearly">Yearly <span class="save">Save 22%</span></button>
           </div>
         </div>
         <div class="pricing-grid" id="pricingGrid"></div>
+      </div>
+    </section>
+
+    <!-- Common Questions -->
+    <section class="section section-stone" id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Common questions</h2>
+          <p>Plain answers about privacy, site controls, and exporting your saved phrases.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does Vervin read pages I do not highlight?</summary>
+            <p>No. Vervin only processes the specific text you select or the screen area you snip—never your browsing history or background tabs.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I pause Vervin on specific websites?</summary>
+            <p>Yes. Click the Vervin toolbar icon and click the pause icon in the top bar to mute the floating bar for that domain while keeping keyboard shortcuts active.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does it work in dark mode?</summary>
+            <p>Yes. Both the floating card and extension popup match your system theme automatically, or toggle between light and dark with one click.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I export saved phrases to Anki or Excel?</summary>
+            <p>Yes. Open the Saved tab in the extension popup and click Export CSV to download a spreadsheet ready for Anki or Excel.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Close Band -->
+    <section class="close-band">
+      <div class="container close-inner">
+        <h2>Read every page in your own language.</h2>
+        <p class="muted">30 free daily lookups. Works across Chrome, Arc, Brave, and Edge.</p>
+        <a href="#install" class="btn btn-purple btn-lg">Install Chrome extension</a>
       </div>
     </section>
   </main>
@@ -417,29 +421,29 @@
         <span>Vervin</span>
       </div>
       <div class="muted">
-        <a href="https://github.com/britexstudy-gif/vervin" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--border-hi);">GitHub</a>
+        <a href="https://github.com/britexstudy-gif/vervin" target="_blank" rel="noopener noreferrer" class="foot-link">GitHub</a>
         &nbsp;·&nbsp; MIT License &nbsp;·&nbsp; Chrome Manifest V3
       </div>
     </div>
   </footer>
 
-  <!-- Checkout Modal -->
+  <!-- Plan Activation Modal -->
   <div class="modal hidden" id="checkoutModal">
     <div class="modal-card">
       <button class="modal-close" data-close="checkoutModal" aria-label="Close">×</button>
-      <div class="modal-kicker">Sandbox Checkout</div>
+      <div class="modal-kicker">Plan activation</div>
       <h3 id="checkoutHeading">Upgrade to Pro</h3>
       <div class="checkout-line">
         <span id="checkoutPlanName">Pro · Monthly</span>
         <strong id="checkoutPrice">$9.00</strong>
       </div>
       <div class="card-mock">
-        <div><span>Card</span><code>4242 •••• •••• 4242</code></div>
-        <div><span>Expiry</span><code>12 / 29 · 424</code></div>
+        <div><span>Payment method</span><code>•••• 4242</code></div>
+        <div><span>Billing</span><span>Cancel anytime</span></div>
       </div>
-      <button class="btn btn-purple btn-lg full" id="completeCheckoutBtn">Complete test payment</button>
+      <button class="btn btn-purple btn-lg full" id="completeCheckoutBtn">Generate license key</button>
       <div id="issuedKeyBox" class="issued-box hidden">
-        <div class="muted">Paste into Extension → Controls → License key:</div>
+        <div class="muted">Paste this key in Vervin Settings → Plans:</div>
         <div class="issued-row">
           <code id="issuedKeyText">VERVIN-PRO-2026</code>
           <button class="btn btn-outline" id="copyIssuedKeyBtn">Copy</button>
