@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Lexora — AI Translate, Explain, Search & Vision",
-  "short_name": "Lexora",
-  "version": "1.5.0",
-  "description": "Minimalist AI workspace in Chrome. Translate, explain grammar, rewrite, search the web, and snip photos with instant OCR & vision.",
+  "name": "Vervin — AI Translate, Explain, Search & Vision",
+  "short_name": "Vervin",
+  "version": "2.0.0",
+  "description": "Minimalist AI companion for Chrome. Translate, explain grammar, rewrite inline, search the web, and snip photos in one click.",
   "permissions": [
     "storage",
     "contextMenus",
@@ -23,7 +23,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Lexora AI",
+    "default_title": "Vervin",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -43,14 +43,14 @@
     }
   ],
   "commands": {
-    "lexora-explain-selection": {
+    "vervin-explain-selection": {
       "suggested_key": {
         "default": "Alt+L",
         "mac": "Alt+L"
       },
-      "description": "Translate & explain highlighted text"
+      "description": "Translate & explain highlighted text with Vervin"
     },
-    "lexora-snip-photo": {
+    "vervin-snip-photo": {
       "suggested_key": {
         "default": "Alt+Shift+S",
         "mac": "Alt+Shift+S"

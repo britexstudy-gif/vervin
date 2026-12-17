@@ -283,7 +283,7 @@ code {
 
 /* Simulated Floating Card */
 .card-pane { padding: 20px; background: #fbfbfa; display: flex; align-items: stretch; }
-.lexora-preview-card {
+.vervin-preview-card {
   width: 100%;
   background: #ffffff;
   border: 1px solid var(--border);

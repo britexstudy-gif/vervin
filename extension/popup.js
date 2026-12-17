@@ -1,17 +1,24 @@
 import { LANGUAGES } from "./core/config.js";
 
+const SVG_SUN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const SVG_MOON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+const SVG_COPY = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const SVG_SAVE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+const SVG_SPEAK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+
 let state = null;
 let billingCycle = "monthly";
+let activeMode = "quick";
 let photoMode = "translate";
 let currentTabDomain = "";
 let popupRequestId = 0;
-let uiLang = globalThis.lexoraDetectUiLang ? globalThis.lexoraDetectUiLang() : "en";
+let uiLang = globalThis.vervinDetectUiLang ? globalThis.vervinDetectUiLang() : "en";
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-const esc = (s) => (globalThis.lexoraEscape ? globalThis.lexoraEscape(s) : String(s || ""));
-const fmt = (s) => (globalThis.lexoraFormatRich ? globalThis.lexoraFormatRich(s) : esc(s));
-const t = (k, v) => (globalThis.lexoraT ? globalThis.lexoraT(uiLang, k, v) : k);
+const esc = (s) => (globalThis.vervinEscape ? globalThis.vervinEscape(s) : String(s || ""));
+const fmt = (s) => (globalThis.vervinFormatRich ? globalThis.vervinFormatRich(s) : esc(s));
+const t = (k, v) => (globalThis.vervinT ? globalThis.vervinT(uiLang, k, v) : k);
 
 function sendMsg(msg) {
   return new Promise((resolve) => {
@@ -25,11 +32,11 @@ function applyTheme(themePref = "auto") {
     (themePref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.body.classList.toggle("dark", dark);
   const btn = $("#popupThemeBtn");
-  if (btn) btn.textContent = dark ? "☀" : "☾";
+  if (btn) btn.innerHTML = dark ? SVG_SUN : SVG_MOON;
 }
 
 function applyLocalization() {
-  const rtl = globalThis.lexoraIsRtl ? globalThis.lexoraIsRtl(uiLang) : false;
+  const rtl = globalThis.vervinIsRtl ? globalThis.vervinIsRtl(uiLang) : false;
   $("#popupRoot").dir = rtl ? "rtl" : "ltr";
   $$("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
@@ -41,7 +48,7 @@ function applyLocalization() {
 }
 
 function switchTab(tabName) {
-  $$(".tab").forEach((tb) => tb.classList.toggle("active", tb.dataset.tab === tabName));
+  $$(".nav-tab").forEach((tb) => tb.classList.toggle("active", tb.dataset.tab === tabName));
   $$(".panel").forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${tabName}`));
 }
 
@@ -52,13 +59,13 @@ function renderState() {
   uiLang =
     settings.uiLang && settings.uiLang !== "auto"
       ? settings.uiLang
-      : globalThis.lexoraDetectUiLang
-      ? globalThis.lexoraDetectUiLang()
+      : globalThis.vervinDetectUiLang
+      ? globalThis.vervinDetectUiLang()
       : "en";
   applyLocalization();
   applyTheme(settings.theme || "auto");
-  if ($("#themeSelect")) $("#themeSelect").value = settings.theme || "auto";
 
+  $("#statusDot").classList.toggle("live", Boolean(usage.liveAI));
   $("#planBadge").textContent = usage.planBadge;
   $("#engineSub").textContent = usage.liveAI
     ? `Cerebras · ${usage.activeModel || "inkling-2-mini"}`
@@ -67,18 +74,20 @@ function renderState() {
 
   if (currentTabDomain) {
     const paused = (settings.disabledDomains || []).includes(currentTabDomain);
-    $("#siteToggleRow").classList.remove("hidden");
-    $("#siteDomainLabel").textContent = paused ? `Paused on ${currentTabDomain}` : `Active on ${currentTabDomain}`;
-    $("#siteToggleBtn").textContent = paused ? "Resume" : "Pause";
+    const sBtn = $("#siteToggleBtn");
+    sBtn.classList.remove("hidden");
+    sBtn.classList.toggle("paused", paused);
+    sBtn.title = paused ? `Resume Vervin on ${currentTabDomain}` : `Pause Vervin on ${currentTabDomain}`;
   }
 
-  $("#quotaNumbers").textContent = `${usage.usedToday} / ${usage.dailyLimit}`;
+  $("#quotaNumbers").textContent = `${usage.usedToday}/${usage.dailyLimit}`;
   const pct = Math.min(100, Math.round((usage.usedToday / Math.max(1, usage.dailyLimit)) * 100));
   $("#quotaBar").style.width = `${pct}%`;
   $("#quotaChars").textContent = `${usage.maxChars.toLocaleString()} char limit`;
 
   $("#targetLang").value = settings.targetLang || "English";
   $("#uiLangSelect").value = settings.uiLang || "auto";
+  $("#themeSelect").value = settings.theme || "auto";
   $("#floatingToggle").checked = settings.floatingEnabled !== false;
   $("#snipMenuToggle").checked = settings.snipActionMenu !== false;
   $("#pinnedDefaultToggle").checked = Boolean(settings.popupPinnedDefault);
@@ -86,11 +95,8 @@ function renderState() {
   $("#cerebrasModel").value = settings.cerebrasModel || "inkling-2-mini";
   $("#cerebrasKey").value = settings.cerebrasApiKey || "";
   $("#groqKey").value = settings.groqApiKey || "";
-
   $("#cerebrasKeyHint").textContent =
-    settings.hasDefaultCerebrasKey && !settings.cerebrasApiKey
-      ? `(active: ${settings.effectiveCerebrasMasked})`
-      : "";
+    settings.hasDefaultCerebrasKey && !settings.cerebrasApiKey ? `(active: ${settings.effectiveCerebrasMasked})` : "";
 
   updateCharCounter();
   renderPhrases(phrases, usage);
@@ -138,7 +144,7 @@ function renderPhrases(phrases, usage) {
 
   list.querySelectorAll("[data-del-id]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const res = await sendMsg({ type: "LEXORA_DELETE_PHRASE", id: Number(btn.dataset.delId) });
+      const res = await sendMsg({ type: "VERVIN_DELETE_PHRASE", id: Number(btn.dataset.delId) });
       if (res.ok) {
         state.phrases = res.phrases;
         state.usage = res.usage;
@@ -183,7 +189,7 @@ function renderPlans(plans, currentPlan) {
         chrome.tabs.create({ url: stripeLink });
         return;
       }
-      const res = await sendMsg({ type: "LEXORA_UPGRADE_PLAN", plan: planId, billingCycle });
+      const res = await sendMsg({ type: "VERVIN_UPGRADE_PLAN", plan: planId, billingCycle });
       if (res.ok) {
         state.settings = res.settings;
         state.usage = res.usage;
@@ -196,7 +202,6 @@ function renderPlans(plans, currentPlan) {
 async function runTranslate() {
   const text = $("#inputText").value.trim();
   const targetLang = $("#targetLang").value;
-  const mode = $("#modeSelect").value;
   $("#errorBox").classList.add("hidden");
   if (!text) return;
 
@@ -206,8 +211,8 @@ async function runTranslate() {
   btn.textContent = t("btn_analyzing");
 
   const res = await sendMsg({
-    type: "LEXORA_ANALYZE",
-    payload: { text, targetLang, mode, tone: "Natural" },
+    type: "VERVIN_ANALYZE",
+    payload: { text, targetLang, mode: activeMode, tone: "Natural" },
   });
   if (reqId !== popupRequestId) return;
 
@@ -231,31 +236,38 @@ async function runTranslate() {
   const box = $("#resultBox");
   box.classList.remove("hidden");
   box.innerHTML = `
-    <div class="res-meta">
+    <div class="res-top">
       <span class="res-tag">${esc(r.detected_language || "Auto")} → ${esc(targetLang)}</span>
-      <span>${r.latency_ms} ms · ${esc(r.model || "")}</span>
+      <div class="res-icons">
+        <span class="muted mono" style="margin-right:4px;">${r.latency_ms}ms</span>
+        <button class="icon-btn" id="copyResBtn" title="${esc(t("btn_copy"))}">${SVG_COPY}</button>
+        <button class="icon-btn" id="speakResBtn" title="${esc(t("btn_listen"))}">${SVG_SPEAK}</button>
+        <button class="icon-btn" id="saveResBtn" title="${esc(t("btn_save"))}">${SVG_SAVE}</button>
+      </div>
     </div>
     <div class="res-trans">${fmt(r.translation)}</div>
     ${r.explanation ? `<div class="res-exp">${fmt(r.explanation)}</div>` : ""}
     ${notesHtml}
-    <div class="res-actions">
-      <button class="btn btn-primary" id="copyResBtn">${esc(t("btn_copy"))}</button>
-      <button class="btn btn-secondary" id="saveResBtn">${esc(t("btn_save"))}</button>
-    </div>
   `;
 
   $("#copyResBtn").addEventListener("click", (e) => {
     navigator.clipboard.writeText(r.translation || "");
-    e.target.textContent = t("btn_copied");
+    e.currentTarget.style.color = "var(--accent)";
+  });
+  $("#speakResBtn").addEventListener("click", () => {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(r.translation || text));
+    }
   });
   $("#saveResBtn").addEventListener("click", async (e) => {
     const saveRes = await sendMsg({
-      type: "LEXORA_SAVE_PHRASE",
+      type: "VERVIN_SAVE_PHRASE",
       payload: { source: text, translation: r.translation, explanation: r.explanation, targetLang },
     });
-    e.target.textContent = saveRes.error ? "Limit" : t("btn_saved");
     if (!saveRes.error) {
-      state = await sendMsg({ type: "LEXORA_GET_STATE" });
+      e.currentTarget.style.color = "var(--accent)";
+      state = await sendMsg({ type: "VERVIN_GET_STATE" });
       renderState();
     }
   });
@@ -273,8 +285,9 @@ async function runWebSearch(e) {
   btn.disabled = true;
   btn.textContent = t("btn_searching");
 
-  const res = await sendMsg({ type: "LEXORA_WEB_SEARCH", payload: { query, targetLang } });
+  const res = await sendMsg({ type: "VERVIN_WEB_SEARCH", payload: { query, targetLang } });
   if (reqId !== popupRequestId) return;
+
   btn.disabled = false;
   btn.textContent = t("btn_search");
   if (res.usage) {
@@ -302,18 +315,18 @@ async function runWebSearch(e) {
   const box = $("#searchResult");
   box.classList.remove("hidden");
   box.innerHTML = `
-    <div class="res-meta">
+    <div class="res-top">
       <span class="res-tag">${esc(t("tab_search"))}</span>
-      <span>${r.latency_ms} ms · ${esc(r.model || "")}</span>
+      <span class="muted mono">${r.latency_ms}ms · ${esc(r.model || "")}</span>
     </div>
-    <div class="res-exp" style="color:#191919;">${fmt(r.summary)}</div>
+    <div class="res-trans" style="font-size:13.5px; font-weight:500;">${fmt(r.summary)}</div>
     ${pts}
     ${srcs}
   `;
 }
 
 async function triggerScreenSnip() {
-  const res = await sendMsg({ type: "LEXORA_TRIGGER_SNIP_ACTIVE_TAB" });
+  const res = await sendMsg({ type: "VERVIN_TRIGGER_SNIP_ACTIVE_TAB" });
   if (res.ok) {
     window.close();
   } else {
@@ -330,7 +343,7 @@ async function analyzePhotoDataUrl(dataUrl) {
   box.innerHTML = `<div class="muted">${esc(t("loading_photo"))}</div>`;
 
   const res = await sendMsg({
-    type: "LEXORA_ANALYZE_IMAGE",
+    type: "VERVIN_ANALYZE_IMAGE",
     payload: { dataUrl, targetLang: $("#targetLang").value, snipMode: photoMode },
   });
 
@@ -350,21 +363,18 @@ async function analyzePhotoDataUrl(dataUrl) {
     navigator.clipboard.writeText(r.extracted_text || r.translation).catch(() => {});
   }
   box.innerHTML = `
-    <div class="res-meta">
+    <div class="res-top">
       <span class="res-tag">${esc(t("tab_photo"))} · ${esc(photoMode.toUpperCase())}</span>
-      <span>${r.latency_ms} ms · ${esc(r.model || "")}</span>
+      <button class="icon-btn" id="copyPhotoBtn" title="${esc(t("btn_copy"))}">${SVG_COPY}</button>
     </div>
     <img class="thumb" src="${dataUrl}" alt="Selected photo" />
     ${r.extracted_text ? `<div class="note-row" style="white-space:pre-wrap;"><strong>${esc(t("sec_detected_text"))}:</strong> ${esc(r.extracted_text)}</div>` : ""}
     <div class="res-trans">${fmt(r.translation)}</div>
     ${r.explanation ? `<div class="res-exp">${fmt(r.explanation)}</div>` : ""}
-    <div class="res-actions">
-      <button class="btn btn-primary" id="copyPhotoBtn">${esc(photoMode === "ocr" ? t("btn_copied") : t("btn_copy"))}</button>
-    </div>
   `;
   $("#copyPhotoBtn").addEventListener("click", (e) => {
     navigator.clipboard.writeText(r.translation || r.extracted_text || "");
-    e.target.textContent = t("btn_copied");
+    e.currentTarget.style.color = "var(--accent)";
   });
 }
 
@@ -387,26 +397,36 @@ function exportPhrasesCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `lexora-phrasebook-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `vervin-phrasebook-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function init() {
   $("#targetLang").innerHTML = LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join("");
-  const uiOpts = [{ code: "auto", label: "Auto (Browser)" }, ...(globalThis.LEXORA_UI_LANGS || [])];
+  const uiOpts = [{ code: "auto", label: "Auto" }, ...(globalThis.VERVIN_UI_LANGS || [])];
   $("#uiLangSelect").innerHTML = uiOpts.map((l) => `<option value="${l.code}">${l.label}</option>`).join("");
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.url && /^https?:\/\//i.test(tab.url)) {
-      currentTabDomain = new URL(tab.url).hostname.toLowerCase();
-    }
+    if (tab?.url && /^https?:\/\//i.test(tab.url)) currentTabDomain = new URL(tab.url).hostname.toLowerCase();
   } catch {}
 
-  state = await sendMsg({ type: "LEXORA_GET_STATE" });
+  state = await sendMsg({ type: "VERVIN_GET_STATE" });
   renderState();
 
+  $$(".nav-tab").forEach((tb) => tb.addEventListener("click", () => switchTab(tb.dataset.tab)));
+  $$("#modePills .mp").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeMode = btn.dataset.mode;
+      $$("#modePills .mp").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  $("#quickUpgradeBtn").addEventListener("click", () => {
+    switchTab("settings");
+    $("#billingAnchor").scrollIntoView({ behavior: "smooth" });
+  });
   $("#onboardSetupBtn")?.addEventListener("click", () => {
     switchTab("settings");
     $("#cerebrasKey")?.focus();
@@ -414,22 +434,28 @@ async function init() {
 
   $("#siteToggleBtn")?.addEventListener("click", async () => {
     if (!currentTabDomain) return;
-    const res = await sendMsg({ type: "LEXORA_TOGGLE_SITE", domain: currentTabDomain });
+    const res = await sendMsg({ type: "VERVIN_TOGGLE_SITE", domain: currentTabDomain });
     if (res.ok) {
       state.settings = res.settings;
       renderState();
     }
   });
 
-  $("#savedSearchInput")?.addEventListener("input", () => {
-    if (state) renderPhrases(state.phrases, state.usage);
+  $("#popupThemeBtn").addEventListener("click", async () => {
+    const next = document.body.classList.contains("dark") ? "light" : "dark";
+    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { theme: next } });
+    if (res.ok) {
+      state.settings = res.settings;
+      renderState();
+    }
   });
-  $("#exportCsvBtn")?.addEventListener("click", exportPhrasesCsv);
 
-  $$(".tab").forEach((tb) => tb.addEventListener("click", () => switchTab(tb.dataset.tab)));
-  $("#quickUpgradeBtn").addEventListener("click", () => {
-    switchTab("settings");
-    $("#billingAnchor").scrollIntoView({ behavior: "smooth" });
+  $("#themeSelect").addEventListener("change", async () => {
+    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { theme: $("#themeSelect").value } });
+    if (res.ok) {
+      state.settings = res.settings;
+      renderState();
+    }
   });
 
   $("#headerSnipBtn").addEventListener("click", triggerScreenSnip);
@@ -443,8 +469,16 @@ async function init() {
   });
 
   $("#inputText").addEventListener("input", updateCharCounter);
+  $("#inputText").addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") runTranslate();
+  });
   $("#runBtn").addEventListener("click", runTranslate);
   $("#searchForm").addEventListener("submit", runWebSearch);
+
+  $("#savedSearchInput").addEventListener("input", () => {
+    if (state) renderPhrases(state.phrases, state.usage);
+  });
+  $("#exportCsvBtn").addEventListener("click", exportPhrasesCsv);
 
   const dz = $("#photoDropzone");
   const fileInput = $("#photoFileInput");
@@ -469,29 +503,12 @@ async function init() {
   });
 
   $("#targetLang").addEventListener("change", async () => {
-    const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { targetLang: $("#targetLang").value } });
+    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { targetLang: $("#targetLang").value } });
     if (res.ok) state.settings = res.settings;
   });
 
-  $("#popupThemeBtn")?.addEventListener("click", async () => {
-    const next = document.body.classList.contains("dark") ? "light" : "dark";
-    const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { theme: next } });
-    if (res.ok) {
-      state.settings = res.settings;
-      renderState();
-    }
-  });
-
-  $("#themeSelect")?.addEventListener("change", async () => {
-    const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { theme: $("#themeSelect").value } });
-    if (res.ok) {
-      state.settings = res.settings;
-      renderState();
-    }
-  });
-
   $("#uiLangSelect").addEventListener("change", async () => {
-    const res = await sendMsg({ type: "LEXORA_SAVE_SETTINGS", payload: { uiLang: $("#uiLangSelect").value } });
+    const res = await sendMsg({ type: "VERVIN_SAVE_SETTINGS", payload: { uiLang: $("#uiLangSelect").value } });
     if (res.ok) {
       state.settings = res.settings;
       renderState();
@@ -500,7 +517,7 @@ async function init() {
 
   $("#fetchModelsBtn").addEventListener("click", async () => {
     $("#modelsListHint").textContent = "Checking Cerebras models...";
-    const res = await sendMsg({ type: "LEXORA_LIST_MODELS" });
+    const res = await sendMsg({ type: "VERVIN_LIST_MODELS" });
     if (res.ok && res.models?.length) {
       $("#modelsListHint").textContent = `Available: ${res.models.join(", ")}`;
       $("#modelSuggestions").innerHTML = res.models.map((m) => `<option value="${esc(m)}"></option>`).join("");
@@ -511,10 +528,10 @@ async function init() {
 
   $("#saveKeysBtn").addEventListener("click", async () => {
     const res = await sendMsg({
-      type: "LEXORA_SAVE_SETTINGS",
+      type: "VERVIN_SAVE_SETTINGS",
       payload: {
         uiLang: $("#uiLangSelect").value,
-        theme: $("#themeSelect")?.value || "auto",
+        theme: $("#themeSelect").value,
         floatingEnabled: $("#floatingToggle").checked,
         snipActionMenu: $("#snipMenuToggle").checked,
         popupPinnedDefault: $("#pinnedDefaultToggle").checked,
@@ -542,13 +559,13 @@ async function init() {
   });
 
   $("#activateLicenseBtn").addEventListener("click", async () => {
-    const res = await sendMsg({ type: "LEXORA_ACTIVATE_LICENSE", licenseKey: $("#licenseInput").value.trim() });
+    const res = await sendMsg({ type: "VERVIN_ACTIVATE_LICENSE", licenseKey: $("#licenseInput").value.trim() });
     const msgEl = $("#licenseMsg");
     if (res.error) {
       msgEl.style.color = "#dc2626";
       msgEl.textContent = res.error;
     } else {
-      msgEl.style.color = "#7c3aed";
+      msgEl.style.color = "var(--accent)";
       msgEl.textContent = `Activated ${res.plan} plan.`;
       state.settings = res.settings;
       state.usage = res.usage;

@@ -1,4 +1,4 @@
-# Lexora
+# Vervin
 
 **Minimalist AI Chrome Extension SaaS** — one-click translation, Grammarly-style grammar & nuance explanations, inline rewrites, grounded live web search, and quick photo snip OCR/vision.
 
@@ -39,7 +39,7 @@ tests/verify.py              # Automated manifest, import, i18n parity & secret-
 ## Quick Start
 
 1. Open `chrome://extensions` → enable **Developer mode** → click **Load unpacked** → select `extension/`.
-2. Click the purple **Lexora** icon → **Controls** → paste your **Cerebras** (`inkling-2-mini`, with auto-fallback) or **Groq** API key.
+2. Click the purple **Vervin** icon → **Controls** → paste your **Cerebras** (`inkling-2-mini`, with auto-fallback) or **Groq** API key.
 3. Highlight text (`Alt+L`) or snip any region on screen (`Alt+Shift+S`).
 
 ## Production Edge Worker (Optional)

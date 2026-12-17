@@ -1,6 +1,6 @@
-// Layer 1: Core Configuration
-export const LEXORA_CONFIG = {
-  // Paste your key in Extension Popup -> Controls (or here for local unpacked builds only — never commit live keys)
+// Layer 1: Core Configuration — Vervin
+export const VERVIN_CONFIG = {
+  // Paste your key in Extension Popup -> Settings (or extension/core/local.config.json for local builds)
   CEREBRAS_API_KEY: "",
   CEREBRAS_MODEL: "inkling-2-mini",
   CEREBRAS_FALLBACK_MODELS: [
@@ -26,8 +26,8 @@ export const LEXORA_CONFIG = {
   },
 
   DEMO_LICENSE_KEYS: {
-    "LEXORA-PRO-2026": "pro",
-    "LEXORA-POWER-2026": "power",
+    "VERVIN-PRO-2026": "pro",
+    "VERVIN-POWER-2026": "power",
   },
 };
 

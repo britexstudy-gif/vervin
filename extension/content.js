@@ -1,7 +1,7 @@
-// Layer 4: Comfort-Engineered Controllable Shadow DOM UI & Overpowered Snip
+// Layer 4: Vervin Floating Pill, Controllable Card & Overpowered Snip UI
 (() => {
-  if (window.__LEXORA_LOADED__) return;
-  window.__LEXORA_LOADED__ = true;
+  if (window.__VERVIN_LOADED__) return;
+  window.__VERVIN_LOADED__ = true;
 
   const LANGUAGES = [
     "English", "Russian", "Uzbek", "Spanish", "French", "German",
@@ -10,14 +10,32 @@
   const TONES = ["Natural", "Concise", "Formal", "Casual"];
 
   const LOGO_SVG = `<svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <rect width="32" height="32" rx="9" fill="url(#lxG)"/>
-    <path d="M9.5 22V10H13V19H21.5V22H9.5Z" fill="#fff"/>
-    <circle cx="21.5" cy="11.5" r="3" fill="#E9D5FF"/>
-    <defs><linearGradient id="lxG" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#9333EA"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>
+    <rect width="32" height="32" rx="9" fill="url(#vvG)"/>
+    <path d="M8.8 10L15.4 23L22 10" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="23.5" cy="9" r="2.7" fill="#E9D5FF"/>
+    <defs><linearGradient id="vvG" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#9333EA"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>
   </svg>`;
 
-  const esc = (s) => (globalThis.lexoraEscape ? globalThis.lexoraEscape(s) : String(s || ""));
-  const fmt = (s) => (globalThis.lexoraFormatRich ? globalThis.lexoraFormatRich(s) : esc(s));
+  const ICONS = {
+    grip: `<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" opacity="0.38"><circle cx="2.5" cy="2.5" r="1.1"/><circle cx="7.5" cy="2.5" r="1.1"/><circle cx="2.5" cy="7" r="1.1"/><circle cx="7.5" cy="7" r="1.1"/><circle cx="2.5" cy="11.5" r="1.1"/><circle cx="7.5" cy="11.5" r="1.1"/></svg>`,
+    back: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+    moon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    sun: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    pin: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>`,
+    dock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>`,
+    wide: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
+    min: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>`,
+    close: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+    search: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+    snip: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`,
+    copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+    speak: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
+    save: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+    send: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+  };
+
+  const esc = (s) => (globalThis.vervinEscape ? globalThis.vervinEscape(s) : String(s || ""));
+  const fmt = (s) => (globalThis.vervinFormatRich ? globalThis.vervinFormatRich(s) : esc(s));
 
   let host = null;
   let shadow = null;
@@ -26,15 +44,14 @@
   let snipOverlayEl = null;
   let snipMenuEl = null;
 
-  // State
-  let uiLang = globalThis.lexoraDetectUiLang ? globalThis.lexoraDetectUiLang() : "en";
+  let uiLang = globalThis.vervinDetectUiLang ? globalThis.vervinDetectUiLang() : "en";
   let currentSelectionText = "";
   let currentRect = null;
   let currentEditableEl = null;
   let savedRange = null;
   let savedInputRange = null;
 
-  let currentMode = "quick"; // quick | explain | rewrite | search | photo
+  let currentMode = "quick";
   let currentTargetLang = "English";
   let currentTone = "Natural";
   let floatingEnabled = true;
@@ -42,8 +59,27 @@
   let disabledDomains = [];
   let activeRequestId = 0;
 
-  // In-memory LRU cache (max 40 entries) so tab switching is instant & free
+  let isPinned = false;
+  let isMinimized = false;
+  let isWide = false;
+  let isDockedRight = false;
+  let isLargeFont = false;
+  let userPositioned = false;
+  let themePref = "auto";
+
+  let lastResultText = "";
+  let currentPhotoDataUrl = "";
+  let currentPhotoImageUrl = "";
+  let currentSnipMode = "translate";
+  let currentSnipPrompt = "";
+  let pendingSnipRect = null;
+
   const responseCache = new Map();
+  const cardHistory = [];
+  let cardHistoryIndex = -1;
+
+  const t = (key, vars) => (globalThis.vervinT ? globalThis.vervinT(uiLang, key, vars) : key);
+
   function cacheGet(key) {
     if (!responseCache.has(key)) return null;
     const val = responseCache.get(key);
@@ -52,56 +88,19 @@
     return val;
   }
   function cacheSet(key, val) {
-    if (responseCache.size >= 40) {
-      responseCache.delete(responseCache.keys().next().value);
-    }
+    if (responseCache.size >= 40) responseCache.delete(responseCache.keys().next().value);
     responseCache.set(key, val);
   }
   function isSitePaused() {
-    const hostName = (window.location.hostname || "").toLowerCase();
-    return Boolean(hostName && disabledDomains.includes(hostName));
+    const h = (window.location.hostname || "").toLowerCase();
+    return Boolean(h && disabledDomains.includes(h));
   }
-
-  // Window comfort state
-  let isPinned = false;
-  let isMinimized = false;
-  let isWide = false;
-  let isDockedRight = false;
-  let isLargeFont = false;
-  let userPositioned = false;
-  let themePref = "auto"; // auto | light | dark
-
-  // Session history inside the floating card so Back (←) works effortlessly
-  const cardHistory = [];
-  let cardHistoryIndex = -1;
-
   function isDarkResolved() {
     if (themePref === "dark") return true;
     if (themePref === "light") return false;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 
-  function applyTheme() {
-    if (!cardEl || !pillEl || !snipMenuEl) return;
-    const dark = isDarkResolved();
-    cardEl.classList.toggle("dark", dark);
-    pillEl.classList.toggle("dark", dark);
-    snipMenuEl.classList.toggle("dark", dark);
-    const btn = shadow?.getElementById("lexThemeBtn");
-    if (btn) btn.textContent = dark ? "☀" : "☾";
-  }
-
-  // Vision & follow-up state
-  let lastResultText = "";
-  let currentPhotoDataUrl = "";
-  let currentPhotoImageUrl = "";
-  let currentSnipMode = "translate";
-  let currentSnipPrompt = "";
-  let pendingSnipRect = null;
-
-  const t = (key, vars) => (globalThis.lexoraT ? globalThis.lexoraT(uiLang, key, vars) : key);
-
-  // Safe chrome.runtime wrapper (fixes "Extension context invalidated" crash on reload)
   function safeSend(msg, cb) {
     if (!chrome?.runtime?.id) {
       if (cb) cb({ error: t("err_reloaded") });
@@ -124,7 +123,7 @@
     if (host && document.contains(host)) return;
 
     host = document.createElement("div");
-    host.id = "lexora-extension-root";
+    host.id = "vervin-extension-root";
     host.style.cssText = "all: initial; position: fixed; top: 0; left: 0; z-index: 2147483647; pointer-events: none;";
     shadow = host.attachShadow({ mode: "open" });
 
@@ -132,579 +131,663 @@
     style.textContent = `
       * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 
-      .lex-pill {
+      :host {
+        --vv-bg: rgba(255, 255, 255, 0.96);
+        --vv-surface: #f7f6f3;
+        --vv-track: #f1f0ec;
+        --vv-border: rgba(25, 25, 25, 0.1);
+        --vv-border-hi: rgba(25, 25, 25, 0.16);
+        --vv-ink: #191919;
+        --vv-body: #37352f;
+        --vv-muted: #787774;
+        --vv-accent: #7c3aed;
+        --vv-accent-hover: #6d28d9;
+        --vv-accent-soft: rgba(124, 58, 237, 0.09);
+        --vv-accent-border: rgba(124, 58, 237, 0.24);
+        --vv-shadow: 0 20px 56px -14px rgba(15, 15, 20, 0.22), 0 4px 14px -2px rgba(15, 15, 20, 0.08), 0 0 0 1px rgba(15, 15, 20, 0.06);
+      }
+
+      .dark {
+        --vv-bg: rgba(24, 24, 27, 0.96);
+        --vv-surface: #222226;
+        --vv-track: #2a2a2f;
+        --vv-border: rgba(255, 255, 255, 0.09);
+        --vv-border-hi: rgba(255, 255, 255, 0.16);
+        --vv-ink: #f4f4f5;
+        --vv-body: #d4d4d8;
+        --vv-muted: #9ca3af;
+        --vv-accent: #8b5cf6;
+        --vv-accent-hover: #7c3aed;
+        --vv-accent-soft: rgba(139, 92, 246, 0.16);
+        --vv-accent-border: rgba(167, 139, 250, 0.34);
+        --vv-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+
+      @keyframes vvPop {
+        from { opacity: 0; transform: translateY(4px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      /* Frosted Selection Pill */
+      .vv-pill {
         position: fixed;
         pointer-events: auto;
         display: none;
         align-items: center;
         gap: 2px;
-        background: #ffffff;
-        color: #191919;
-        border: 1px solid #e6e5e2;
-        border-radius: 10px;
+        background: var(--vv-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        color: var(--vv-ink);
+        border-radius: 11px;
         padding: 3px;
-        box-shadow: 0 8px 24px -6px rgba(15, 15, 15, 0.16), 0 1px 3px rgba(15, 15, 15, 0.08);
+        box-shadow: var(--vv-shadow);
         user-select: none;
-        animation: lexFade 0.12s ease-out;
+        animation: vvPop 0.13s ease-out;
       }
-      @keyframes lexFade {
-        from { opacity: 0; transform: translateY(3px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      .lex-pill-btn {
+      .vv-pill-btn {
         display: inline-flex;
         align-items: center;
         gap: 5px;
         background: transparent;
         border: none;
-        color: #37352f;
+        color: var(--vv-body);
         font-size: 12px;
         font-weight: 500;
-        padding: 4px 8px;
-        border-radius: 7px;
+        padding: 5px 9px;
+        border-radius: 8px;
         cursor: pointer;
+        transition: background 0.12s, color 0.12s;
       }
-      .lex-pill-btn:hover { background: #f3f2ef; color: #191919; }
-      .lex-pill-sep { width: 1px; height: 15px; background: #e9e9e7; margin: 0 1px; }
+      .vv-pill-btn:hover { background: var(--vv-surface); color: var(--vv-ink); }
+      .vv-pill-btn.primary { color: var(--vv-ink); font-weight: 600; }
+      .vv-pill-btn.primary:hover { background: var(--vv-accent-soft); color: var(--vv-accent); }
+      .vv-pill-sep { width: 1px; height: 14px; background: var(--vv-border); margin: 0 1px; }
 
-      /* Controllable Card */
-      .lex-card {
+      /* Controllable Floating Card */
+      .vv-card {
         position: fixed;
         pointer-events: auto;
         display: none;
         flex-direction: column;
-        width: 404px;
-        min-width: 320px;
+        width: 416px;
+        min-width: 330px;
         max-width: min(660px, calc(100vw - 24px));
         max-height: min(620px, calc(100vh - 24px));
-        background: #ffffff;
-        color: #37352f;
-        border: 1px solid #e6e5e2;
-        border-radius: 13px;
-        box-shadow: 0 22px 54px -14px rgba(15, 15, 15, 0.2), 0 4px 12px -2px rgba(15, 15, 15, 0.06);
+        background: var(--vv-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        color: var(--vv-body);
+        border-radius: 15px;
+        box-shadow: var(--vv-shadow);
         overflow: hidden;
+        animation: vvPop 0.14s ease-out;
       }
-      .lex-card.wide { width: 520px; }
-      .lex-card.docked {
+      .vv-card.wide { width: 530px; }
+      .vv-card.docked {
         top: 16px !important;
         right: 16px !important;
         left: auto !important;
         max-height: calc(100vh - 32px) !important;
       }
-      .lex-card.large-font .lex-body { font-size: 14.5px; }
-      .lex-card.large-font .lex-translation { font-size: 16.5px; }
-      .lex-card.minimized { max-height: 44px !important; }
-      .lex-card.minimized .lex-tabs,
-      .lex-card.minimized .lex-tones,
-      .lex-card.minimized .lex-body,
-      .lex-card.minimized .lex-followup,
-      .lex-card.minimized .lex-foot { display: none !important; }
+      .vv-card.large-font .vv-body { font-size: 14.5px; }
+      .vv-card.large-font .vv-trans { font-size: 17px; }
+      .vv-card.minimized { max-height: 44px !important; }
+      .vv-card.minimized .vv-modebar,
+      .vv-card.minimized .vv-tones,
+      .vv-card.minimized .vv-body,
+      .vv-card.minimized .vv-followup,
+      .vv-card.minimized .vv-foot { display: none !important; }
 
-      /* Notion Dark Mode Tokens */
-      .lex-pill.dark, .lex-snip-menu.dark {
-        background: #202020;
-        color: #ececeb;
-        border-color: #333333;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      }
-      .lex-pill.dark .lex-pill-btn { color: #d9d9d7; }
-      .lex-pill.dark .lex-pill-btn:hover { background: #2d2d2d; color: #ffffff; }
-      .lex-pill.dark .lex-pill-sep { background: #333333; }
-
-      .lex-card.dark {
-        background: #191919;
-        color: #e4e4e2;
-        border-color: #2f2f2f;
-        box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
-      }
-      .lex-card.dark .lex-head,
-      .lex-card.dark .lex-foot { background: #202020; border-color: #2f2f2f; color: #9b9a97; }
-      .lex-card.dark .lex-brand { color: #f2f2f0; }
-      .lex-card.dark .lex-tabs { background: #191919; border-color: #2f2f2f; }
-      .lex-card.dark .lex-tab { color: #9b9a97; }
-      .lex-card.dark .lex-tab:hover { color: #f2f2f0; }
-      .lex-card.dark .lex-tab.active { color: #a78bfa; border-bottom-color: #a78bfa; }
-      .lex-card.dark .lex-select,
-      .lex-card.dark .lex-snip-mini,
-      .lex-card.dark .lex-tone-btn,
-      .lex-card.dark .lex-btn,
-      .lex-card.dark .lex-followup input,
-      .lex-card.dark .lex-alt,
-      .lex-card.dark .lex-source {
-        background: #242424;
-        color: #e4e4e2;
-        border-color: #363636;
-      }
-      .lex-card.dark .lex-btn:hover,
-      .lex-card.dark .lex-icon-btn:hover { background: #2f2f2f; color: #ffffff; }
-      .lex-card.dark .lex-btn-primary { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
-      .lex-card.dark .lex-icon-btn.active { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
-      .lex-card.dark .lex-translation,
-      .lex-card.dark .lex-note strong,
-      .lex-card.dark .lex-source-title { color: #f5f5f4; }
-      .lex-card.dark .lex-explain,
-      .lex-card.dark .lex-ocr-box { background: #222222; border-color: #303030; color: #d8d8d6; }
-      .lex-card.dark .lex-note { color: #c8c8c5; border-inline-start-color: #6d28d9; }
-      .lex-card.dark .lex-tag { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
-      .lex-card.dark .lex-followup { background: #191919; border-color: #2f2f2f; }
-      .lex-card.dark .lex-followup-ans { background: rgba(124, 58, 237, 0.18); border-color: #5b21b6; color: #ede9fe; }
-      .lex-card.dark .lex-inline-code { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
-      .lex-card.dark .lex-skel { background: linear-gradient(90deg, #252525 25%, #303030 50%, #252525 75%); background-size: 200% 100%; }
-
-      /* Shimmer Skeleton */
-      .lex-skel-wrap { display: flex; flex-direction: column; gap: 9px; padding: 4px 0; }
-      .lex-skel {
-        height: 12px;
-        border-radius: 6px;
-        background: linear-gradient(90deg, #f0efec 25%, #e5e4e0 50%, #f0efec 75%);
-        background-size: 200% 100%;
-        animation: lexShimmer 1.2s ease-in-out infinite;
-      }
-      .lex-skel.lg { height: 18px; width: 88%; }
-      .lex-skel.md { width: 72%; }
-      .lex-skel.box { height: 52px; border-radius: 8px; }
-      @keyframes lexShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-      .lex-photo-thumb { cursor: zoom-in; transition: max-height 0.18s ease; }
-      .lex-photo-thumb.zoomed { max-height: 360px; cursor: zoom-out; }
-
-      .lex-head {
+      /* Header */
+      .vv-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 8px 10px;
-        background: #fbfbfa;
-        border-bottom: 1px solid #ecebe8;
+        padding: 8px 10px 8px 9px;
+        border-bottom: 1px solid var(--vv-border);
         cursor: grab;
         user-select: none;
         gap: 6px;
       }
-      .lex-head:active { cursor: grabbing; }
-      .lex-brand { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #191919; }
-      .lex-head-controls { display: flex; align-items: center; gap: 2px; }
-      .lex-select {
-        background: #ffffff;
-        color: #37352f;
-        border: 1px solid #e4e3df;
-        border-radius: 6px;
-        padding: 3px 6px;
-        font-size: 11px;
+      .vv-head:active { cursor: grabbing; }
+      .vv-brand { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--vv-ink); letter-spacing: -0.015em; }
+      .vv-grip { display: inline-flex; align-items: center; color: var(--vv-muted); padding: 0 2px; }
+      .vv-head-right { display: flex; align-items: center; gap: 2px; }
+
+      .vv-select {
+        background: var(--vv-surface);
+        color: var(--vv-ink);
+        border: 1px solid var(--vv-border);
+        border-radius: 7px;
+        padding: 3px 7px;
+        font-size: 11.5px;
         font-weight: 500;
         outline: none;
         cursor: pointer;
         margin-inline-end: 3px;
       }
-      .lex-select:focus { border-color: #7c3aed; }
-      .lex-icon-btn {
+      .vv-select:focus { border-color: var(--vv-accent); }
+
+      .vv-icbtn {
         background: transparent;
         border: none;
-        color: #787774;
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
+        color: var(--vv-muted);
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
         font-size: 11px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        transition: background 0.12s, color 0.12s;
       }
-      .lex-icon-btn:hover { background: #efeeeb; color: #191919; }
-      .lex-icon-btn.active { background: #f3e8ff; color: #7c3aed; }
+      .vv-icbtn:hover { background: var(--vv-surface); color: var(--vv-ink); }
+      .vv-icbtn.active { background: var(--vv-accent-soft); color: var(--vv-accent); }
 
-      .lex-tabs {
+      /* Segmented Pill Mode Bar */
+      .vv-modebar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 12px;
-        border-bottom: 1px solid #ecebe8;
-        background: #ffffff;
         gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--vv-border);
       }
-      .lex-tab-list { display: flex; gap: 14px; overflow-x: auto; }
-      .lex-tab {
+      .vv-seg {
+        display: inline-flex;
+        background: var(--vv-track);
+        padding: 2.5px;
+        border-radius: 9px;
+        gap: 2px;
+        flex: 1;
+      }
+      .vv-tab {
+        flex: 1;
         background: transparent;
         border: none;
-        border-bottom: 1.5px solid transparent;
-        color: #787774;
-        font-size: 12px;
+        color: var(--vv-muted);
+        font-size: 11.5px;
         font-weight: 500;
-        padding: 8px 0;
-        margin-bottom: -1px;
+        padding: 5px 6px;
+        border-radius: 7px;
         cursor: pointer;
         white-space: nowrap;
+        transition: background 0.12s, color 0.12s;
       }
-      .lex-tab:hover { color: #191919; }
-      .lex-tab.active { color: #7c3aed; border-bottom-color: #7c3aed; font-weight: 600; }
-
-      .lex-snip-mini {
+      .vv-tab:hover { color: var(--vv-ink); }
+      .vv-tab.active {
+        background: var(--vv-bg);
+        color: var(--vv-ink);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      .vv-snip-chip {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        background: #f7f6f3;
-        border: 1px solid #e6e5e2;
-        color: #37352f;
-        font-size: 11px;
-        font-weight: 500;
-        padding: 3px 7px;
-        border-radius: 6px;
+        background: var(--vv-accent-soft);
+        border: 1px solid var(--vv-accent-border);
+        color: var(--vv-accent);
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 9px;
+        border-radius: 8px;
         cursor: pointer;
         flex-shrink: 0;
       }
-      .lex-snip-mini:hover { background: #f3e8ff; border-color: #d8b4fe; color: #6d28d9; }
+      .vv-snip-chip:hover { background: var(--vv-accent); color: #ffffff; border-color: var(--vv-accent); }
 
-      .lex-tones { display: none; gap: 5px; padding: 8px 12px 0; flex-wrap: wrap; }
-      .lex-tones.show { display: flex; }
-      .lex-tone-btn {
-        background: #f7f6f3;
-        border: 1px solid #e6e5e2;
-        color: #55534e;
+      /* Tone Bar */
+      .vv-tones { display: none; gap: 5px; padding: 8px 12px 0; flex-wrap: wrap; }
+      .vv-tones.show { display: flex; }
+      .vv-tone {
+        background: var(--vv-surface);
+        border: 1px solid var(--vv-border);
+        color: var(--vv-muted);
         font-size: 11px;
         font-weight: 500;
-        padding: 3px 8px;
-        border-radius: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
         cursor: pointer;
       }
-      .lex-tone-btn.active { background: #f5f3ff; border-color: #c4b5fd; color: #7c3aed; font-weight: 600; }
+      .vv-tone.active { background: var(--vv-accent-soft); border-color: var(--vv-accent-border); color: var(--vv-accent); font-weight: 600; }
 
-      .lex-body {
+      /* Body */
+      .vv-body {
         padding: 13px 14px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
         gap: 11px;
         font-size: 13px;
-        line-height: 1.55;
+        line-height: 1.56;
         scrollbar-width: thin;
-        scrollbar-color: #d8d7d3 transparent;
+        scrollbar-color: var(--vv-border-hi) transparent;
       }
-      .lex-body::-webkit-scrollbar { width: 6px; }
-      .lex-body::-webkit-scrollbar-thumb { background: #dad9d5; border-radius: 999px; }
-      .lex-body::-webkit-scrollbar-track { background: transparent; }
+      .vv-body::-webkit-scrollbar { width: 5px; }
+      .vv-body::-webkit-scrollbar-thumb { background: var(--vv-border-hi); border-radius: 999px; }
 
-      .lex-loading { display: flex; align-items: center; gap: 9px; padding: 18px 2px; color: #787774; font-size: 12.5px; }
-      .lex-spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #ede9fe; border-top-color: #7c3aed; animation: lexSpin 0.65s linear infinite; }
-      @keyframes lexSpin { to { transform: rotate(360deg); } }
+      /* Result Hero Card */
+      .vv-hero {
+        background: var(--vv-surface);
+        border: 1px solid var(--vv-border);
+        border-radius: 11px;
+        padding: 12px 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .vv-hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .vv-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .vv-pill-tag {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--vv-accent);
+        background: var(--vv-accent-soft);
+        padding: 2px 7px;
+        border-radius: 5px;
+      }
+      .vv-tone-tag { font-size: 11px; color: var(--vv-muted); }
+      .vv-hero-actions { display: flex; align-items: center; gap: 2px; }
 
-      .lex-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #787774; }
-      .lex-meta-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .lex-tag { color: #6d28d9; background: #f5f3ff; padding: 2px 7px; border-radius: 5px; font-weight: 600; }
-      .lex-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: #9b9a97; }
+      .vv-trans {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--vv-ink);
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+        word-break: break-word;
+      }
+      .vv-pron { font-size: 11.5px; color: var(--vv-muted); margin-top: -3px; }
 
-      .lex-photo-thumb { width: 100%; max-height: 150px; object-fit: contain; background: #f7f6f3; border: 1px solid #e9e9e7; border-radius: 8px; }
-      .lex-ocr-box {
-        font-size: 12px;
-        color: #4a4842;
-        background: #f7f6f3;
+      .vv-explain {
+        font-size: 12.5px;
+        color: var(--vv-body);
+        padding: 9px 11px;
+        border-radius: 9px;
+        border-inline-start: 2.5px solid var(--vv-accent);
+        background: var(--vv-surface);
+      }
+
+      .vv-sec-lbl {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--vv-muted);
+        margin-bottom: 5px;
+      }
+
+      .vv-list { display: flex; flex-direction: column; gap: 6px; }
+      .vv-note {
+        font-size: 12.2px;
+        color: var(--vv-body);
+        padding-inline-start: 9px;
+        border-inline-start: 2px solid var(--vv-accent-border);
+      }
+      .vv-note strong { color: var(--vv-ink); font-weight: 600; }
+
+      .vv-alt {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12.2px;
+        color: var(--vv-body);
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--vv-border);
+        background: var(--vv-bg);
+        cursor: pointer;
+        transition: border-color 0.12s, background 0.12s;
+      }
+      .vv-alt:hover { border-color: var(--vv-accent-border); background: var(--vv-accent-soft); }
+      .vv-alt-left { display: flex; align-items: baseline; gap: 8px; }
+      .vv-alt-lbl { font-size: 10.5px; font-weight: 600; color: var(--vv-accent); flex-shrink: 0; }
+      .vv-alt-hint { font-size: 10.5px; color: var(--vv-muted); opacity: 0; transition: opacity 0.12s; flex-shrink: 0; }
+      .vv-alt:hover .vv-alt-hint { opacity: 1; }
+
+      .vv-source {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         padding: 8px 10px;
-        border-radius: 7px;
-        border: 1px solid #ecebe8;
+        border: 1px solid var(--vv-border);
+        border-radius: 9px;
+        text-decoration: none;
+        color: inherit;
+        background: var(--vv-surface);
+        transition: border-color 0.12s;
+      }
+      .vv-source:hover { border-color: var(--vv-accent-border); }
+      .vv-source-title { font-size: 12px; font-weight: 600; color: var(--vv-ink); }
+      .vv-source-url { font-size: 10.5px; color: var(--vv-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .vv-source-snip { font-size: 11px; color: var(--vv-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+      .vv-thumb { width: 100%; max-height: 148px; object-fit: contain; background: var(--vv-surface); border: 1px solid var(--vv-border); border-radius: 9px; cursor: zoom-in; transition: max-height 0.18s ease; }
+      .vv-thumb.zoomed { max-height: 360px; cursor: zoom-out; }
+      .vv-ocr {
+        font-size: 12px;
+        color: var(--vv-body);
+        background: var(--vv-surface);
+        border: 1px solid var(--vv-border);
+        border-radius: 8px;
+        padding: 8px 10px;
         white-space: pre-wrap;
         word-break: break-word;
       }
 
-      .lex-translation { font-size: 14.5px; font-weight: 600; color: #191919; line-height: 1.5; word-break: break-word; }
-      .lex-pron { font-size: 11.5px; color: #787774; margin-top: -6px; }
-      .lex-explain { font-size: 12.5px; color: #37352f; background: #f7f6f3; border-radius: 8px; padding: 9px 11px; word-break: break-word; }
+      .vv-inline-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--vv-accent-soft); color: var(--vv-accent); padding: 1px 4px; border-radius: 4px; }
+      .vv-code-block { background: #141418; color: #f4f4f6; padding: 9px 11px; border-radius: 8px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; margin: 6px 0; }
 
-      .lex-inline-code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.9em;
-        background: rgba(124, 58, 237, 0.09);
-        color: #5b21b6;
-        padding: 1px 4px;
-        border-radius: 4px;
-      }
-      .lex-code-block {
-        background: #19191d;
-        color: #f4f4f6;
-        padding: 9px 11px;
-        border-radius: 7px;
-        overflow-x: auto;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11.5px;
-        line-height: 1.45;
-        margin: 6px 0;
-      }
+      .vv-followup-ans { background: var(--vv-accent-soft); border: 1px solid var(--vv-accent-border); border-radius: 9px; padding: 9px 11px; font-size: 12.5px; color: var(--vv-ink); }
 
-      .lex-section-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #9b9a97; margin-bottom: 5px; }
-      .lex-notes, .lex-alts, .lex-sources { display: flex; flex-direction: column; gap: 6px; }
-      .lex-note { font-size: 12px; color: #4a4842; padding-inline-start: 9px; border-inline-start: 2px solid #ddd6fe; }
-      .lex-note strong { color: #191919; font-weight: 600; }
-
-      .lex-alt {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        font-size: 12px;
-        color: #37352f;
-        padding: 6px 8px;
-        border-radius: 7px;
-        border: 1px solid #ecebe8;
-        cursor: pointer;
-      }
-      .lex-alt:hover { background: #faf8ff; border-color: #d8b4fe; }
-      .lex-alt-label { font-size: 10.5px; font-weight: 600; color: #7c3aed; flex-shrink: 0; }
-
-      .lex-source {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 7px 9px;
-        border: 1px solid #ecebe8;
-        border-radius: 8px;
-        text-decoration: none;
-        color: inherit;
-        background: #fbfbfa;
-      }
-      .lex-source:hover { border-color: #c4b5fd; background: #faf8ff; }
-      .lex-source-title { font-size: 12px; font-weight: 600; color: #191919; }
-      .lex-source-url { font-size: 10.5px; color: #7c3aed; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .lex-source-snip { font-size: 11px; color: #787774; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-      .lex-followup-ans { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: #2e1065; }
-
-      .lex-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .lex-btn {
-        background: #ffffff;
-        border: 1px solid #e4e3df;
-        color: #37352f;
+      .vv-action-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .vv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--vv-bg);
+        border: 1px solid var(--vv-border-hi);
+        color: var(--vv-ink);
         font-size: 11.5px;
         font-weight: 500;
-        padding: 5px 9px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.12s, border-color 0.12s;
+      }
+      .vv-btn:hover { background: var(--vv-surface); }
+      .vv-btn-primary { background: var(--vv-accent); border-color: var(--vv-accent); color: #ffffff; }
+      .vv-btn-primary:hover { background: var(--vv-accent-hover); border-color: var(--vv-accent-hover); }
+
+      /* Notion AI-Style Follow-Up Pill */
+      .vv-followup {
+        padding: 8px 12px;
+        border-top: 1px solid var(--vv-border);
+      }
+      .vv-followup-shell {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--vv-surface);
+        border: 1px solid var(--vv-border);
+        border-radius: 10px;
+        padding: 4px 4px 4px 10px;
+        transition: border-color 0.14s, box-shadow 0.14s;
+      }
+      .vv-followup-shell:focus-within {
+        border-color: var(--vv-accent);
+        box-shadow: 0 0 0 3px var(--vv-accent-soft);
+      }
+      .vv-followup-shell input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        color: var(--vv-ink);
+        font-size: 12px;
+        outline: none;
+      }
+      .vv-send-btn {
+        width: 26px;
+        height: 26px;
         border-radius: 7px;
+        border: none;
+        background: var(--vv-accent);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
       }
-      .lex-btn:hover { background: #f7f6f3; }
-      .lex-btn-primary { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
-      .lex-btn-primary:hover { background: #6d28d9; }
+      .vv-send-btn:hover { background: var(--vv-accent-hover); }
 
-      .lex-followup { display: flex; gap: 6px; padding: 8px 12px; border-top: 1px solid #ecebe8; background: #ffffff; }
-      .lex-followup input {
-        flex: 1;
-        border: 1px solid #e4e3df;
-        border-radius: 7px;
-        padding: 6px 9px;
-        font-size: 12px;
-        color: #191919;
-        outline: none;
-        background: #fbfbfa;
-      }
-      .lex-followup input:focus { border-color: #7c3aed; background: #ffffff; }
-
-      .lex-error {
-        background: #fff5f5;
-        border: 1px solid #fecaca;
-        color: #b91c1c;
-        padding: 10px 12px;
-        border-radius: 8px;
-        font-size: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .lex-foot {
+      /* Footer */
+      .vv-foot {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 7px 14px 7px 12px;
-        background: #fbfbfa;
-        border-top: 1px solid #ecebe8;
+        padding: 6px 16px 6px 12px;
+        border-top: 1px solid var(--vv-border);
         font-size: 11px;
-        color: #787774;
+        color: var(--vv-muted);
         position: relative;
       }
-      .lex-link { background: none; border: none; color: #7c3aed; font-size: 11px; font-weight: 600; cursor: pointer; }
-      .lex-link:hover { text-decoration: underline; }
-      .lex-resize {
+      .vv-foot-right { display: flex; align-items: center; gap: 10px; }
+      .vv-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--vv-muted); }
+      .vv-link { background: none; border: none; color: var(--vv-accent); font-size: 11px; font-weight: 600; cursor: pointer; }
+      .vv-link:hover { text-decoration: underline; }
+      .vv-resize {
         position: absolute;
-        right: 2px;
-        bottom: 2px;
-        width: 12px;
-        height: 12px;
+        right: 3px;
+        bottom: 3px;
+        width: 11px;
+        height: 11px;
         cursor: nwse-resize;
-        opacity: 0.45;
-        background: linear-gradient(135deg, transparent 50%, #9b9a97 50%, #9b9a97 65%, transparent 65%, transparent 78%, #9b9a97 78%);
+        opacity: 0.4;
+        background: linear-gradient(135deg, transparent 50%, var(--vv-muted) 50%, var(--vv-muted) 65%, transparent 65%, transparent 78%, var(--vv-muted) 78%);
       }
 
-      /* Overpowered Snip Overlay & Instant Action Bar */
-      .lex-snip-overlay {
+      /* Shimmer Skeleton */
+      .vv-skel-wrap { display: flex; flex-direction: column; gap: 10px; padding: 2px 0; }
+      .vv-loading-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--vv-muted); }
+      .vv-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--vv-accent-soft); border-top-color: var(--vv-accent); animation: vvSpin 0.65s linear infinite; }
+      @keyframes vvSpin { to { transform: rotate(360deg); } }
+      .vv-skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--vv-surface) 25%, var(--vv-track) 50%, var(--vv-surface) 75%); background-size: 200% 100%; animation: vvShimmer 1.15s ease-in-out infinite; }
+      .vv-skel.lg { height: 18px; width: 86%; }
+      .vv-skel.md { width: 68%; }
+      .vv-skel.box { height: 56px; border-radius: 10px; }
+      @keyframes vvShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+      .vv-error {
+        background: rgba(220, 38, 38, 0.08);
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        color: #dc2626;
+        padding: 10px 12px;
+        border-radius: 9px;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      /* Snip Overlay */
+      .vv-snip-overlay {
         position: fixed;
         inset: 0;
         pointer-events: auto;
         display: none;
-        background: rgba(15, 15, 20, 0.24);
+        background: rgba(12, 12, 18, 0.26);
         cursor: crosshair;
         user-select: none;
       }
-      .lex-snip-hint {
+      .vv-snip-hint {
         position: fixed;
         top: 18px;
         left: 50%;
         transform: translateX(-50%);
-        background: #191919;
+        background: rgba(20, 20, 24, 0.92);
+        backdrop-filter: blur(10px);
         color: #ffffff;
         font-size: 12px;
         font-weight: 500;
-        padding: 7px 14px;
+        padding: 8px 15px;
         border-radius: 999px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
         pointer-events: none;
         white-space: nowrap;
       }
-      .lex-snip-box {
+      .vv-snip-box {
         position: fixed;
         display: none;
-        border: 2px solid #7c3aed;
-        background: rgba(124, 58, 237, 0.06);
-        box-shadow: 0 0 0 9999px rgba(15, 15, 20, 0.36);
+        border: 1.5px solid #8b5cf6;
+        background: rgba(139, 92, 246, 0.06);
+        box-shadow: 0 0 0 9999px rgba(12, 12, 18, 0.42);
         pointer-events: none;
       }
-      .lex-snip-dims {
+      .vv-snip-corner {
         position: absolute;
-        top: -24px;
+        width: 8px;
+        height: 8px;
+        background: #ffffff;
+        border: 1.5px solid #7c3aed;
+        border-radius: 2px;
+      }
+      .vv-snip-corner.tl { top: -4px; left: -4px; }
+      .vv-snip-corner.tr { top: -4px; right: -4px; }
+      .vv-snip-corner.bl { bottom: -4px; left: -4px; }
+      .vv-snip-corner.br { bottom: -4px; right: -4px; }
+      .vv-snip-dims {
+        position: absolute;
+        top: -26px;
         left: 0;
         background: #7c3aed;
         color: #fff;
         font-size: 10.5px;
         font-family: ui-monospace, monospace;
-        padding: 2px 6px;
-        border-radius: 4px;
+        padding: 2px 7px;
+        border-radius: 5px;
         white-space: nowrap;
       }
-      .lex-snip-menu {
+      .vv-snip-menu {
         position: fixed;
         pointer-events: auto;
         display: none;
         flex-direction: column;
         gap: 6px;
-        background: #ffffff;
-        border: 1px solid #e6e5e2;
-        border-radius: 10px;
+        background: var(--vv-bg);
+        backdrop-filter: blur(14px);
+        border-radius: 11px;
         padding: 6px;
-        box-shadow: 0 16px 40px -8px rgba(15, 15, 20, 0.28);
-        animation: lexFade 0.12s ease-out;
+        box-shadow: var(--vv-shadow);
+        animation: vvPop 0.12s ease-out;
       }
-      .lex-snip-menu-row { display: flex; align-items: center; gap: 4px; }
-      .lex-snip-ask-row { display: none; gap: 5px; }
-      .lex-snip-ask-row.show { display: flex; }
-      .lex-snip-ask-row input {
-        width: 220px;
-        border: 1px solid #e4e3df;
-        border-radius: 6px;
-        padding: 5px 8px;
+      .vv-snip-row { display: flex; align-items: center; gap: 4px; }
+      .vv-snip-ask { display: none; gap: 5px; }
+      .vv-snip-ask.show { display: flex; }
+      .vv-snip-ask input {
+        width: 230px;
+        border: 1px solid var(--vv-border-hi);
+        background: var(--vv-surface);
+        color: var(--vv-ink);
+        border-radius: 7px;
+        padding: 5px 9px;
         font-size: 12px;
-        color: #191919;
         outline: none;
       }
-      .lex-snip-ask-row input:focus { border-color: #7c3aed; }
+      .vv-snip-ask input:focus { border-color: var(--vv-accent); }
     `;
 
-    // Mini Selection Toolbar
+    // Selection Pill
     pillEl = document.createElement("div");
-    pillEl.className = "lex-pill";
+    pillEl.className = "vv-pill";
     pillEl.innerHTML = `
-      <button class="lex-pill-btn" id="lexPillExplain">${LOGO_SVG}<span data-i18n="pill_explain">Explain</span></button>
-      <span class="lex-pill-sep"></span>
-      <button class="lex-pill-btn" id="lexPillSearch">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span data-i18n="pill_search">Search</span>
-      </button>
-      <span class="lex-pill-sep"></span>
-      <button class="lex-pill-btn" id="lexPillSnip">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
+      <button class="vv-pill-btn primary" id="vvPillExplain">${LOGO_SVG}<span data-i18n="pill_explain">Explain</span></button>
+      <span class="vv-pill-sep"></span>
+      <button class="vv-pill-btn" id="vvPillSearch">${ICONS.search}<span data-i18n="pill_search">Search</span></button>
+      <span class="vv-pill-sep"></span>
+      <button class="vv-pill-btn" id="vvPillSnip" title="Alt+Shift+S">${ICONS.snip}</button>
     `;
     pillEl.addEventListener("mousedown", (e) => e.preventDefault());
 
-    // Controllable Main Card
+    // Floating Controllable Card
     cardEl = document.createElement("div");
-    cardEl.className = "lex-card";
+    cardEl.className = "vv-card";
     cardEl.innerHTML = `
-      <div class="lex-head" id="lexDragBar">
-        <div class="lex-brand">
-          <button class="lex-icon-btn" id="lexBackBtn" title="Previous" style="display:none;">←</button>
-          ${LOGO_SVG}<span>Lexora</span>
+      <div class="vv-head" id="vvDragBar">
+        <div class="vv-brand">
+          <span class="vv-grip">${ICONS.grip}</span>
+          <button class="vv-icbtn" id="vvBackBtn" style="display:none;" title="Previous">${ICONS.back}</button>
+          ${LOGO_SVG}
+          <span>Vervin</span>
         </div>
-        <div class="lex-head-controls">
-          <select class="lex-select" id="lexLangSelect">
+        <div class="vv-head-right">
+          <select class="vv-select" id="vvLangSelect">
             ${LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join("")}
           </select>
-          <button class="lex-icon-btn" id="lexThemeBtn" title="Toggle theme">☾</button>
-          <button class="lex-icon-btn" id="lexFontBtn">Aa</button>
-          <button class="lex-icon-btn" id="lexPinBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>
-          </button>
-          <button class="lex-icon-btn" id="lexDockBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
-          </button>
-          <button class="lex-icon-btn" id="lexWideBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-          </button>
-          <button class="lex-icon-btn" id="lexMinBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
-          </button>
-          <button class="lex-icon-btn" id="lexCloseBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
+          <button class="vv-icbtn" id="vvThemeBtn">${ICONS.moon}</button>
+          <button class="vv-icbtn" id="vvFontBtn">Aa</button>
+          <button class="vv-icbtn" id="vvPinBtn">${ICONS.pin}</button>
+          <button class="vv-icbtn" id="vvDockBtn">${ICONS.dock}</button>
+          <button class="vv-icbtn" id="vvWideBtn">${ICONS.wide}</button>
+          <button class="vv-icbtn" id="vvMinBtn">${ICONS.min}</button>
+          <button class="vv-icbtn" id="vvCloseBtn">${ICONS.close}</button>
         </div>
       </div>
 
-      <div class="lex-tabs">
-        <div class="lex-tab-list">
-          <button class="lex-tab active" data-mode="quick" data-i18n="tab_translate">Translate</button>
-          <button class="lex-tab" data-mode="explain" data-i18n="tab_explain">Explain</button>
-          <button class="lex-tab" data-mode="rewrite" data-i18n="tab_rewrite">Rewrite</button>
-          <button class="lex-tab" data-mode="search" data-i18n="tab_search">Search</button>
+      <div class="vv-modebar">
+        <div class="vv-seg">
+          <button class="vv-tab active" data-mode="quick" data-i18n="tab_translate">Translate</button>
+          <button class="vv-tab" data-mode="explain" data-i18n="tab_explain">Explain</button>
+          <button class="vv-tab" data-mode="rewrite" data-i18n="tab_rewrite">Rewrite</button>
+          <button class="vv-tab" data-mode="search" data-i18n="tab_search">Search</button>
         </div>
-        <button class="lex-snip-mini" id="lexCardSnipBtn">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+        <button class="vv-snip-chip" id="vvCardSnipBtn" title="Alt+Shift+S">
+          ${ICONS.snip}
           <span data-i18n="pill_snip">Snip</span>
         </button>
       </div>
 
-      <div class="lex-tones" id="lexToneBar">
-        ${TONES.map((tn) => `<button class="lex-tone-btn ${tn === "Natural" ? "active" : ""}" data-tone="${tn}">${tn}</button>`).join("")}
+      <div class="vv-tones" id="vvToneBar">
+        ${TONES.map((tn) => `<button class="vv-tone ${tn === "Natural" ? "active" : ""}" data-tone="${tn}">${tn}</button>`).join("")}
       </div>
 
-      <div class="lex-body" id="lexBody"></div>
+      <div class="vv-body" id="vvBody"></div>
 
-      <form class="lex-followup" id="lexFollowupForm">
-        <input type="text" id="lexFollowupInput" />
-        <button type="submit" class="lex-btn lex-btn-primary" data-i18n="btn_ask">Ask</button>
+      <form class="vv-followup" id="vvFollowupForm">
+        <div class="vv-followup-shell">
+          <input type="text" id="vvFollowupInput" />
+          <button type="submit" class="vv-send-btn" title="Send">${ICONS.send}</button>
+        </div>
       </form>
 
-      <div class="lex-foot">
-        <span id="lexQuotaText">Ready</span>
-        <button class="lex-link" id="lexUpgradeBtn" data-i18n="btn_plans">Plans</button>
-        <div class="lex-resize" id="lexResizeHandle"></div>
+      <div class="vv-foot">
+        <span id="vvQuotaText">Ready</span>
+        <div class="vv-foot-right">
+          <span class="vv-mono" id="vvLatencyFoot"></span>
+          <button class="vv-link" id="vvUpgradeBtn" data-i18n="btn_plans">Plans</button>
+        </div>
+        <div class="vv-resize" id="vvResizeHandle"></div>
       </div>
     `;
     cardEl.addEventListener("mousedown", (e) => e.stopPropagation());
 
     // Snip Overlay
     snipOverlayEl = document.createElement("div");
-    snipOverlayEl.className = "lex-snip-overlay";
+    snipOverlayEl.className = "vv-snip-overlay";
     snipOverlayEl.innerHTML = `
-      <div class="lex-snip-hint" id="lexSnipHint"></div>
-      <div class="lex-snip-box" id="lexSnipBox"><span class="lex-snip-dims" id="lexSnipDims">0 × 0</span></div>
+      <div class="vv-snip-hint" id="vvSnipHint"></div>
+      <div class="vv-snip-box" id="vvSnipBox">
+        <span class="vv-snip-dims" id="vvSnipDims">0 × 0</span>
+        <span class="vv-snip-corner tl"></span>
+        <span class="vv-snip-corner tr"></span>
+        <span class="vv-snip-corner bl"></span>
+        <span class="vv-snip-corner br"></span>
+      </div>
     `;
 
-    // Instant Snip Action Menu (Overpowered 4-mode picker)
+    // Snip Action Menu
     snipMenuEl = document.createElement("div");
-    snipMenuEl.className = "lex-snip-menu";
+    snipMenuEl.className = "vv-snip-menu";
     snipMenuEl.innerHTML = `
-      <div class="lex-snip-menu-row">
-        <button class="lex-btn lex-btn-primary" data-snip-act="translate" data-i18n="snip_act_translate">Translate</button>
-        <button class="lex-btn" data-snip-act="explain" data-i18n="snip_act_explain">Explain</button>
-        <button class="lex-btn" data-snip-act="ocr" data-i18n="snip_act_ocr">Copy OCR</button>
-        <button class="lex-btn" id="lexSnipAskToggle" data-i18n="snip_act_ask">Ask...</button>
-        <button class="lex-btn" id="lexSnipCancelBtn" data-i18n="snip_act_cancel">Cancel</button>
+      <div class="vv-snip-row">
+        <button class="vv-btn vv-btn-primary" data-snip-act="translate" data-i18n="snip_act_translate">Translate</button>
+        <button class="vv-btn" data-snip-act="explain" data-i18n="snip_act_explain">Explain</button>
+        <button class="vv-btn" data-snip-act="ocr" data-i18n="snip_act_ocr">Copy OCR</button>
+        <button class="vv-btn" id="vvSnipAskToggle" data-i18n="snip_act_ask">Ask...</button>
+        <button class="vv-btn" id="vvSnipCancelBtn" aria-label="Cancel">${ICONS.close}</button>
       </div>
-      <form class="lex-snip-ask-row" id="lexSnipAskForm">
-        <input type="text" id="lexSnipAskInput" />
-        <button type="submit" class="lex-btn lex-btn-primary" data-i18n="btn_ask">Ask</button>
+      <form class="vv-snip-ask" id="vvSnipAskForm">
+        <input type="text" id="vvSnipAskInput" />
+        <button type="submit" class="vv-btn vv-btn-primary" data-i18n="btn_ask">Ask</button>
       </form>
     `;
     snipMenuEl.addEventListener("mousedown", (e) => e.stopPropagation());
@@ -722,9 +805,19 @@
     wireSnipOverlay();
   }
 
+  function applyTheme() {
+    if (!cardEl || !pillEl || !snipMenuEl) return;
+    const dark = isDarkResolved();
+    cardEl.classList.toggle("dark", dark);
+    pillEl.classList.toggle("dark", dark);
+    snipMenuEl.classList.toggle("dark", dark);
+    const btn = shadow?.getElementById("vvThemeBtn");
+    if (btn) btn.innerHTML = dark ? ICONS.sun : ICONS.moon;
+  }
+
   function applyLocalization() {
     if (!shadow) return;
-    const rtl = globalThis.lexoraIsRtl ? globalThis.lexoraIsRtl(uiLang) : false;
+    const rtl = globalThis.vervinIsRtl ? globalThis.vervinIsRtl(uiLang) : false;
     cardEl.dir = rtl ? "rtl" : "ltr";
     pillEl.dir = rtl ? "rtl" : "ltr";
     snipMenuEl.dir = rtl ? "rtl" : "ltr";
@@ -732,69 +825,47 @@
     shadow.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = t(el.dataset.i18n);
     });
-    shadow.getElementById("lexFollowupInput").placeholder = t("placeholder_followup");
-    shadow.getElementById("lexSnipHint").textContent = t("snip_hint");
-    shadow.getElementById("lexSnipAskInput").placeholder = t("snip_ask_placeholder");
-    shadow.getElementById("lexPinBtn").title = t("tooltip_pin");
-    shadow.getElementById("lexDockBtn").title = t("tooltip_dock");
-    shadow.getElementById("lexWideBtn").title = t("tooltip_wide");
-    shadow.getElementById("lexMinBtn").title = t("tooltip_min");
-    shadow.getElementById("lexFontBtn").title = t("tooltip_font");
-    shadow.getElementById("lexCloseBtn").title = t("tooltip_close");
+    shadow.getElementById("vvFollowupInput").placeholder = t("placeholder_followup");
+    shadow.getElementById("vvSnipHint").textContent = t("snip_hint");
+    shadow.getElementById("vvSnipAskInput").placeholder = t("snip_ask_placeholder");
+    shadow.getElementById("vvPinBtn").title = t("tooltip_pin");
+    shadow.getElementById("vvDockBtn").title = t("tooltip_dock");
+    shadow.getElementById("vvWideBtn").title = t("tooltip_wide");
+    shadow.getElementById("vvMinBtn").title = t("tooltip_min");
+    shadow.getElementById("vvFontBtn").title = t("tooltip_font");
+    shadow.getElementById("vvCloseBtn").title = t("tooltip_close");
   }
 
   function wireControls() {
-    shadow.getElementById("lexPillExplain").addEventListener("click", (e) => {
+    shadow.getElementById("vvPillExplain").addEventListener("click", (e) => {
       e.stopPropagation();
       currentMode = "quick";
       openCardAndRun();
     });
-    shadow.getElementById("lexPillSearch").addEventListener("click", (e) => {
+    shadow.getElementById("vvPillSearch").addEventListener("click", (e) => {
       e.stopPropagation();
       currentMode = "search";
       openCardAndRun();
     });
-    shadow.getElementById("lexPillSnip").addEventListener("click", (e) => {
+    shadow.getElementById("vvPillSnip").addEventListener("click", (e) => {
       e.stopPropagation();
       startSnipMode();
     });
 
-    shadow.getElementById("lexCardSnipBtn").addEventListener("click", startSnipMode);
-    shadow.getElementById("lexCloseBtn").addEventListener("click", () => {
+    shadow.getElementById("vvCardSnipBtn").addEventListener("click", startSnipMode);
+    shadow.getElementById("vvCloseBtn").addEventListener("click", () => {
       isPinned = false;
-      shadow.getElementById("lexPinBtn").classList.remove("active");
+      shadow.getElementById("vvPinBtn").classList.remove("active");
       hideAll(true);
     });
 
-    shadow.getElementById("lexPinBtn").addEventListener("click", () => {
-      isPinned = !isPinned;
-      shadow.getElementById("lexPinBtn").classList.toggle("active", isPinned);
-    });
-
-    shadow.getElementById("lexDockBtn").addEventListener("click", () => {
-      isDockedRight = !isDockedRight;
-      cardEl.classList.toggle("docked", isDockedRight);
-      shadow.getElementById("lexDockBtn").classList.toggle("active", isDockedRight);
-      if (isDockedRight) {
-        isPinned = true;
-        shadow.getElementById("lexPinBtn").classList.add("active");
-      }
-    });
-
-    shadow.getElementById("lexWideBtn").addEventListener("click", () => {
-      isWide = !isWide;
-      cardEl.style.width = "";
-      cardEl.classList.toggle("wide", isWide);
-      shadow.getElementById("lexWideBtn").classList.toggle("active", isWide);
-    });
-
-    shadow.getElementById("lexThemeBtn").addEventListener("click", () => {
+    shadow.getElementById("vvThemeBtn").addEventListener("click", () => {
       themePref = isDarkResolved() ? "light" : "dark";
       applyTheme();
-      safeSend({ type: "LEXORA_SAVE_SETTINGS", payload: { theme: themePref } });
+      safeSend({ type: "VERVIN_SAVE_SETTINGS", payload: { theme: themePref } });
     });
 
-    shadow.getElementById("lexBackBtn").addEventListener("click", () => {
+    shadow.getElementById("vvBackBtn").addEventListener("click", () => {
       if (cardHistoryIndex > 0) {
         cardHistoryIndex -= 1;
         const snap = cardHistory[cardHistoryIndex];
@@ -804,37 +875,59 @@
           syncTabUI();
           if (snap.mode === "search") renderSearchResult({ ...snap.result, cached: true });
           else renderTextResult({ ...snap.result, cached: true });
-          shadow.getElementById("lexBackBtn").style.display = cardHistoryIndex > 0 ? "inline-flex" : "none";
+          shadow.getElementById("vvBackBtn").style.display = cardHistoryIndex > 0 ? "inline-flex" : "none";
         }
       }
     });
 
-    shadow.getElementById("lexFontBtn").addEventListener("click", () => {
+    shadow.getElementById("vvPinBtn").addEventListener("click", () => {
+      isPinned = !isPinned;
+      shadow.getElementById("vvPinBtn").classList.toggle("active", isPinned);
+    });
+
+    shadow.getElementById("vvDockBtn").addEventListener("click", () => {
+      isDockedRight = !isDockedRight;
+      cardEl.classList.toggle("docked", isDockedRight);
+      shadow.getElementById("vvDockBtn").classList.toggle("active", isDockedRight);
+      if (isDockedRight) {
+        isPinned = true;
+        shadow.getElementById("vvPinBtn").classList.add("active");
+      }
+    });
+
+    shadow.getElementById("vvWideBtn").addEventListener("click", () => {
+      isWide = !isWide;
+      cardEl.style.width = "";
+      cardEl.classList.toggle("wide", isWide);
+      shadow.getElementById("vvWideBtn").classList.toggle("active", isWide);
+    });
+
+    shadow.getElementById("vvFontBtn").addEventListener("click", () => {
       isLargeFont = !isLargeFont;
       cardEl.classList.toggle("large-font", isLargeFont);
-      shadow.getElementById("lexFontBtn").classList.toggle("active", isLargeFont);
-      safeSend({ type: "LEXORA_SAVE_SETTINGS", payload: { fontScale: isLargeFont ? "large" : "normal" } });
+      shadow.getElementById("vvFontBtn").classList.toggle("active", isLargeFont);
+      safeSend({ type: "VERVIN_SAVE_SETTINGS", payload: { fontScale: isLargeFont ? "large" : "normal" } });
     });
 
-    shadow.getElementById("lexMinBtn").addEventListener("click", () => {
+    shadow.getElementById("vvMinBtn").addEventListener("click", () => {
       isMinimized = !isMinimized;
       cardEl.classList.toggle("minimized", isMinimized);
-      shadow.getElementById("lexMinBtn").classList.toggle("active", isMinimized);
+      shadow.getElementById("vvMinBtn").classList.toggle("active", isMinimized);
     });
 
-    shadow.getElementById("lexUpgradeBtn").addEventListener("click", () => {
-      safeSend({ type: "LEXORA_OPEN_POPUP_UPGRADE" });
+    shadow.getElementById("vvUpgradeBtn").addEventListener("click", () => {
+      safeSend({ type: "VERVIN_OPEN_POPUP_UPGRADE" });
     });
 
-    const langSelect = shadow.getElementById("lexLangSelect");
+    const langSelect = shadow.getElementById("vvLangSelect");
     langSelect.value = currentTargetLang;
     langSelect.addEventListener("change", () => {
       currentTargetLang = langSelect.value;
-      safeSend({ type: "LEXORA_SAVE_SETTINGS", payload: { targetLang: currentTargetLang } });
+      safeSend({ type: "VERVIN_SAVE_SETTINGS", payload: { targetLang: currentTargetLang } });
       runCurrentMode();
     });
 
-    shadow.querySelectorAll(".lex-tab").forEach((tab) => {
+    shadow.querySelectorAll(".vv-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         currentMode = tab.dataset.mode;
         syncTabUI();
@@ -842,24 +935,24 @@
       });
     });
 
-    shadow.querySelectorAll(".lex-tone-btn").forEach((btn) => {
+    shadow.querySelectorAll(".vv-tone").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentTone = btn.dataset.tone;
-        shadow.querySelectorAll(".lex-tone-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        shadow.querySelectorAll(".vv-tone").forEach((b) => b.classList.toggle("active", b === btn));
         runCurrentMode();
       });
     });
 
-    // Single unified pointer handler for drag + resize (no listener leaks)
-    let dragMode = null; // "move" | "resize"
-    let ox = 0, oy = 0, sw = 404, sh = 420;
+    // Unified Drag + Resize handler
+    let dragMode = null;
+    let ox = 0, oy = 0, sw = 416, sh = 420;
 
-    shadow.getElementById("lexDragBar").addEventListener("mousedown", (e) => {
+    shadow.getElementById("vvDragBar").addEventListener("mousedown", (e) => {
       if (e.target.closest("button, select")) return;
       if (isDockedRight) {
         isDockedRight = false;
         cardEl.classList.remove("docked");
-        shadow.getElementById("lexDockBtn").classList.remove("active");
+        shadow.getElementById("vvDockBtn").classList.remove("active");
       }
       const r = cardEl.getBoundingClientRect();
       dragMode = "move";
@@ -868,7 +961,7 @@
       e.preventDefault();
     });
 
-    shadow.getElementById("lexResizeHandle").addEventListener("mousedown", (e) => {
+    shadow.getElementById("vvResizeHandle").addEventListener("mousedown", (e) => {
       const r = cardEl.getBoundingClientRect();
       dragMode = "resize";
       ox = e.clientX;
@@ -888,21 +981,19 @@
         cardEl.style.left = `${Math.round(Math.max(8, Math.min(maxX, e.clientX - ox)))}px`;
         cardEl.style.top = `${Math.round(Math.max(8, Math.min(maxY, e.clientY - oy)))}px`;
       } else if (dragMode === "resize") {
-        const w = Math.max(320, Math.min(window.innerWidth - 24, sw + (e.clientX - ox)));
+        const w = Math.max(330, Math.min(window.innerWidth - 24, sw + (e.clientX - ox)));
         const h = Math.max(240, Math.min(window.innerHeight - 24, sh + (e.clientY - oy)));
         cardEl.style.width = `${Math.round(w)}px`;
         cardEl.style.maxHeight = `${Math.round(h)}px`;
       }
     });
-
     window.addEventListener("mouseup", () => {
       dragMode = null;
     });
 
-    // Follow-up submit
-    shadow.getElementById("lexFollowupForm").addEventListener("submit", (e) => {
+    shadow.getElementById("vvFollowupForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = shadow.getElementById("lexFollowupInput");
+      const input = shadow.getElementById("vvFollowupInput");
       const q = input.value.trim();
       if (!q) return;
       input.value = "";
@@ -910,13 +1001,12 @@
     });
   }
 
-  // Overpowered Snip: Drag region OR hold Shift to snap to hovered image/canvas/video!
   function wireSnipOverlay() {
-    const box = shadow.getElementById("lexSnipBox");
-    const dims = shadow.getElementById("lexSnipDims");
+    const box = shadow.getElementById("vvSnipBox");
+    const dims = shadow.getElementById("vvSnipDims");
     let sx = 0, sy = 0, dragging = false;
 
-    function findMediaUnderPoint(x, y) {
+    function findMedia(x, y) {
       snipOverlayEl.style.pointerEvents = "none";
       const el = document.elementFromPoint(x, y);
       snipOverlayEl.style.pointerEvents = "auto";
@@ -944,7 +1034,7 @@
           height: Math.abs(e.clientY - sy),
         });
       } else if (e.shiftKey) {
-        const snap = findMediaUnderPoint(e.clientX, e.clientY);
+        const snap = findMedia(e.clientX, e.clientY);
         if (snap) paintBox(snap);
         else box.style.display = "none";
       }
@@ -953,16 +1043,9 @@
     snipOverlayEl.addEventListener("mousedown", (e) => {
       snipMenuEl.style.display = "none";
       if (e.shiftKey) {
-        const snap = findMediaUnderPoint(e.clientX, e.clientY);
+        const snap = findMedia(e.clientX, e.clientY);
         if (snap) {
-          pendingSnipRect = {
-            left: snap.left,
-            top: snap.top,
-            width: snap.width,
-            height: snap.height,
-            right: snap.right,
-            bottom: snap.bottom,
-          };
+          pendingSnipRect = { left: snap.left, top: snap.top, width: snap.width, height: snap.height, right: snap.right, bottom: snap.bottom };
           finishSnipSelection(pendingSnipRect);
           return;
         }
@@ -992,7 +1075,6 @@
       finishSnipSelection(rect);
     });
 
-    // Snip Instant Action Menu buttons
     snipMenuEl.querySelectorAll("[data-snip-act]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const act = btn.dataset.snipAct;
@@ -1002,22 +1084,22 @@
       });
     });
 
-    shadow.getElementById("lexSnipAskToggle").addEventListener("click", () => {
-      const row = shadow.getElementById("lexSnipAskForm");
+    shadow.getElementById("vvSnipAskToggle").addEventListener("click", () => {
+      const row = shadow.getElementById("vvSnipAskForm");
       row.classList.toggle("show");
-      if (row.classList.contains("show")) shadow.getElementById("lexSnipAskInput").focus();
+      if (row.classList.contains("show")) shadow.getElementById("vvSnipAskInput").focus();
     });
 
-    shadow.getElementById("lexSnipAskForm").addEventListener("submit", (e) => {
+    shadow.getElementById("vvSnipAskForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const prompt = shadow.getElementById("lexSnipAskInput").value.trim();
-      shadow.getElementById("lexSnipAskInput").value = "";
+      const prompt = shadow.getElementById("vvSnipAskInput").value.trim();
+      shadow.getElementById("vvSnipAskInput").value = "";
       const rect = pendingSnipRect;
       stopSnipMode();
       if (rect) captureAndAnalyzeRegion(rect, "ask", prompt);
     });
 
-    shadow.getElementById("lexSnipCancelBtn").addEventListener("click", stopSnipMode);
+    shadow.getElementById("vvSnipCancelBtn").addEventListener("click", stopSnipMode);
   }
 
   function finishSnipSelection(rect) {
@@ -1026,16 +1108,12 @@
       captureAndAnalyzeRegion(rect, "translate", "");
       return;
     }
-    // Flip-smart positioning: below rect when space allows, otherwise cleanly above
-    shadow.getElementById("lexSnipAskForm").classList.remove("show");
+    shadow.getElementById("vvSnipAskForm").classList.remove("show");
     snipMenuEl.style.display = "flex";
-    const menuW = 370;
+    const menuW = 360;
     const menuH = 54;
     const left = Math.max(12, Math.min(window.innerWidth - menuW - 12, rect.left));
-    const preferBelow = rect.bottom + menuH + 16 <= window.innerHeight;
-    const top = preferBelow
-      ? rect.bottom + 10
-      : Math.max(12, rect.top - menuH - 10);
+    const top = rect.bottom + menuH + 16 <= window.innerHeight ? rect.bottom + 10 : Math.max(12, rect.top - menuH - 10);
     snipMenuEl.style.left = `${Math.round(left)}px`;
     snipMenuEl.style.top = `${Math.round(top)}px`;
   }
@@ -1045,7 +1123,7 @@
     hideAll(true);
     pendingSnipRect = null;
     snipOverlayEl.style.display = "block";
-    shadow.getElementById("lexSnipBox").style.display = "none";
+    shadow.getElementById("vvSnipBox").style.display = "none";
     snipMenuEl.style.display = "none";
   }
 
@@ -1057,7 +1135,7 @@
   function captureAndAnalyzeRegion(rect, snipMode = "translate", prompt = "") {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        safeSend({ type: "LEXORA_CAPTURE_TAB" }, (cap) => {
+        safeSend({ type: "VERVIN_CAPTURE_TAB" }, (cap) => {
           if (!cap?.ok || !cap.dataUrl) {
             openCardAt(rect);
             showError({ error: cap?.error || "Could not capture screen on this tab." });
@@ -1091,8 +1169,8 @@
   }
 
   function syncTabUI() {
-    shadow.querySelectorAll(".lex-tab").forEach((tb) => tb.classList.toggle("active", tb.dataset.mode === currentMode));
-    shadow.getElementById("lexToneBar").classList.toggle("show", currentMode === "rewrite");
+    shadow.querySelectorAll(".vv-tab").forEach((tb) => tb.classList.toggle("active", tb.dataset.mode === currentMode));
+    shadow.getElementById("vvToneBar").classList.toggle("show", currentMode === "rewrite");
   }
 
   function hidePill() {
@@ -1116,18 +1194,17 @@
     cardEl.classList.toggle("wide", isWide);
     cardEl.classList.toggle("large-font", isLargeFont);
     cardEl.classList.toggle("docked", isDockedRight);
-    shadow.getElementById("lexPinBtn").classList.toggle("active", isPinned);
-    shadow.getElementById("lexWideBtn").classList.toggle("active", isWide);
-    shadow.getElementById("lexFontBtn").classList.toggle("active", isLargeFont);
-    shadow.getElementById("lexDockBtn").classList.toggle("active", isDockedRight);
+    shadow.getElementById("vvPinBtn").classList.toggle("active", isPinned);
+    shadow.getElementById("vvWideBtn").classList.toggle("active", isWide);
+    shadow.getElementById("vvFontBtn").classList.toggle("active", isLargeFont);
+    shadow.getElementById("vvDockBtn").classList.toggle("active", isDockedRight);
     cardEl.style.display = "flex";
-    shadow.getElementById("lexLangSelect").value = currentTargetLang;
+    shadow.getElementById("vvLangSelect").value = currentTargetLang;
     syncTabUI();
 
-    // Bug fix: keep user's dragged or pinned position instead of jumping!
     if ((alreadyOpen && (isPinned || userPositioned)) || isDockedRight) return;
 
-    const width = isWide ? 520 : 404;
+    const width = isWide ? 530 : 416;
     const pad = 12;
     const validRect = rect && (rect.width > 0 || rect.height > 0 || rect.left > 0 || rect.top > 0);
     const r = validRect ? rect : { left: window.innerWidth - width - 24, top: 72, bottom: 72 };
@@ -1135,7 +1212,7 @@
     let top = (r.bottom || r.top) + 10;
     if (left + width > window.innerWidth - pad) left = Math.max(pad, window.innerWidth - width - pad);
     if (left < pad) left = pad;
-    if (top + 420 > window.innerHeight - pad) top = Math.max(pad, (r.top || 80) - 430);
+    if (top + 430 > window.innerHeight - pad) top = Math.max(pad, (r.top || 80) - 440);
     if (top < pad) top = pad;
     cardEl.style.left = `${Math.round(left)}px`;
     cardEl.style.top = `${Math.round(top)}px`;
@@ -1147,15 +1224,13 @@
   }
 
   function showLoading(label) {
-    shadow.getElementById("lexBody").innerHTML = `
-      <div class="lex-skel-wrap">
-        <div class="lex-loading" style="padding:2px 0 4px;">
-          <div class="lex-spinner"></div>
-          <span>${esc(label)}</span>
-        </div>
-        <div class="lex-skel lg"></div>
-        <div class="lex-skel md"></div>
-        <div class="lex-skel box"></div>
+    shadow.getElementById("vvLatencyFoot").textContent = "";
+    shadow.getElementById("vvBody").innerHTML = `
+      <div class="vv-skel-wrap">
+        <div class="vv-loading-row"><div class="vv-spinner"></div><span>${esc(label)}</span></div>
+        <div class="vv-skel lg"></div>
+        <div class="vv-skel md"></div>
+        <div class="vv-skel box"></div>
       </div>`;
   }
 
@@ -1167,13 +1242,13 @@
     cardHistory.push({ mode, text, result });
     if (cardHistory.length > 15) cardHistory.shift();
     cardHistoryIndex = cardHistory.length - 1;
-    const btn = shadow?.getElementById("lexBackBtn");
+    const btn = shadow?.getElementById("vvBackBtn");
     if (btn) btn.style.display = cardHistoryIndex > 0 ? "inline-flex" : "none";
   }
 
   function updateQuotaFooter(usage) {
     if (!usage) return;
-    shadow.getElementById("lexQuotaText").textContent = t("quota_left", {
+    shadow.getElementById("vvQuotaText").textContent = t("quota_left", {
       remaining: usage.remainingToday,
       limit: usage.dailyLimit,
       plan: usage.planName,
@@ -1181,56 +1256,94 @@
   }
 
   function showError(resp) {
-    const body = shadow.getElementById("lexBody");
+    const body = shadow.getElementById("vvBody");
     const isQuota = resp?.code === "LIMIT_REACHED" || resp?.code === "CHAR_LIMIT_EXCEEDED";
     const isNoKey = resp?.code === "NO_API_KEY";
     body.innerHTML = `
-      <div class="lex-error">
+      <div class="vv-error">
         <div>${esc(resp?.error || "Request failed.")}</div>
-        ${isQuota ? `<button class="lex-btn lex-btn-primary" id="lexInlineUpgrade">${esc(t("btn_upgrade"))}</button>` : ""}
-        ${isNoKey ? `<button class="lex-btn lex-btn-primary" id="lexInlineUpgrade">${esc(t("btn_setup_key"))}</button>` : ""}
+        ${isQuota ? `<button class="vv-btn vv-btn-primary" id="vvInlineUpgrade">${esc(t("btn_upgrade"))}</button>` : ""}
+        ${isNoKey ? `<button class="vv-btn vv-btn-primary" id="vvInlineUpgrade">${esc(t("btn_setup_key"))}</button>` : ""}
       </div>`;
-    shadow.getElementById("lexInlineUpgrade")?.addEventListener("click", () => {
-      safeSend({ type: "LEXORA_OPEN_POPUP_UPGRADE" });
+    shadow.getElementById("vvInlineUpgrade")?.addEventListener("click", () => {
+      safeSend({ type: "VERVIN_OPEN_POPUP_UPGRADE" });
     });
   }
 
   function renderTextResult(r) {
     lastResultText = r.translation || "";
+    shadow.getElementById("vvLatencyFoot").textContent = `${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${r.model || ""}`;
+
     const notesHtml = (r.grammar_notes || [])
-      .map((n) => `<div class="lex-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
+      .map((n) => `<div class="vv-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
       .join("");
     const altsHtml = (r.alternatives || [])
       .map(
         (a, i) => `
-        <div class="lex-alt" data-alt-idx="${i}">
-          <span class="lex-alt-label">${esc(a.label)}</span>
-          <span>${fmt(a.text)}</span>
+        <div class="vv-alt" data-alt-idx="${i}">
+          <div class="vv-alt-left"><span class="vv-alt-lbl">${esc(a.label)}</span><span>${fmt(a.text)}</span></div>
+          <span class="vv-alt-hint">${esc(t("btn_copy"))}</span>
         </div>`
       )
       .join("");
 
-    shadow.getElementById("lexBody").innerHTML = `
-      <div class="lex-meta">
-        <div class="lex-meta-left">
-          <span class="lex-tag">${esc(r.detected_language || "Auto")} → ${esc(currentTargetLang)}</span>
-          ${r.tone ? `<span>${esc(r.tone)}</span>` : ""}
+    shadow.getElementById("vvBody").innerHTML = `
+      <div class="vv-hero">
+        <div class="vv-hero-top">
+          <div class="vv-tags">
+            <span class="vv-pill-tag">${esc(r.detected_language || "Auto")} → ${esc(currentTargetLang)}</span>
+            ${r.tone ? `<span class="vv-tone-tag">${esc(r.tone)}</span>` : ""}
+          </div>
+          <div class="vv-hero-actions">
+            <button class="vv-icbtn" id="vvCopyBtn" title="${esc(t("btn_copy"))}">${ICONS.copy}</button>
+            <button class="vv-icbtn" id="vvSpeakBtn" title="${esc(t("btn_listen"))}">${ICONS.speak}</button>
+            <button class="vv-icbtn" id="vvSaveBtn" title="${esc(t("btn_save"))}">${ICONS.save}</button>
+          </div>
         </div>
-        <span class="lex-mono">${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${esc(r.model || "")}</span>
+        <div class="vv-trans">${fmt(r.translation)}</div>
+        ${r.pronunciation ? `<div class="vv-pron">${esc(r.pronunciation)}</div>` : ""}
+        ${currentEditableEl ? `<div class="vv-action-strip"><button class="vv-btn vv-btn-primary" id="vvReplaceBtn">${esc(t("btn_replace"))}</button></div>` : ""}
       </div>
-      <div class="lex-translation">${fmt(r.translation)}</div>
-      ${r.pronunciation ? `<div class="lex-pron">${esc(r.pronunciation)}</div>` : ""}
-      ${r.explanation ? `<div class="lex-explain">${fmt(r.explanation)}</div>` : ""}
-      ${notesHtml ? `<div><div class="lex-section-label">${esc(t("sec_notes"))}</div><div class="lex-notes">${notesHtml}</div></div>` : ""}
-      ${altsHtml ? `<div><div class="lex-section-label">${esc(t("sec_alternatives"))}</div><div class="lex-alts">${altsHtml}</div></div>` : ""}
-      <div id="lexFollowupSlot"></div>
-      <div class="lex-actions">
-        <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(t("btn_copy"))}</button>
-        <button class="lex-btn" id="lexSpeakBtn">${esc(t("btn_listen"))}</button>
-        <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
-        ${currentEditableEl ? `<button class="lex-btn lex-btn-primary" id="lexReplaceBtn">${esc(t("btn_replace"))}</button>` : ""}
-      </div>`;
+      ${r.explanation ? `<div class="vv-explain">${fmt(r.explanation)}</div>` : ""}
+      ${notesHtml ? `<div><div class="vv-sec-lbl">${esc(t("sec_notes"))}</div><div class="vv-list">${notesHtml}</div></div>` : ""}
+      ${altsHtml ? `<div><div class="vv-sec-lbl">${esc(t("sec_alternatives"))}</div><div class="vv-list">${altsHtml}</div></div>` : ""}
+      <div id="vvFollowupSlot"></div>`;
+
     wireResultActions(r);
+  }
+
+  function renderSearchResult(r) {
+    lastResultText = r.summary || "";
+    shadow.getElementById("vvLatencyFoot").textContent = `${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${r.model || ""}`;
+
+    const pointsHtml = (r.key_points || []).map((pt) => `<div class="vv-note">${fmt(pt)}</div>`).join("");
+    const sourcesHtml = (r.sources || [])
+      .map(
+        (s, i) => `
+        <a class="vv-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="vv-source-title">[${i + 1}] ${esc(s.title)}</div>
+          <div class="vv-source-url">${esc(s.url)}</div>
+          ${s.snippet ? `<div class="vv-source-snip">${esc(s.snippet)}</div>` : ""}
+        </a>`
+      )
+      .join("");
+
+    shadow.getElementById("vvBody").innerHTML = `
+      <div class="vv-hero">
+        <div class="vv-hero-top">
+          <span class="vv-pill-tag">${esc(t("tab_search"))}</span>
+          <div class="vv-hero-actions">
+            <button class="vv-icbtn" id="vvCopyBtn" title="${esc(t("btn_copy"))}">${ICONS.copy}</button>
+            <button class="vv-icbtn" id="vvSaveBtn" title="${esc(t("btn_save"))}">${ICONS.save}</button>
+          </div>
+        </div>
+        <div class="vv-trans" style="font-size:13.5px; font-weight:500;">${fmt(r.summary)}</div>
+      </div>
+      ${pointsHtml ? `<div><div class="vv-sec-lbl">${esc(t("sec_key_points"))}</div><div class="vv-list">${pointsHtml}</div></div>` : ""}
+      ${sourcesHtml ? `<div><div class="vv-sec-lbl">${esc(t("sec_sources"))}</div><div class="vv-list">${sourcesHtml}</div></div>` : ""}
+      <div id="vvFollowupSlot"></div>`;
+
+    wireResultActions({ translation: r.summary, explanation: (r.key_points || []).join(" • ") });
   }
 
   function runCurrentMode() {
@@ -1242,16 +1355,13 @@
   function runTextAnalyze() {
     const cacheKey = `text|${currentMode}|${currentTargetLang}|${currentTone}|${currentSelectionText}`;
     const hit = cacheGet(cacheKey);
-    if (hit) {
-      renderTextResult({ ...hit, cached: true });
-      return;
-    }
+    if (hit) return renderTextResult({ ...hit, cached: true });
 
     const reqId = ++activeRequestId;
     showLoading(t("loading_text"));
     safeSend(
       {
-        type: "LEXORA_ANALYZE",
+        type: "VERVIN_ANALYZE",
         payload: { text: currentSelectionText, targetLang: currentTargetLang, mode: currentMode, tone: currentTone },
       },
       (resp) => {
@@ -1265,47 +1375,14 @@
     );
   }
 
-  function renderSearchResult(r) {
-    lastResultText = r.summary || "";
-    const pointsHtml = (r.key_points || []).map((pt) => `<div class="lex-note">${fmt(pt)}</div>`).join("");
-    const sourcesHtml = (r.sources || [])
-      .map(
-        (s, i) => `
-        <a class="lex-source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="lex-source-title">[${i + 1}] ${esc(s.title)}</div>
-          <div class="lex-source-url">${esc(s.url)}</div>
-          ${s.snippet ? `<div class="lex-source-snip">${esc(s.snippet)}</div>` : ""}
-        </a>`
-      )
-      .join("");
-
-    shadow.getElementById("lexBody").innerHTML = `
-      <div class="lex-meta">
-        <span class="lex-tag">${esc(t("tab_search"))}</span>
-        <span class="lex-mono">${r.cached ? "cached" : `${r.latency_ms || 0} ms`} · ${esc(r.model || "")}</span>
-      </div>
-      <div class="lex-translation" style="font-size:13.5px; font-weight:500;">${fmt(r.summary)}</div>
-      ${pointsHtml ? `<div><div class="lex-section-label">${esc(t("sec_key_points"))}</div><div class="lex-notes">${pointsHtml}</div></div>` : ""}
-      ${sourcesHtml ? `<div><div class="lex-section-label">${esc(t("sec_sources"))}</div><div class="lex-sources">${sourcesHtml}</div></div>` : ""}
-      <div id="lexFollowupSlot"></div>
-      <div class="lex-actions">
-        <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(t("btn_copy"))}</button>
-        <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
-      </div>`;
-    wireResultActions({ translation: r.summary, explanation: (r.key_points || []).join(" • ") });
-  }
-
   function runWebSearch() {
     const cacheKey = `search|${currentTargetLang}|${currentSelectionText}`;
     const hit = cacheGet(cacheKey);
-    if (hit) {
-      renderSearchResult({ ...hit, cached: true });
-      return;
-    }
+    if (hit) return renderSearchResult({ ...hit, cached: true });
 
     const reqId = ++activeRequestId;
     showLoading(t("loading_search"));
-    safeSend({ type: "LEXORA_WEB_SEARCH", payload: { query: currentSelectionText, targetLang: currentTargetLang } }, (resp) => {
+    safeSend({ type: "VERVIN_WEB_SEARCH", payload: { query: currentSelectionText, targetLang: currentTargetLang } }, (resp) => {
       if (reqId !== activeRequestId) return;
       updateQuotaFooter(resp?.usage);
       if (!resp || resp.error) return showError(resp);
@@ -1320,7 +1397,7 @@
     showLoading(t("loading_photo"));
     safeSend(
       {
-        type: "LEXORA_ANALYZE_IMAGE",
+        type: "VERVIN_ANALYZE_IMAGE",
         payload: {
           dataUrl: currentPhotoDataUrl,
           imageUrl: currentPhotoImageUrl,
@@ -1337,94 +1414,89 @@
         const r = resp.result;
         lastResultText = r.translation || r.extracted_text || r.explanation || "";
         currentSelectionText = r.extracted_text || currentSelectionText || "Snipped photo";
+        shadow.getElementById("vvLatencyFoot").textContent = `${r.latency_ms || 0} ms · ${r.model || ""}`;
 
         if (currentSnipMode === "ocr" && (r.extracted_text || r.translation)) {
           navigator.clipboard.writeText(r.extracted_text || r.translation).catch(() => {});
         }
 
         const notesHtml = (r.grammar_notes || [])
-          .map((n) => `<div class="lex-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
+          .map((n) => `<div class="vv-note"><strong>${esc(n.term)}</strong> — ${fmt(n.note)}</div>`)
           .join("");
 
-        shadow.getElementById("lexBody").innerHTML = `
-          <div class="lex-meta">
-            <span class="lex-tag">${esc(t("tab_photo"))} · ${esc(currentSnipMode.toUpperCase())}</span>
-            <span class="lex-mono">${r.latency_ms || 0} ms · ${esc(r.model || "")}</span>
+        shadow.getElementById("vvBody").innerHTML = `
+          ${r.image_preview ? `<img class="vv-thumb" src="${r.image_preview}" alt="Snip" />` : ""}
+          <div class="vv-hero">
+            <div class="vv-hero-top">
+              <span class="vv-pill-tag">${esc(t("tab_photo"))} · ${esc(currentSnipMode.toUpperCase())}</span>
+              <div class="vv-hero-actions">
+                <button class="vv-icbtn" id="vvCopyBtn" title="${esc(t("btn_copy"))}">${ICONS.copy}</button>
+                <button class="vv-icbtn" id="vvSaveBtn" title="${esc(t("btn_save"))}">${ICONS.save}</button>
+              </div>
+            </div>
+            <div class="vv-trans">${fmt(r.translation)}</div>
           </div>
-          ${r.image_preview ? `<img class="lex-photo-thumb" src="${r.image_preview}" alt="Snip" />` : ""}
-          ${r.extracted_text ? `<div><div class="lex-section-label">${esc(t("sec_detected_text"))}</div><div class="lex-ocr-box">${esc(r.extracted_text)}</div></div>` : ""}
-          <div class="lex-translation">${fmt(r.translation)}</div>
-          ${r.explanation ? `<div class="lex-explain">${fmt(r.explanation)}</div>` : ""}
-          ${notesHtml ? `<div><div class="lex-section-label">${esc(t("sec_notes"))}</div><div class="lex-notes">${notesHtml}</div></div>` : ""}
-          <div id="lexFollowupSlot"></div>
-          <div class="lex-actions">
-            <button class="lex-btn lex-btn-primary" id="lexCopyBtn">${esc(currentSnipMode === "ocr" ? t("btn_copied") : t("btn_copy"))}</button>
-            ${r.extracted_text ? `<button class="lex-btn" id="lexCopyOcrBtn">${esc(t("btn_copy_ocr"))}</button>` : ""}
-            ${r.extracted_text ? `<button class="lex-btn" id="lexSearchOcrBtn">${esc(t("btn_search_ocr"))}</button>` : ""}
-            <button class="lex-btn" id="lexResnipBtn">${esc(t("btn_resnip"))}</button>
-            ${r.image_preview ? `<button class="lex-btn" id="lexDownloadSnipBtn">PNG</button>` : ""}
-            <button class="lex-btn" id="lexSaveBtn">${esc(t("btn_save"))}</button>
+          ${r.extracted_text ? `<div><div class="vv-sec-lbl">${esc(t("sec_detected_text"))}</div><div class="vv-ocr">${esc(r.extracted_text)}</div></div>` : ""}
+          ${r.explanation ? `<div class="vv-explain">${fmt(r.explanation)}</div>` : ""}
+          ${notesHtml ? `<div><div class="vv-sec-lbl">${esc(t("sec_notes"))}</div><div class="vv-list">${notesHtml}</div></div>` : ""}
+          <div id="vvFollowupSlot"></div>
+          <div class="vv-action-strip">
+            ${r.extracted_text ? `<button class="vv-btn" id="vvCopyOcrBtn">${esc(t("btn_copy_ocr"))}</button>` : ""}
+            ${r.extracted_text ? `<button class="vv-btn" id="vvSearchOcrBtn">${esc(t("btn_search_ocr"))}</button>` : ""}
+            <button class="vv-btn" id="vvResnipBtn">${esc(t("btn_resnip"))}</button>
+            ${r.image_preview ? `<button class="vv-btn" id="vvDownloadSnipBtn">PNG</button>` : ""}
           </div>`;
 
         wireResultActions(r);
-        shadow.querySelector(".lex-photo-thumb")?.addEventListener("click", (e) => {
-          e.target.classList.toggle("zoomed");
-        });
-        shadow.getElementById("lexDownloadSnipBtn")?.addEventListener("click", () => {
-          const a = document.createElement("a");
-          a.href = r.image_preview;
-          a.download = `lexora-snip-${Date.now()}.png`;
-          a.click();
-        });
-        shadow.getElementById("lexCopyOcrBtn")?.addEventListener("click", (e) => {
+        shadow.querySelector(".vv-thumb")?.addEventListener("click", (e) => e.target.classList.toggle("zoomed"));
+        shadow.getElementById("vvCopyOcrBtn")?.addEventListener("click", (e) => {
           navigator.clipboard.writeText(r.extracted_text || "");
           e.target.textContent = t("btn_copied");
         });
-        shadow.getElementById("lexSearchOcrBtn")?.addEventListener("click", () => {
+        shadow.getElementById("vvSearchOcrBtn")?.addEventListener("click", () => {
           currentSelectionText = r.extracted_text || r.translation || "";
           currentMode = "search";
           syncTabUI();
           runWebSearch();
         });
-        shadow.getElementById("lexResnipBtn")?.addEventListener("click", startSnipMode);
+        shadow.getElementById("vvResnipBtn")?.addEventListener("click", startSnipMode);
+        shadow.getElementById("vvDownloadSnipBtn")?.addEventListener("click", () => {
+          const a = document.createElement("a");
+          a.href = r.image_preview;
+          a.download = `vervin-snip-${Date.now()}.png`;
+          a.click();
+        });
       }
     );
   }
 
   function runFollowup(question) {
-    const slot = shadow.getElementById("lexFollowupSlot");
+    const slot = shadow.getElementById("vvFollowupSlot");
     if (!slot) return;
-    slot.innerHTML = `<div class="lex-loading" style="padding:6px 0;"><div class="lex-spinner"></div><span>${esc(t("loading_followup"))}</span></div>`;
+    slot.innerHTML = `<div class="vv-loading-row"><div class="vv-spinner"></div><span>${esc(t("loading_followup"))}</span></div>`;
     safeSend(
       {
-        type: "LEXORA_FOLLOWUP",
-        payload: {
-          question,
-          contextText: currentSelectionText,
-          previousTranslation: lastResultText,
-          targetLang: currentTargetLang,
-        },
+        type: "VERVIN_FOLLOWUP",
+        payload: { question, contextText: currentSelectionText, previousTranslation: lastResultText, targetLang: currentTargetLang },
       },
       (resp) => {
         updateQuotaFooter(resp?.usage);
         if (!resp || resp.error) {
-          slot.innerHTML = `<div class="lex-error">${esc(resp?.error || "Follow-up failed.")}</div>`;
+          slot.innerHTML = `<div class="vv-error">${esc(resp?.error || "Follow-up failed.")}</div>`;
           return;
         }
-        slot.innerHTML = `<div class="lex-followup-ans">${fmt(resp.result.answer)}</div>`;
+        slot.innerHTML = `<div class="vv-followup-ans">${fmt(resp.result.answer)}</div>`;
       }
     );
   }
 
-  // Bug fix: properly restores saved input selection or contenteditable Range before replacing!
   function replaceSelectionText(newText) {
     if (!currentEditableEl || !document.contains(currentEditableEl)) return false;
     if (currentEditableEl.tagName === "TEXTAREA" || currentEditableEl.tagName === "INPUT") {
       if (!savedInputRange) return false;
       currentEditableEl.focus();
       const { start, end } = savedInputRange;
-      const val = currentEditableEl.value;
-      currentEditableEl.value = val.slice(0, start) + newText + val.slice(end);
+      currentEditableEl.value = currentEditableEl.value.slice(0, start) + newText + currentEditableEl.value.slice(end);
       currentEditableEl.setSelectionRange(start, start + newText.length);
       currentEditableEl.dispatchEvent(new Event("input", { bubbles: true }));
       return true;
@@ -1441,23 +1513,25 @@
   }
 
   function wireResultActions(r) {
-    shadow.getElementById("lexCopyBtn")?.addEventListener("click", (e) => {
+    shadow.getElementById("vvCopyBtn")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
       navigator.clipboard.writeText(r.translation || "");
-      e.target.textContent = t("btn_copied");
-      setTimeout(() => (e.target.textContent = t("btn_copy")), 1400);
+      btn.classList.add("active");
+      setTimeout(() => btn.classList.remove("active"), 1100);
     });
 
-    shadow.getElementById("lexSpeakBtn")?.addEventListener("click", () => {
+    shadow.getElementById("vvSpeakBtn")?.addEventListener("click", () => {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(r.translation || currentSelectionText));
       }
     });
 
-    shadow.getElementById("lexSaveBtn")?.addEventListener("click", (e) => {
+    shadow.getElementById("vvSaveBtn")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
       safeSend(
         {
-          type: "LEXORA_SAVE_PHRASE",
+          type: "VERVIN_SAVE_PHRASE",
           payload: {
             source: currentSelectionText,
             translation: r.translation,
@@ -1467,26 +1541,28 @@
           },
         },
         (saveRes) => {
-          e.target.textContent = saveRes?.error ? "Limit" : t("btn_saved");
+          if (!saveRes?.error) btn.classList.add("active");
         }
       );
     });
 
-    shadow.getElementById("lexReplaceBtn")?.addEventListener("click", (e) => {
-      if (replaceSelectionText(r.translation || "")) {
-        e.target.textContent = t("btn_replaced");
-      }
+    shadow.getElementById("vvReplaceBtn")?.addEventListener("click", (e) => {
+      if (replaceSelectionText(r.translation || "")) e.target.textContent = t("btn_replaced");
     });
 
-    shadow.querySelectorAll(".lex-alt").forEach((el) => {
+    shadow.querySelectorAll(".vv-alt").forEach((el) => {
       el.addEventListener("click", () => {
         const altText = r.alternatives?.[Number(el.dataset.altIdx)]?.text || "";
         if (!altText) return;
         navigator.clipboard.writeText(altText);
-        const label = el.querySelector(".lex-alt-label");
-        const prev = label.textContent;
-        label.textContent = t("btn_copied");
-        setTimeout(() => (label.textContent = prev), 1200);
+        const hint = el.querySelector(".vv-alt-hint");
+        const prev = hint.textContent;
+        hint.textContent = t("btn_copied");
+        hint.style.opacity = "1";
+        setTimeout(() => {
+          hint.textContent = prev;
+          hint.style.opacity = "";
+        }, 1200);
       });
     });
   }
@@ -1499,9 +1575,7 @@
     savedRange = null;
     savedInputRange = null;
 
-    if (active && active.tagName === "INPUT" && active.type === "password") {
-      return false;
-    }
+    if (active && active.tagName === "INPUT" && active.type === "password") return false;
     if (active && (active.tagName === "TEXTAREA" || (active.tagName === "INPUT" && /^(text|search|email|url)$/i.test(active.type)))) {
       const s = active.selectionStart;
       const e = active.selectionEnd;
@@ -1537,8 +1611,8 @@
   function showPillAt(rect) {
     ensureShadowUI();
     pillEl.style.display = "inline-flex";
-    const left = Math.min(window.innerWidth - 200, Math.max(10, rect.right - 60));
-    const top = Math.max(10, rect.top - 42);
+    const left = Math.min(window.innerWidth - 210, Math.max(10, rect.right - 60));
+    const top = Math.max(10, rect.top - 44);
     pillEl.style.left = `${Math.round(left)}px`;
     pillEl.style.top = `${Math.round(top)}px`;
   }
@@ -1551,18 +1625,14 @@
     isLargeFont = s.fontScale === "large";
     themePref = s.theme || "auto";
     disabledDomains = Array.isArray(s.disabledDomains) ? s.disabledDomains : [];
-    if (s.uiLang && s.uiLang !== "auto") {
-      uiLang = s.uiLang;
-    } else {
-      uiLang = globalThis.lexoraDetectUiLang ? globalThis.lexoraDetectUiLang() : "en";
-    }
+    uiLang = s.uiLang && s.uiLang !== "auto" ? s.uiLang : globalThis.vervinDetectUiLang ? globalThis.vervinDetectUiLang() : "en";
     if (shadow) {
       applyLocalization();
       applyTheme();
     }
   }
 
-  safeSend({ type: "LEXORA_GET_STATE" }, (res) => {
+  safeSend({ type: "VERVIN_GET_STATE" }, (res) => {
     if (!res?.settings) return;
     isPinned = Boolean(res.settings.popupPinnedDefault);
     isWide = Boolean(res.settings.popupWideDefault);
@@ -1581,9 +1651,7 @@
     if (isSitePaused()) return;
     setTimeout(() => {
       if (detectSelection()) {
-        if (floatingEnabled && (!cardEl || cardEl.style.display === "none" || isPinned)) {
-          showPillAt(currentRect);
-        }
+        if (floatingEnabled && (!cardEl || cardEl.style.display === "none" || isPinned)) showPillAt(currentRect);
       } else {
         hidePill();
       }
@@ -1597,29 +1665,38 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (snipOverlayEl && snipOverlayEl.style.display === "block") {
-        stopSnipMode();
-      } else {
-        hideAll(true);
+      if (snipOverlayEl && snipOverlayEl.style.display === "block") stopSnipMode();
+      else hideAll(true);
+      return;
+    }
+    // 1-4 quick tab switch when card is open and user isn't typing in an input
+    if (cardEl && cardEl.style.display === "flex" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (e.composedPath()[0]?.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const map = { "1": "quick", "2": "explain", "3": "rewrite", "4": "search" };
+      if (map[e.key] && currentSelectionText) {
+        currentMode = map[e.key];
+        syncTabUI();
+        runCurrentMode();
       }
     }
   });
 
   if (chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg) => {
-      if (msg.type === "LEXORA_TRIGGER_SELECTION") {
+      if (msg.type === "VERVIN_TRIGGER_SELECTION") {
         currentSelectionText = msg.text || "";
         currentMode = msg.mode || "quick";
         if (!currentRect) detectSelection();
         if (currentSelectionText) openCardAndRun();
-      } else if (msg.type === "LEXORA_TRIGGER_SHORTCUT") {
+      } else if (msg.type === "VERVIN_TRIGGER_SHORTCUT") {
         if (detectSelection()) {
           currentMode = "quick";
           openCardAndRun();
         }
-      } else if (msg.type === "LEXORA_START_SNIP") {
+      } else if (msg.type === "VERVIN_START_SNIP") {
         startSnipMode();
-      } else if (msg.type === "LEXORA_TRIGGER_IMAGE_URL" && msg.imageUrl) {
+      } else if (msg.type === "VERVIN_TRIGGER_IMAGE_URL" && msg.imageUrl) {
         currentPhotoImageUrl = msg.imageUrl;
         currentPhotoDataUrl = "";
         currentSnipMode = "translate";

@@ -95,7 +95,7 @@ export async function runWebSearch(settings, query, targetLang = "English") {
     {
       role: "system",
       content: [
-        `You are Lexora Web Search. Answer concisely in ${targetLang} grounded in the provided web sources.`,
+        `You are Vervin Web Search. Answer concisely in ${targetLang} grounded in the provided web sources.`,
         "Reply immediately with valid JSON only. No markdown fences.",
         'Schema: {"summary":"2-3 crisp sentences with [1][2] citations","key_points":["point 1","point 2","point 3"]}',
         "/no_think",

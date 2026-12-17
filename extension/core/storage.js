@@ -1,12 +1,12 @@
 // Layer 1: Storage Repository (ES Module for background.js & services)
-import { LEXORA_CONFIG, PLANS } from "./config.js";
+import { VERVIN_CONFIG, PLANS } from "./config.js";
 
 export const DEFAULT_SETTINGS = {
   cerebrasApiKey: "",
-  cerebrasModel: LEXORA_CONFIG.CEREBRAS_MODEL,
+  cerebrasModel: VERVIN_CONFIG.CEREBRAS_MODEL,
   groqApiKey: "",
-  groqModel: LEXORA_CONFIG.GROQ_MODEL,
-  provider: LEXORA_CONFIG.DEFAULT_PROVIDER,
+  groqModel: VERVIN_CONFIG.GROQ_MODEL,
+  provider: VERVIN_CONFIG.DEFAULT_PROVIDER,
   uiLang: "auto",
   theme: "auto", // auto | light | dark
   targetLang: "English",
@@ -67,10 +67,10 @@ export async function getState() {
 export function getEffectiveKeys(settings) {
   const local = localConfigCache || {};
   return {
-    cerebrasKey: (settings.cerebrasApiKey || local.CEREBRAS_API_KEY || LEXORA_CONFIG.CEREBRAS_API_KEY || "").trim(),
-    cerebrasModel: (settings.cerebrasModel || local.CEREBRAS_MODEL || LEXORA_CONFIG.CEREBRAS_MODEL || "inkling-2-mini").trim(),
-    groqKey: (settings.groqApiKey || local.GROQ_API_KEY || LEXORA_CONFIG.GROQ_API_KEY || "").trim(),
-    groqModel: (settings.groqModel || local.GROQ_MODEL || LEXORA_CONFIG.GROQ_MODEL || "qwen/qwen3-32b").trim(),
+    cerebrasKey: (settings.cerebrasApiKey || local.CEREBRAS_API_KEY || VERVIN_CONFIG.CEREBRAS_API_KEY || "").trim(),
+    cerebrasModel: (settings.cerebrasModel || local.CEREBRAS_MODEL || VERVIN_CONFIG.CEREBRAS_MODEL || "inkling-2-mini").trim(),
+    groqKey: (settings.groqApiKey || local.GROQ_API_KEY || VERVIN_CONFIG.GROQ_API_KEY || "").trim(),
+    groqModel: (settings.groqModel || local.GROQ_MODEL || VERVIN_CONFIG.GROQ_MODEL || "qwen/qwen3-32b").trim(),
     hasLocalOverride: Boolean(local.CEREBRAS_API_KEY || local.GROQ_API_KEY),
   };
 }
@@ -90,7 +90,7 @@ export function buildUsageSummary(settings, usage, phrases) {
     phrasesCount: phrases.length,
     deepExplain: plan.deepExplain,
     avgLatencyMs: usage.totalAllTime > 0 ? Math.round((usage.totalLatency || 0) / usage.totalAllTime) : 0,
-    liveAI: Boolean(keys.cerebrasKey || keys.groqKey || LEXORA_CONFIG.SAAS_WORKER_URL),
+    liveAI: Boolean(keys.cerebrasKey || keys.groqKey || VERVIN_CONFIG.SAAS_WORKER_URL),
     cerebrasReady: Boolean(keys.cerebrasKey),
     groqReady: Boolean(keys.groqKey),
     activeModel: keys.cerebrasModel,

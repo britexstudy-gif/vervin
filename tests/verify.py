@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated integrity, i18n parity, asset, and secret-safety tests for Lexora."""
+"""Automated integrity, i18n parity, asset, and secret-safety tests for Vervin."""
 
 import json
 import pathlib
@@ -31,8 +31,8 @@ def test_manifest_and_assets():
         raw = (EXT / rel).read_bytes()
         assert raw[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG header for icon {sz}"
 
-    assert "lexora-explain-selection" in m["commands"]
-    assert "lexora-snip-photo" in m["commands"]
+    assert "vervin-explain-selection" in m["commands"]
+    assert "vervin-snip-photo" in m["commands"]
     print(f"PASS manifest & icons (v{m['version']})")
 
 

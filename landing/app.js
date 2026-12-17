@@ -3,9 +3,9 @@
   const CEREBRAS_MODELS = ["inkling-2-mini", "inkling-2-small", "qwen-3.8-27b", "qwen-3-32b", "gpt-oss-120b"];
 
   function getCerebrasKey() {
-    const stored = (localStorage.getItem("lexora_cerebras_key") || "").trim();
+    const stored = (localStorage.getItem("vervin_cerebras_key") || "").trim();
     if (stored) return stored;
-    return (window.LEXORA_LOCAL_CONFIG?.CEREBRAS_API_KEY || "").trim();
+    return (window.VERVIN_LOCAL_CONFIG?.CEREBRAS_API_KEY || "").trim();
   }
 
   const PRESETS = {
@@ -65,7 +65,7 @@
       translation: "Cerebras uses a single dinner-plate-sized wafer-scale chip (WSE) with massive on-chip SRAM to run LLM inference at thousands of tokens per second without off-chip memory bottlenecks.",
       pronunciation: "",
       tone: "Cited summary",
-      explanation: "Click Run Lexora to query live Wikipedia/web snippets and synthesize an answer with Cerebras.",
+      explanation: "Click Run Vervin to query live Wikipedia/web snippets and synthesize an answer with Cerebras.",
       grammar_notes: [],
       alternatives: [],
     },
@@ -76,7 +76,7 @@
       translation: "Upload or paste any screenshot, foreign menu, slide, or chart on the left.",
       pronunciation: "",
       tone: "Multimodal",
-      explanation: "Lexora sends your cropped image directly to Cerebras Inkling 2 vision to extract text, translate it, and explain what it means.",
+      explanation: "Vervin sends your cropped image directly to Cerebras Inkling 2 vision to extract text, translate it, and explain what it means.",
       grammar_notes: [],
       alternatives: [],
     },
@@ -103,7 +103,7 @@
       badge: "Popular",
       monthly: 9,
       yearly: 7,
-      license: "LEXORA-PRO-2026",
+      license: "VERVIN-PRO-2026",
       features: [
         "500 requests per day",
         "Up to 4,000 characters per selection",
@@ -118,7 +118,7 @@
       badge: "",
       monthly: 24,
       yearly: 19,
-      license: "LEXORA-POWER-2026",
+      license: "VERVIN-POWER-2026",
       features: [
         "3,000 requests per day",
         "Up to 10,000 characters per selection",
@@ -259,7 +259,7 @@
         if (!uploadedPhotoDataUrl) {
           $("#demoStatusText").textContent = "Drop or upload an image first.";
           btn.disabled = false;
-          btn.textContent = "Run Lexora";
+          btn.textContent = "Run Vervin";
           return;
         }
         $("#demoStatusText").textContent = "Reading image with Cerebras vision...";
@@ -333,7 +333,7 @@
       $("#demoStatusText").textContent = `Preview mode (${err.message})`;
     } finally {
       btn.disabled = false;
-      btn.textContent = "Run Lexora";
+      btn.textContent = "Run Vervin";
     }
   }
 
@@ -458,31 +458,31 @@
     en: {
       cta: "Add to Chrome — Free",
       demoBtn: "Try live workspace",
-      runBtn: "Run Lexora",
+      runBtn: "Run Vervin",
       lead: "Select text, drag across any image, or search the live web from a controllable floating card—without leaving the page you are reading.",
     },
     ru: {
       cta: "Установить в Chrome — Бесплатно",
       demoBtn: "Открыть демо",
-      runBtn: "Запустить Lexora",
+      runBtn: "Запустить Vervin",
       lead: "Выделяйте текст, вырезайте любую картинку с экрана или ищите в сети из управляемой плавающей карточки — не покидая вкладку.",
     },
     uz: {
       cta: "Chrome'ga qo'shish — Bepul",
       demoBtn: "Jonli sinab ko'rish",
-      runBtn: "Lexora'ni ishga tushirish",
+      runBtn: "Vervin'ni ishga tushirish",
       lead: "Matnni belgilang, ekrandan rasm kesing yoki boshqariladigan suzuvchi oynadan internetda qidiring — sahifadan chiqmasdan.",
     },
     es: {
       cta: "Añadir a Chrome — Gratis",
       demoBtn: "Probar demo",
-      runBtn: "Ejecutar Lexora",
+      runBtn: "Ejecutar Vervin",
       lead: "Selecciona texto, recorta cualquier imagen o busca en la web desde una tarjeta flotante controlable sin salir de tu pestaña.",
     },
     fr: {
       cta: "Ajouter à Chrome — Gratuit",
       demoBtn: "Essayer la démo",
-      runBtn: "Lancer Lexora",
+      runBtn: "Lancer Vervin",
       lead: "Sélectionnez du texte, capturez n'importe quelle image ou cherchez sur le web depuis une fenêtre flottante sans quitter votre onglet.",
     },
   };
@@ -534,7 +534,7 @@
       detected_language: "Photo Vision",
       tone: "Sample OCR + Translate",
       translation: "Today's Special: Matcha Latte (Hot/Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included, Wi-Fi available.",
-      explanation: "Extracted Japanese menu text and translated each item cleanly. Click API Key above and Run Lexora to test live with Cerebras Inkling 2 vision.",
+      explanation: "Extracted Japanese menu text and translated each item cleanly. Click API Key above and Run Vervin to test live with Cerebras Inkling 2 vision.",
       grammar_notes: [
         { term: "本日のおすすめ", note: "Today's recommendation / house special." },
         { term: "税込価格", note: "Tax-included price (no extra consumption tax added)." },
@@ -547,7 +547,7 @@
     const current = getCerebrasKey();
     const entered = window.prompt("Enter your Cerebras API key (stored only in your browser localStorage):", current);
     if (entered !== null) {
-      localStorage.setItem("lexora_cerebras_key", entered.trim());
+      localStorage.setItem("vervin_cerebras_key", entered.trim());
       $("#demoStatusText").textContent = entered.trim()
         ? "Live Cerebras key saved locally"
         : "Preview mode (no key set)";

@@ -54,7 +54,7 @@
       snip_act_ocr: "Copy OCR",
       snip_act_ask: "Ask...",
       snip_act_cancel: "Cancel",
-      snip_ask_placeholder: "What should Lexora do with this image?",
+      snip_ask_placeholder: "What should Vervin do with this image?",
       drop_title: "Drop, paste (Cmd+V), or click to upload an image",
       drop_sub: "Extract text, translate signs/screenshots, or explain charts",
       sec_notes: "Notes",
@@ -607,7 +607,7 @@
       snip_act_ocr: "نسخ النص",
       snip_act_ask: "اسأل...",
       snip_act_cancel: "إلغاء",
-      snip_ask_placeholder: "ماذا تريد من Lexora حول هذه الصورة؟",
+      snip_ask_placeholder: "ماذا تريد من Vervin حول هذه الصورة؟",
       drop_title: "اسحب صورة أو الصقها (Cmd+V) أو انقر للرفع",
       drop_sub: "استخراج النص، ترجمة اللقطات، أو شرح الرسوم البيانية",
       sec_notes: "ملاحظات",
@@ -655,7 +655,7 @@
     }
   }
 
-  function lexoraT(lang, key, vars) {
+  function vervinT(lang, key, vars) {
     const table = DICT[lang] || DICT.en;
     let str = table[key] ?? DICT.en[key] ?? key;
     if (vars) {
@@ -666,12 +666,12 @@
     return str;
   }
 
-  function lexoraIsRtl(lang) {
+  function vervinIsRtl(lang) {
     return lang === "ar";
   }
 
-  root.LEXORA_UI_LANGS = UI_LANGS;
-  root.lexoraDetectUiLang = detectDefaultUiLang;
-  root.lexoraT = lexoraT;
-  root.lexoraIsRtl = lexoraIsRtl;
+  root.VERVIN_UI_LANGS = UI_LANGS;
+  root.vervinDetectUiLang = detectDefaultUiLang;
+  root.vervinT = vervinT;
+  root.vervinIsRtl = vervinIsRtl;
 })(typeof globalThis !== "undefined" ? globalThis : window);

@@ -37,7 +37,7 @@ export async function runVisionAnalysis(settings, { dataUrl, imageUrl, targetLan
     {
       role: "system",
       content: [
-        "You are Lexora Vision, a precise multimodal translator, OCR engine, and visual explainer.",
+        "You are Vervin Vision, a precise multimodal translator, OCR engine, and visual explainer.",
         "Reply immediately with valid JSON only. No markdown fences.",
         'Schema: {"detected_language":"","extracted_text":"exact visible text preserving line breaks, or empty string","translation":"natural translation, OCR text, or main answer","explanation":"2-3 clear sentences","grammar_notes":[{"term":"","note":""}]}',
         "/no_think",

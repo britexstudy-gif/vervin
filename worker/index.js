@@ -1,5 +1,5 @@
 /**
- * Lexora Production Cloudflare Edge Worker (Zero-dependency ES Module)
+ * Vervin Production Cloudflare Edge Worker (Zero-dependency ES Module)
  * Keeps CEREBRAS_API_KEY & GROQ_API_KEY private on the edge while powering:
  *   GET  /api/health
  *   POST /api/analyze   (translate / explain / rewrite)
@@ -109,7 +109,7 @@ export default {
       return Response.json(
         {
           ok: true,
-          service: "lexora-edge-api",
+          service: "vervin-edge-api",
           providers: {
             cerebras: Boolean(env.CEREBRAS_API_KEY),
             groq: Boolean(env.GROQ_API_KEY),
@@ -129,7 +129,7 @@ export default {
         const llm = await callUpstream(env, [
           {
             role: "system",
-            content: `You are Lexora, a concise translator & writing assistant. Reply ONLY with JSON: {"detected_language":"","translation":"","pronunciation":"","tone":"","explanation":"","grammar_notes":[{"term":"","note":""}],"alternatives":[{"label":"","text":""}]}. ${deepExplain ? "Include 3 grammar_notes and 3 alternatives." : "Include 1 grammar_note and 1 alternative."}\n/no_think`,
+            content: `You are Vervin, a concise translator & writing assistant. Reply ONLY with JSON: {"detected_language":"","translation":"","pronunciation":"","tone":"","explanation":"","grammar_notes":[{"term":"","note":""}],"alternatives":[{"label":"","text":""}]}. ${deepExplain ? "Include 3 grammar_notes and 3 alternatives." : "Include 1 grammar_note and 1 alternative."}\n/no_think`,
           },
           { role: "user", content: `Mode: ${mode}. Tone: ${tone}. Target language: ${targetLang}.\nText:\n"""${text}"""` },
         ]);
@@ -147,7 +147,7 @@ export default {
         const llm = await callUpstream(env, [
           {
             role: "system",
-            content: 'You are Lexora Vision. Reply ONLY with JSON: {"detected_language":"","extracted_text":"","translation":"","explanation":"","grammar_notes":[{"term":"","note":""}]}\n/no_think',
+            content: 'You are Vervin Vision. Reply ONLY with JSON: {"detected_language":"","extracted_text":"","translation":"","explanation":"","grammar_notes":[{"term":"","note":""}]}\n/no_think',
           },
           {
             role: "user",
@@ -186,7 +186,7 @@ export default {
         const llm = await callUpstream(env, [
           {
             role: "system",
-            content: `You are Lexora Web Search. Answer concisely in ${targetLang} with [1][2] citations. Reply ONLY with JSON: {"summary":"","key_points":[]}\n/no_think`,
+            content: `You are Vervin Web Search. Answer concisely in ${targetLang} with [1][2] citations. Reply ONLY with JSON: {"summary":"","key_points":[]}\n/no_think`,
           },
           {
             role: "user",
@@ -215,7 +215,7 @@ export default {
         if (!question.trim()) return Response.json({ error: "Missing question" }, { status: 400, headers: CORS });
 
         const llm = await callUpstream(env, [
-          { role: "system", content: `You are Lexora. Reply concisely in ${targetLang} (2-4 sentences). /no_think` },
+          { role: "system", content: `You are Vervin. Reply concisely in ${targetLang} (2-4 sentences). /no_think` },
           { role: "user", content: `Original: ${contextText}\nPrevious: ${previousTranslation}\nFollow-up: ${question}` },
         ], 600);
         return Response.json(

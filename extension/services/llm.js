@@ -1,5 +1,5 @@
 // Layer 2: Unified LLM Service (Cerebras Inkling 2 + Groq fallback, timeouts & JSON repair)
-import { LEXORA_CONFIG } from "../core/config.js";
+import { VERVIN_CONFIG } from "../core/config.js";
 import { getEffectiveKeys } from "../core/storage.js";
 
 const CEREBRAS_URL = "https://api.cerebras.ai/v1/chat/completions";
@@ -47,7 +47,7 @@ export function parseAIJson(raw, fallbackObj = {}) {
   return { ...fallbackObj, translation: cleaned };
 }
 
-export async function fetchWithTimeout(url, options = {}, timeoutMs = LEXORA_CONFIG.REQUEST_TIMEOUT_MS) {
+export async function fetchWithTimeout(url, options = {}, timeoutMs = VERVIN_CONFIG.REQUEST_TIMEOUT_MS) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -66,7 +66,7 @@ function buildCandidates(settings) {
   const keys = getEffectiveKeys(settings);
   const cerebrasModels = [
     keys.cerebrasModel,
-    ...LEXORA_CONFIG.CEREBRAS_FALLBACK_MODELS.filter((m) => m !== keys.cerebrasModel),
+    ...VERVIN_CONFIG.CEREBRAS_FALLBACK_MODELS.filter((m) => m !== keys.cerebrasModel),
   ];
 
   const list = [];
@@ -87,7 +87,7 @@ function buildCandidates(settings) {
 export async function callLLM(settings, messages, maxTokens = 1600) {
   const candidates = buildCandidates(settings);
   if (!candidates.length) {
-    const err = new Error("Connect a Cerebras or Groq API key in Lexora Controls to get started.");
+    const err = new Error("Connect a Cerebras or Groq API key in Vervin Settings to get started.");
     err.code = "NO_API_KEY";
     throw err;
   }
