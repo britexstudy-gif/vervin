@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/Logo";
 import { HeroShowcase } from "../components/HeroShowcase";
@@ -135,7 +136,12 @@ export function LandingPage() {
         <section className="hero hero--split ground-base" aria-labelledby="hero-h">
           <div className="wrap">
             <div className="hero-text grid hero-split">
-              <div className="hero-copy span-5">
+              <motion.div
+                className="hero-copy span-5"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <p className="hero-notice">Chrome extension &amp; web app · 30 free lookups a day</p>
                 <h1 id="hero-h">Translate, explain, and snip any page in place</h1>
                 <p className="t-lead">
@@ -153,11 +159,16 @@ export function LandingPage() {
                   <div><dt>Free Starter</dt><dd>30 / day</dd></div>
                   <div><dt>Languages</dt><dd>14 + 8 locales</dd></div>
                 </dl>
-              </div>
+              </motion.div>
 
-              <div className="hero-visual span-6 start-7">
+              <motion.div
+                className="hero-visual span-6 start-7"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <HeroShowcase />
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -414,12 +425,12 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="grid">
+            <div className="grid vv-pricing-open">
               {planList.map((p) => {
                 const price = cycle === "yearly" ? p.yearly : p.monthly;
                 const featured = p.id === "pro";
                 return (
-                  <article key={p.id} className={`card plan span-4 ${featured ? "is-featured" : ""}`}>
+                  <article key={p.id} className={`plan vv-plan-col span-4 ${featured ? "is-featured" : ""}`}>
                     <div className="plan__name">
                       <span>{p.name}</span>
                       {featured && <span className="plan__badge">Most popular</span>}
@@ -510,9 +521,9 @@ export function LandingPage() {
                   {primaryLabel}
                   {ARROW_SVG}
                 </Link>
-                <a className="btn btn--secondary" href="https://github.com/britexstudy-gif/vervin" target="_blank" rel="noopener noreferrer">
-                  View on GitHub
-                </a>
+                <Link className="btn btn--secondary" to="/auth">
+                  Sign in to Web App
+                </Link>
               </div>
             </div>
 
@@ -588,7 +599,7 @@ export function LandingPage() {
                 <ul>
                   <li><Link to="/privacy">Privacy</Link></li>
                   <li><Link to="/terms">Terms</Link></li>
-                  <li><a href="https://github.com/britexstudy-gif/vervin" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                  <li><Link to="/auth">Sign in</Link></li>
                 </ul>
               </div>
             </div>
