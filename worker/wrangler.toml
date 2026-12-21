@@ -5,3 +5,8 @@ compatibility_date = "2026-01-01"
 [vars]
 CEREBRAS_MODEL = "inkling-2-mini"
 GROQ_MODEL = "qwen/qwen3-32b"
+
+# Optional: uncomment after running `wrangler kv namespace create VERVIN_KV`
+# [[kv_namespaces]]
+# binding = "VERVIN_KV"
+# id = "YOUR_KV_NAMESPACE_ID"

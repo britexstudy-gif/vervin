@@ -263,9 +263,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
 
       if (msg.type === "VERVIN_CAPTURE_TAB") {
-        const winId = sender?.tab?.windowId ?? null;
-        const dataUrl = await chrome.tabs.captureVisibleTab(winId, { format: "png" });
-        return sendResponse({ ok: true, dataUrl });
+        try {
+          const winId = sender?.tab?.windowId ?? null;
+          const dataUrl = await chrome.tabs.captureVisibleTab(winId, { format: "png" });
+          return sendResponse({ ok: true, dataUrl });
+        } catch {
+          return sendResponse({
+            ok: false,
+            error: "Press Alt+Shift+S (or click Snip in the Vervin toolbar) to grant screen capture on this tab.",
+          });
+        }
       }
 
       if (msg.type === "VERVIN_TRIGGER_SNIP_ACTIVE_TAB") {

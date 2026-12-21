@@ -104,8 +104,8 @@
       id: "pro",
       name: "Pro",
       badge: "Popular",
-      monthly: 9,
-      yearly: 7,
+      monthly: 4.99,
+      yearly: 3.25,
       license: "VERVIN-PRO-2026",
       features: [
         "500 lookups per day",
@@ -119,8 +119,8 @@
       id: "power",
       name: "Power",
       badge: "",
-      monthly: 24,
-      yearly: 19,
+      monthly: 14.99,
+      yearly: 9.99,
       license: "VERVIN-POWER-2026",
       features: [
         "3,000 lookups per day",
@@ -368,10 +368,10 @@
           return;
         }
         selectedPlan = plan;
-        const total = cycle === "yearly" ? plan.yearly * 12 : plan.monthly;
+        const total = cycle === "yearly" ? (plan.yearly * 12).toFixed(2) : plan.monthly.toFixed(2);
         $("#checkoutHeading").textContent = `Upgrade to ${plan.name}`;
         $("#checkoutPlanName").textContent = `${plan.name} · ${cycle === "yearly" ? "Yearly" : "Monthly"}`;
-        $("#checkoutPrice").textContent = `$${total}.00`;
+        $("#checkoutPrice").textContent = `$${total}`;
         $("#issuedKeyBox").classList.add("hidden");
         $("#completeCheckoutBtn").classList.remove("hidden");
         $("#checkoutModal").classList.remove("hidden");

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Vervin</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .legal { max-width: 720px; margin: 56px auto 84px; padding: 0 24px; }
+    .legal h1 { font-size: 2rem; color: var(--ink); letter-spacing: -0.03em; margin-bottom: 8px; }
+    .legal h2 { font-size: 1.12rem; color: var(--ink); margin: 28px 0 8px; }
+    .legal p, .legal li { font-size: 0.94rem; color: var(--body); margin-bottom: 10px; }
+    .legal ul { padding-left: 20px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="url(#pGrad)" />
+          <path d="M8.8 10L15.4 23L22 10" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="23.5" cy="9" r="2.7" fill="#E9D5FF" />
+          <defs><linearGradient id="pGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#9333EA"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>
+        </svg>
+        <span class="wordmark">Vervin</span>
+      </a>
+      <a href="/" class="btn btn-outline">Back to home</a>
+    </div>
+  </header>
+
+  <main class="legal">
+    <h1>Privacy Policy</h1>
+    <p class="muted">Effective date: December 21, 2026</p>
+
+    <h2>1. What Vervin collects</h2>
+    <p>Vervin only processes the specific text you highlight or the screen region you explicitly snip with <code>Alt+Shift+S</code>. Vervin does <strong>not</strong> collect browsing history, keystrokes, password fields, cookies, or background tab content.</p>
+
+    <h2>2. How your selections are processed</h2>
+    <ul>
+      <li><strong>Translation, explanation &amp; rewrites:</strong> Your selected text is sent over HTTPS to the configured inference API to generate the response and is not stored permanently by Vervin.</li>
+      <li><strong>Photo snip &amp; vision OCR:</strong> Your cropped screenshot is encoded locally in your browser and sent over HTTPS solely to return OCR text, translation, or explanation.</li>
+      <li><strong>Web search:</strong> Only your explicit search query is sent to retrieve public web snippets and synthesize a cited summary.</li>
+    </ul>
+
+    <h2>3. Local browser storage</h2>
+    <p>Preferences (theme, UI language, paused domains), daily usage counts, and your saved phrasebook are stored locally in Chrome via <code>chrome.storage.local</code>. You can export or delete saved phrases at any time inside the extension.</p>
+
+    <h2>4. Chrome permissions</h2>
+    <ul>
+      <li><code>activeTab</code> — Required to capture the visible viewport only when you trigger a photo snip or click the toolbar icon.</li>
+      <li><code>contextMenus</code> — Adds right-click actions for selected text and images.</li>
+      <li><code>storage</code> — Stores your local preferences and saved phrasebook.</li>
+    </ul>
+
+    <h2>5. Third-party services &amp; payments</h2>
+    <p>Paid subscriptions and license keys are processed by our payment provider (LemonSqueezy / Stripe). Vervin never sees or stores your full payment card details.</p>
+
+    <h2>6. Contact</h2>
+    <p>Questions or deletion requests: open an issue at <a href="https://github.com/britexstudy-gif/vervin/issues" target="_blank" rel="noopener noreferrer">github.com/britexstudy-gif/vervin</a>.</p>
+  </main>
+</body>
+</html>

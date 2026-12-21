@@ -3,6 +3,7 @@ import { LANGUAGES } from "./core/config.js";
 const SVG_SUN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
 const SVG_MOON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
 const SVG_COPY = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const SVG_CHECK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
 const SVG_SAVE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
 const SVG_SPEAK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
 
@@ -243,8 +244,14 @@ async function runTranslate() {
   `;
 
   $("#copyResBtn").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
     navigator.clipboard.writeText(r.translation || "");
-    e.currentTarget.style.color = "var(--accent)";
+    btn.style.color = "var(--accent)";
+    btn.innerHTML = SVG_CHECK;
+    setTimeout(() => {
+      btn.style.color = "";
+      btn.innerHTML = SVG_COPY;
+    }, 1300);
   });
   $("#speakResBtn").addEventListener("click", () => {
     if ("speechSynthesis" in window) {
@@ -258,7 +265,12 @@ async function runTranslate() {
       payload: { source: text, translation: r.translation, explanation: r.explanation, targetLang },
     });
     if (!saveRes.error) {
-      e.currentTarget.style.color = "var(--accent)";
+      const btn = e.currentTarget;
+      btn.style.color = "var(--accent)";
+      btn.innerHTML = SVG_CHECK;
+      setTimeout(() => {
+        btn.innerHTML = SVG_SAVE;
+      }, 1300);
       state = await sendMsg({ type: "VERVIN_GET_STATE" });
       renderState();
     }

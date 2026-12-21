@@ -33,7 +33,11 @@ def test_manifest_and_assets():
 
     assert "vervin-explain-selection" in m["commands"]
     assert "vervin-snip-photo" in m["commands"]
-    print(f"PASS manifest & icons (v{m['version']})")
+    assert "tabs" not in m["permissions"], "Avoid broad 'tabs' permission for faster Chrome Web Store review"
+    assert (ROOT / "vercel.json").exists(), "Missing vercel.json"
+    assert (LANDING / "privacy.html").exists(), "Missing landing/privacy.html for Chrome Web Store"
+    assert (LANDING / "terms.html").exists(), "Missing landing/terms.html"
+    print(f"PASS manifest, permissions & Vercel/legal assets (v{m['version']})")
 
 
 def test_classic_and_module_scripts():
@@ -48,11 +52,11 @@ def test_classic_and_module_scripts():
             target = (js.parent / imp).resolve()
             assert target.exists(), f"Broken relative import in {js.relative_to(ROOT)}: {imp}"
 
-    for html_path in [EXT / "popup.html", LANDING / "index.html"]:
+    for html_path in [EXT / "popup.html", LANDING / "index.html", LANDING / "privacy.html", LANDING / "terms.html"]:
         html = html_path.read_text(encoding="utf-8")
         for ref in re.findall(r"""(?:src|href)=["']([^"'#http][^"']*)["']""", html):
-            if ref == "local.config.js":
-                continue  # optional gitignored local override
+            if ref in {"local.config.js", "/", "/privacy", "/terms"}:
+                continue  # optional local override or Vercel cleanUrl route
             assert (html_path.parent / ref).exists(), f"Missing HTML ref in {html_path.relative_to(ROOT)}: {ref}"
 
     print("PASS classic scripts, ES imports & HTML asset links")

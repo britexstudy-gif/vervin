@@ -29,6 +29,7 @@
     search: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
     snip: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>`,
     copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+    check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
     speak: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
     save: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
     send: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
@@ -991,6 +992,16 @@
       dragMode = null;
     });
 
+    // Keep floating card cleanly inside viewport if browser window is resized
+    window.addEventListener("resize", () => {
+      if (!cardEl || cardEl.style.display !== "flex" || isDockedRight) return;
+      const r = cardEl.getBoundingClientRect();
+      const maxX = Math.max(8, window.innerWidth - r.width - 8);
+      const maxY = Math.max(8, window.innerHeight - 48);
+      if (r.left > maxX) cardEl.style.left = `${Math.round(maxX)}px`;
+      if (r.top > maxY) cardEl.style.top = `${Math.round(maxY)}px`;
+    });
+
     shadow.getElementById("vvFollowupForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = shadow.getElementById("vvFollowupInput");
@@ -1143,11 +1154,13 @@
           }
           const img = new Image();
           img.onload = () => {
-            const dpr = window.devicePixelRatio || 1;
-            const sx = Math.max(0, Math.round(rect.left * dpr));
-            const sy = Math.max(0, Math.round(rect.top * dpr));
-            const sw = Math.min(img.width - sx, Math.round(rect.width * dpr));
-            const sh = Math.min(img.height - sy, Math.round(rect.height * dpr));
+            // Exact screenshot-to-viewport ratio fixes crop misalignment at any browser zoom (75%-150%) or Retina DPI
+            const scaleX = img.width / Math.max(1, window.innerWidth);
+            const scaleY = img.height / Math.max(1, window.innerHeight);
+            const sx = Math.max(0, Math.round(rect.left * scaleX));
+            const sy = Math.max(0, Math.round(rect.top * scaleY));
+            const sw = Math.max(1, Math.min(img.width - sx, Math.round(rect.width * scaleX)));
+            const sh = Math.max(1, Math.min(img.height - sy, Math.round(rect.height * scaleY)));
             const canvas = document.createElement("canvas");
             const scale = Math.min(1, 1400 / Math.max(sw, sh, 1));
             canvas.width = Math.max(1, Math.round(sw * scale));
@@ -1515,7 +1528,11 @@
       const btn = e.currentTarget;
       navigator.clipboard.writeText(r.translation || "");
       btn.classList.add("active");
-      setTimeout(() => btn.classList.remove("active"), 1100);
+      btn.innerHTML = ICONS.check;
+      setTimeout(() => {
+        btn.classList.remove("active");
+        btn.innerHTML = ICONS.copy;
+      }, 1300);
     });
 
     shadow.getElementById("vvSpeakBtn")?.addEventListener("click", () => {
@@ -1539,7 +1556,13 @@
           },
         },
         (saveRes) => {
-          if (!saveRes?.error) btn.classList.add("active");
+          if (!saveRes?.error) {
+            btn.classList.add("active");
+            btn.innerHTML = ICONS.check;
+            setTimeout(() => {
+              btn.innerHTML = ICONS.save;
+            }, 1400);
+          }
         }
       );
     });
