@@ -9,402 +9,421 @@ import { SpotlightCard } from "../components/reactbits/SpotlightCard";
 import { PLANS, useApp } from "../context/AppContext";
 import type { PlanSpec } from "../types";
 
-type HeroMode = "translate" | "explain" | "rewrite" | "snip";
+type FrameScenario = "idiom" | "rewrite" | "snip" | "search";
 type HeroTone = "Natural" | "Formal" | "Concise";
-type SnipPreviewTab = "Translate" | "Explain" | "Copy OCR" | "Ask";
 
-const HERO_DATA: Record<
-  HeroMode,
-  { lang: string; ms: string; quote: string; tones: Record<HeroTone, string>; noteTerm: string; noteBody: string }
+const FRAME_SCENARIOS: Record<
+  FrameScenario,
+  {
+    tab: string;
+    site: string;
+    before: string;
+    highlight: string;
+    after: string;
+    lang: string;
+    ms: string;
+    tones: Record<HeroTone, string>;
+    noteTerm: string;
+    noteBody: string;
+  }
 > = {
-  translate: {
+  idiom: {
+    tab: "Japanese Idiom",
+    site: "NOTION · READING NOTES",
+    before: "During the tea ceremony lecture, the host repeated: ",
+    highlight: "「一期一会を大切にして、今日の出会いに感謝しましょう。」",
+    after: " — a phrase you hear across Japanese literature.",
     lang: "Japanese → English",
     ms: "180 ms",
-    quote: "「一期一会を大切にして、今日の出会いに感謝しましょう。」",
     tones: {
       Natural: "Let's treasure every once-in-a-lifetime encounter and be grateful for today's meeting.",
       Formal: "Let us cherish each unrepeatable encounter and express gratitude for meeting today.",
       Concise: "Treasure every unique encounter and appreciate today's meeting.",
     },
     noteTerm: "一期一会 (ichigo ichie)",
-    noteBody: "Idiom meaning one lifetime, one meeting; reminds listeners that each moment is unrepeatable.",
-  },
-  explain: {
-    lang: "French · Idiom",
-    ms: "210 ms",
-    quote: "“Il faut battre le fer pendant qu'il est chaud.”",
-    tones: {
-      Natural: "Strike while the iron is hot — act immediately while conditions are favorable.",
-      Formal: "Seize an opportunity promptly before the favorable window closes.",
-      Concise: "Act now while the timing is right.",
-    },
-    noteTerm: "il faut + infinitive",
-    noteBody: "Impersonal structure meaning 'one must' or 'you need to', paired with a blacksmithing proverb.",
+    noteBody: "Four-character idiom meaning one lifetime, one meeting — each encounter happens only once.",
   },
   rewrite: {
+    tab: "Gmail Rewrite",
+    site: "GMAIL · COMPOSER",
+    before: "Hi team, quick update on the release: ",
+    highlight: "We was gonna shipped the update yesterday but the api keep throwing weird timeout errors.",
+    after: " Let me know if you want to review the logs.",
     lang: "Inline Rewrite",
     ms: "160 ms",
-    quote: "“We was gonna shipped the update yesterday but api keep timing out.”",
     tones: {
-      Natural: "We planned to ship the update yesterday, but the API kept timing out.",
-      Formal: "Yesterday's scheduled release was delayed due to recurring API timeouts.",
-      Concise: "Yesterday's release slipped because of API timeouts.",
+      Natural: "We planned to ship the update yesterday, but the API kept throwing unexpected timeout errors.",
+      Formal: "Yesterday's scheduled release was delayed due to recurring API timeout errors.",
+      Concise: "Yesterday's release slipped due to unexpected API timeouts.",
     },
-    noteTerm: "Grammar fixed",
-    noteBody: "Corrected past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
+    noteTerm: "3 fixes · 1-click Replace",
+    noteBody: "Fixed past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
   },
   snip: {
-    lang: "Photo Snip OCR",
+    tab: "Photo Snip OCR",
+    site: "PDF / IMAGE · ALT+SHIFT+S",
+    before: "Snipped region (312 × 94 px) from an unselectable café menu image: ",
+    highlight: "抹茶ラテ（ホット・アイス）¥680 · 黒蜜きな粉トースト ¥820",
+    after: " · ※ 税込価格",
+    lang: "Photo OCR",
     ms: "290 ms",
-    quote: "Snipped region · 312 × 94 px · Alt+Shift+S",
     tones: {
-      Natural: "Today's Special: Matcha Latte ¥680 · Kinako Toast ¥820 · Tax included.",
-      Formal: "House Recommendation: Matcha Latte (¥680), Brown Sugar Kinako Toast (¥820), tax inclusive.",
+      Natural: "Matcha Latte (Hot / Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included.",
+      Formal: "House Specials: Matcha Latte (¥680) and Brown Sugar Kinako Toast (¥820), tax inclusive.",
       Concise: "Matcha Latte ¥680 · Kinako Toast ¥820 (tax incl.)",
     },
-    noteTerm: "税込価格",
-    noteBody: "Extracted directly from an unselectable menu photo and translated line-by-line.",
+    noteTerm: "税込価格 (zeikomi kakaku)",
+    noteBody: "Tax-included pricing extracted directly from the photo without manual typing.",
+  },
+  search: {
+    tab: "Cited Search",
+    site: "ARXIV · RESEARCH PAPER",
+    before: "Long-term vocabulary retention improves sharply when students schedule reviews via ",
+    highlight: "spaced repetition",
+    after: " rather than massed cramming.",
+    lang: "Cited Search",
+    ms: "340 ms",
+    tones: {
+      Natural: "Spaced repetition schedules reviews at widening intervals right before forgetting, improving long-term recall with less study time [1].",
+      Formal: "Spaced repetition is an evidence-based learning technique using expanding review intervals to exploit the psychological spacing effect [1].",
+      Concise: "Reviewing material at expanding intervals beats cramming for long-term memory [1].",
+    },
+    noteTerm: "[1] Spaced repetition — Wikipedia",
+    noteBody: "en.wikipedia.org/wiki/Spaced_repetition · Opens directly inside the same floating card.",
   },
 };
 
-const SNIP_PREVIEW_OUTPUT: Record<SnipPreviewTab, string> = {
-  Translate: "Matcha Latte (Hot / Iced) ¥680 · Brown Sugar Kinako Toast ¥820",
-  Explain: "「黒蜜きな粉」 pairs Okinawan brown sugar syrup (kuromitsu) with roasted soybean flour (kinako).",
-  "Copy OCR": "抹茶ラテ（ホット・アイス） ¥680 / 黒蜜きな粉トースト ¥820",
-  Ask: "Both items are café specials under ¥1,000 (~$5.50), with tax included.",
-};
+const RAIL_ITEMS = [
+  {
+    num: "01",
+    title: "Translate passages and unpack idioms",
+    desc: "Natural translations across 14 languages with pronunciation and plain grammar notes.",
+    tag: "Translate & Explain",
+    del: "Literal: Beat the iron while it is warm.",
+    add: "Strike while the iron is hot — act immediately while conditions favor you.",
+    footLeft: "French → English · Idiomatic",
+    footRight: "Alt + L",
+  },
+  {
+    num: "02",
+    title: "Rewrite emails and replace in place",
+    desc: "Switch between Natural, Concise, Formal, and Casual tones inside Gmail, Slack, or Docs.",
+    tag: "Rewrite Studio",
+    del: "We was gonna shipped the update yesterday but api keep timing out.",
+    add: "We planned to ship the update yesterday, but the API kept timing out.",
+    footLeft: "Grammar + tone fixed",
+    footRight: "1-click Replace",
+  },
+  {
+    num: "03",
+    title: "Snip text locked inside images and PDFs",
+    desc: "Drag over any slide, chart, or screenshot — hold Shift to snap onto an image.",
+    tag: "Photo Snip OCR",
+    del: "Unselectable text inside scanned PDF or Japanese menu photo",
+    add: "Today's Special: Matcha Latte ¥680 · Brown Sugar Kinako Toast ¥820 (tax incl.)",
+    footLeft: "Translate · Explain · Copy OCR · Ask",
+    footRight: "Alt + Shift + S",
+  },
+  {
+    num: "04",
+    title: "Search cited sources without leaving your tab",
+    desc: "Highlight an unfamiliar term or claim to pull live Wikipedia summaries and links.",
+    tag: "Cited Web Search",
+    del: "Opening 5 new browser tabs to verify one concept",
+    add: "Spaced repetition schedules reviews at widening intervals right before forgetting [1].",
+    footLeft: "Clickable [1] [2] citations",
+    footRight: "Press 4 in card",
+  },
+  {
+    num: "05",
+    title: "Save idioms and export Anki CSV",
+    desc: "Every saved translation lands in a searchable phrasebook ready for Anki or Excel.",
+    tag: "Phrasebook & Export",
+    del: "Translations lost the moment you close the tab",
+    add: "vervin-phrasebook.csv · Source, Translation, Language, Date — ready to import.",
+    footLeft: "Synced across Web & Chrome",
+    footRight: "⌘K → Export CSV",
+  },
+];
 
 export function LandingPage() {
   const { session } = useApp();
-  const [heroMode, setHeroMode] = useState<HeroMode>("translate");
-  const [heroTone, setHeroTone] = useState<HeroTone>("Natural");
-  const [snipTab, setSnipTab] = useState<SnipPreviewTab>("Translate");
+  const [scenario, setScenario] = useState<FrameScenario>("idiom");
+  const [tone, setTone] = useState<HeroTone>("Natural");
+  const [railIdx, setRailIdx] = useState(0);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
   const [checkoutPlan, setCheckoutPlan] = useState<PlanSpec | null>(null);
   const [issuedKey, setIssuedKey] = useState<string | null>(null);
 
-  const stage = HERO_DATA[heroMode];
+  const activeFrame = FRAME_SCENARIOS[scenario];
+  const activeRail = RAIL_ITEMS[railIdx];
   const planList = [PLANS.free, PLANS.pro, PLANS.power];
   const primaryTo = session ? "/app" : "/auth?mode=signup";
   const primaryLabel = session ? "Open Web App" : "Create free account";
 
   return (
-    <div className="landing-root">
-      {/* Header */}
-      <header className="nav">
+    <div>
+      {/* Obsidian Glass Nav */}
+      <header className="landing-nav">
         <div className="container nav-inner">
           <Link to="/" className="brand">
-            <Logo size={28} id="navLogoGrad" />
+            <Logo size={26} id="navLogoGrad" />
             <span className="wordmark">Vervin</span>
           </Link>
 
           <nav className="nav-links" aria-label="Primary">
-            <a href="#modes">Features</a>
-            <a href="#audiences">Use cases</a>
-            <a href="#security">Security</a>
+            <a href="#workspaces">Workspaces</a>
+            <a href="#audiences">Who it's for</a>
+            <a href="#install">Chrome Extension</a>
             <a href="#pricing">Pricing</a>
           </nav>
 
           <div className="nav-right">
-            {!session && <Link to="/auth" className="ghost-btn">Sign in</Link>}
+            {!session && <Link to="/auth" className="nav-link-dark">Sign in</Link>}
             <Link to={primaryTo} className="btn btn-purple btn-sm">{primaryLabel}</Link>
-            <a href="#install" className="btn btn-ink btn-sm">Install Chrome extension</a>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Full-Bleed Architectural Hero */}
-        <section className="hero-full">
-          <div className="hero-grid-bg" aria-hidden="true" />
-          <div className="container hero-full-grid">
-            <div className="hero-copy">
-              <div className="hero-kicker enter-item enter-1">
-                <span className="kicker-dot" />
+        {/* Monumental Obsidian Hero + Full-Width Interactive App-Frame */}
+        <section className="obsidian-hero">
+          <div className="obsidian-grid" aria-hidden="true" />
+          <div className="container">
+            <div className="hero-center">
+              <div className="hero-pill-badge">
+                <span className="pulse-dot" />
                 <span>Web App &amp; Chrome Extension · 30 free lookups a day</span>
               </div>
+
               <h1>
                 <BlurText
                   text="Translator, explainer, and photo OCR for bilingual readers."
                   accentWords={["photo", "OCR"]}
                 />
               </h1>
-              <p className="hero-lead enter-item enter-3">
-                Translate idioms, unpack grammar, rewrite drafts in place, search cited sources, and snip text inside images—without switching between five browser tabs.
+
+              <p className="hero-sub">
+                Translate idioms, unpack grammar, rewrite emails in place, search cited sources, and snip text inside images—without switching between five browser tabs.
               </p>
-              <div className="hero-cta enter-item enter-4">
+
+              <div className="hero-actions">
                 <Magnet>
                   <Link to={primaryTo} className="btn btn-purple btn-lg">
                     <span>{primaryLabel}</span>
-                    <ArrowRight size={15} className="m-arrow" />
+                    <ArrowRight size={15} />
                   </Link>
                 </Magnet>
-                <a href="#install" className="btn btn-outline btn-lg">Install Chrome extension</a>
+                <a href="#install" className="btn btn-dark-ghost btn-lg">Install Chrome extension</a>
               </div>
 
-              <div className="hero-metrics enter-item enter-5">
-                <div><strong><CountUp to={180} prefix="~" suffix="ms" /></strong><span>Median lookup</span></div>
-                <div><strong><CountUp to={30} suffix="/day" /></strong><span>Free Starter tier</span></div>
-                <div><strong><CountUp to={14} /></strong><span>Target languages</span></div>
-                <div><strong><CountUp to={8} /></strong><span>UI locales + RTL</span></div>
+              <div className="hero-stat-bar">
+                <span className="hero-stat"><strong><CountUp to={180} prefix="~" suffix="ms" /></strong> median lookup</span>
+                <span className="hero-stat"><strong><CountUp to={30} suffix="/day" /></strong> free tier</span>
+                <span className="hero-stat"><strong><CountUp to={14} /></strong> target languages</span>
+                <span className="hero-stat"><strong><CountUp to={8} /></strong> UI locales</span>
               </div>
             </div>
 
-            {/* Interactive Floating Stage */}
-            <div className="hero-stage enter-item enter-4">
-              <div className="stage-pill" role="tablist" aria-label="Preview modes">
-                {(["translate", "explain", "rewrite", "snip"] as HeroMode[]).map((m, idx) => (
-                  <span key={m} className="stage-pill-wrap">
-                    {idx > 0 && <span className="stage-sep" />}
+            {/* Interactive Full-Width App-Frame Showcase */}
+            <div className="hero-app-frame">
+              <div className="frame-chrome">
+                <div className="chrome-dots" aria-hidden="true"><span /><span /><span /></div>
+                <div className="chrome-tabs" role="tablist" aria-label="Interactive scenarios">
+                  {(Object.keys(FRAME_SCENARIOS) as FrameScenario[]).map((k) => (
                     <button
+                      key={k}
                       type="button"
                       role="tab"
-                      aria-selected={heroMode === m}
-                      className={`stage-pill-btn ${heroMode === m ? "active" : ""}`}
-                      onClick={() => setHeroMode(m)}
+                      aria-selected={scenario === k}
+                      className={`chrome-tab ${scenario === k ? "active" : ""}`}
+                      onClick={() => setScenario(k)}
                     >
-                      {m === "translate" && <Logo size={14} id="pillLogoGrad" />}
-                      <span>{m.charAt(0).toUpperCase() + m.slice(1)}</span>
-                    </button>
-                  </span>
-                ))}
-              </div>
-
-              <div className="stage-card">
-                <div className="stage-card-head">
-                  <div className="stage-card-title">
-                    <Logo size={16} id="stageCardGrad" />
-                    <span>Vervin</span>
-                  </div>
-                  <div className="stage-card-badges">
-                    <span className="lang-pill">{stage.lang}</span>
-                    <span className="mono">{stage.ms}</span>
-                  </div>
-                </div>
-                <div className="stage-card-quote">{stage.quote}</div>
-                <div className="stage-card-result">{stage.tones[heroTone]}</div>
-                <div className="stage-card-note">
-                  <strong>{stage.noteTerm}</strong> — {stage.noteBody}
-                </div>
-                <div className="stage-card-foot">
-                  {(["Natural", "Formal", "Concise"] as HeroTone[]).map((tone) => (
-                    <button
-                      key={tone}
-                      type="button"
-                      className={`stage-chip ${heroTone === tone ? "active" : ""}`}
-                      onClick={() => setHeroTone(tone)}
-                    >
-                      {tone}
+                      {FRAME_SCENARIOS[k].tab}
                     </button>
                   ))}
-                  <span className="stage-kbd">⌘K</span>
                 </div>
+                <span className="chrome-badge">{activeFrame.ms}</span>
               </div>
-            </div>
-          </div>
-        </section>
 
-        {/* Supported Surfaces Strip */}
-        <section className="surfaces-strip" aria-label="Supported websites">
-          <div className="container surfaces-inner">
-            <span className="surfaces-label">Works inside every tab</span>
-            <div className="surfaces-list">
-              {["Gmail", "Notion", "Google Docs", "arXiv & PDFs", "GitHub", "Substack", "Wikipedia", "Slack"].map((s) => (
-                <span key={s}>{s}</span>
-              ))}
-            </div>
-          </div>
-        </section>
+              <div className="frame-body">
+                <div className="frame-page">
+                  <div className="frame-page-meta">{activeFrame.site}</div>
+                  <p className="frame-page-text">
+                    {activeFrame.before}
+                    <span className="frame-highlight">{activeFrame.highlight}</span>
+                    {activeFrame.after}
+                  </p>
+                  <div className="frame-pill-row">
+                    <span className="frame-pill-chip">Alt + L</span>
+                    <span className="frame-pill-chip">Alt + Shift + S</span>
+                    <span className="frame-pill-chip">⌘K in Web App</span>
+                  </div>
+                </div>
 
-        {/* Interactive Pure-UI Bento Showcase with React Bits SpotlightCard */}
-        <section className="section" id="modes">
-          <div className="container">
-            <div className="sec-head">
-              <div className="eyebrow">Product</div>
-              <h2>Five workspaces in one floating card</h2>
-              <p>Translate passages, fix emails, verify claims, snip images, and save vocabulary without leaving your page.</p>
-            </div>
-
-            <div className="bento-grid">
-              <SpotlightCard className="bento-card bento-wide bento-visual">
-                <div className="bento-media snip-ui-stage">
-                  <div className="snip-doc-mock">
-                    <div className="snip-doc-kicker">本日のおすすめ · TODAY'S SPECIAL</div>
-                    <div className="snip-selection-box">
-                      <span className="sb-dims">312 × 94 px</span>
-                      <span className="sb-c tl" /><span className="sb-c tr" />
-                      <span className="sb-c bl" /><span className="sb-c br" />
-                      <div className="snip-doc-line"><span>抹茶ラテ（ホット・アイス）</span><strong>¥680</strong></div>
-                      <div className="snip-doc-line"><span>黒蜜きな粉トースト</span><strong>¥820</strong></div>
+                <div className="frame-card-wrap">
+                  <div className="frame-vervin-card">
+                    <div className="fvc-head">
+                      <span className="fvc-brand">
+                        <Logo size={16} id="fvcGrad" />
+                        Vervin
+                      </span>
+                      <span className="fvc-lang">{activeFrame.lang}</span>
                     </div>
-                    <div className="snip-action-bar" role="tablist" aria-label="Snip actions">
-                      {(["Translate", "Explain", "Copy OCR", "Ask"] as SnipPreviewTab[]).map((tab) => (
+                    <div className="fvc-main">{activeFrame.tones[tone]}</div>
+                    <div className="fvc-note">
+                      <strong>{activeFrame.noteTerm}</strong> — {activeFrame.noteBody}
+                    </div>
+                    <div className="fvc-tones">
+                      {(["Natural", "Formal", "Concise"] as HeroTone[]).map((t) => (
                         <button
-                          key={tab}
+                          key={t}
                           type="button"
-                          className={snipTab === tab ? "sab-primary" : ""}
-                          onClick={() => setSnipTab(tab)}
+                          className={`fvc-tone ${tone === t ? "active" : ""}`}
+                          onClick={() => setTone(t)}
                         >
-                          {tab}
+                          {t}
                         </button>
                       ))}
                     </div>
-                    <div className="snip-live-out">{SNIP_PREVIEW_OUTPUT[snipTab]}</div>
                   </div>
                 </div>
-                <div className="bento-body">
-                  <div className="bento-kicker">Photo OCR &amp; Snip</div>
-                  <h3>Translate text locked inside images and PDFs</h3>
-                  <p>Press <kbd>Alt+Shift+S</kbd> on any webpage—or drop a screenshot into the Web App—to run OCR, translation, or Q&amp;A.</p>
-                  <div className="bento-snip-pills">
-                    <span>Shift snaps image</span>
-                    <span>Cmd+V clipboard</span>
-                    <span>Copy raw OCR</span>
-                  </div>
-                </div>
-              </SpotlightCard>
-
-              <SpotlightCard className="bento-card bento-frag-card">
-                <div className="bento-copy">
-                  <div className="bento-kicker">Rewrite Studio</div>
-                  <h3>Fix grammar and replace text in place</h3>
-                  <p>Switch between Natural, Concise, Formal, and Casual tone inside Gmail, Notion, or Docs.</p>
-                </div>
-                <div className="frag-panel" aria-hidden="true">
-                  <div className="frag-window">
-                    <div className="frag-row-del">We was gonna shipped the update yesterday</div>
-                    <div className="frag-row-add">We planned to ship the update yesterday</div>
-                    <div className="frag-foot">
-                      <span className="frag-tag">Professional · 3 fixes</span>
-                      <span className="frag-cta">Replace in place</span>
-                    </div>
-                  </div>
-                </div>
-              </SpotlightCard>
-
-              <SpotlightCard className="bento-card bento-frag-card">
-                <div className="bento-copy">
-                  <div className="bento-kicker">Cited Web Search</div>
-                  <h3>Verify unfamiliar terms with live sources</h3>
-                  <p>Highlight a concept or claim to pull Wikipedia and web citations right beside your text.</p>
-                </div>
-                <div className="frag-panel" aria-hidden="true">
-                  <div className="frag-window">
-                    <div className="frag-summary">
-                      Spaced repetition schedules reviews at widening intervals right before forgetting <span className="frag-cite">[1]</span>.
-                    </div>
-                    <div className="frag-src">
-                      <div className="frag-src-title">[1] Spaced repetition — Wikipedia</div>
-                      <div className="frag-src-url">en.wikipedia.org/wiki/Spaced_repetition</div>
-                    </div>
-                  </div>
-                </div>
-              </SpotlightCard>
-
-              <SpotlightCard className="bento-card bento-wide">
-                <div className="bento-split-inner">
-                  <div>
-                    <div className="bento-kicker">Workspace Controls</div>
-                    <h3>Keyboard-first in both Web App and Chrome</h3>
-                    <p>Press <kbd>⌘K</kbd> in the Web App to jump workspaces or export Anki CSV, and pin, dock, or mute sites in Chrome.</p>
-                  </div>
-                  <div className="bento-controls-preview">
-                    {["⌘K Command palette", "Pin & dock card", "Light / Dark theme", "Mute noisy sites", "Anki CSV export", "8 UI languages"].map((c) => (
-                      <div key={c} className="ctrl-chip"><span className="ctrl-dot" />{c}</div>
-                    ))}
-                  </div>
-                </div>
-              </SpotlightCard>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Founder Positioning: Who Uses Vervin */}
-        <section className="section section-stone" id="audiences">
+        {/* Crisp White Swiss Studio: Interactive Numbered Feature Rail */}
+        <section className="studio-section" id="workspaces">
+          <div className="container">
+            <div className="sec-head">
+              <div className="eyebrow">Workspaces</div>
+              <h2>Five tools in one quiet floating card</h2>
+              <p>Click any workflow below to inspect how Vervin works across both the Web App and Chrome Extension.</p>
+            </div>
+
+            <div className="feature-rail-grid">
+              <div className="rail-list" role="tablist" aria-label="Vervin capabilities">
+                {RAIL_ITEMS.map((item, idx) => (
+                  <button
+                    key={item.num}
+                    type="button"
+                    role="tab"
+                    aria-selected={railIdx === idx}
+                    className={`rail-btn ${railIdx === idx ? "active" : ""}`}
+                    onClick={() => setRailIdx(idx)}
+                  >
+                    <span className="rail-num">{item.num}</span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="rail-stage">
+                <div>
+                  <div className="rail-stage-tag">{activeRail.num} · {activeRail.tag}</div>
+                </div>
+                <div className="rail-stage-box">
+                  <div className="rail-stage-del">{activeRail.del}</div>
+                  <div className="rail-stage-add">{activeRail.add}</div>
+                </div>
+                <div className="rail-stage-foot">
+                  <span>{activeRail.footLeft}</span>
+                  <kbd>{activeRail.footRight}</kbd>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Founder Positioning: Audiences & Comparison Matrix */}
+        <section className="studio-section-alt" id="audiences">
           <div className="container">
             <div className="sec-head">
               <div className="eyebrow">Who uses Vervin</div>
               <h2>Built for bilingual work, study, and research</h2>
-              <p>Replaces separate translator tabs, screenshot OCR apps, and grammar checkers with one tool.</p>
+              <p>Why international teams, students, and analysts switch from single-purpose translators.</p>
             </div>
-            <div className="steps">
-              <SpotlightCard className="step">
-                <div className="sec-ico"><Briefcase size={17} /></div>
+
+            <div className="cards-3">
+              <SpotlightCard className="studio-card">
+                <div className="studio-ico"><Briefcase size={17} /></div>
                 <h3>Remote teams &amp; bilingual workers</h3>
                 <p>Rewrite rough emails in Gmail or Slack and click Replace in place without copy-pasting across tabs.</p>
               </SpotlightCard>
-              <SpotlightCard className="step">
-                <div className="sec-ico"><BookOpen size={17} /></div>
+              <SpotlightCard className="studio-card">
+                <div className="studio-ico"><BookOpen size={17} /></div>
                 <h3>Students &amp; language learners</h3>
                 <p>Snip Japanese, French, or German slides and PDFs, unpack idioms, and export saved phrases to Anki CSV.</p>
               </SpotlightCard>
-              <SpotlightCard className="step">
-                <div className="sec-ico"><FlaskConical size={17} /></div>
+              <SpotlightCard className="studio-card">
+                <div className="studio-ico"><FlaskConical size={17} /></div>
                 <h3>Researchers &amp; analysts</h3>
-                <p>Check technical terms and unfamiliar claims with cited Wikipedia summaries right next to the paper.</p>
+                <p>Verify technical terms and claims with cited Wikipedia summaries right next to the paragraph.</p>
               </SpotlightCard>
+            </div>
+
+            <div className="cmp-table">
+              <div className="cmp-row cmp-head">
+                <span>Workflow</span><span>Google Translate / DeepL</span><span>Vervin</span>
+              </div>
+              <div className="cmp-row">
+                <strong>Idiom &amp; grammar context</strong>
+                <span className="muted">Literal translation only</span>
+                <span className="cmp-yes">Natural translation plus plain nuance notes</span>
+              </div>
+              <div className="cmp-row">
+                <strong>Text inside images &amp; PDFs</strong>
+                <span className="muted">Not selectable</span>
+                <span className="cmp-yes">Photo Snip (Alt+Shift+S) with instant OCR</span>
+              </div>
+              <div className="cmp-row">
+                <strong>Polishing emails &amp; drafts</strong>
+                <span className="muted">Copy-paste across tabs</span>
+                <span className="cmp-yes">4 tone rewrites with 1-click Replace in place</span>
+              </div>
+              <div className="cmp-row">
+                <strong>Reviewing vocabulary later</strong>
+                <span className="muted">Lost when tab closes</span>
+                <span className="cmp-yes">Searchable phrasebook + Anki CSV export</span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Account & Extension Security */}
-        <section className="section" id="security">
-          <div className="container">
-            <div className="sec-head">
-              <div className="eyebrow">Security</div>
-              <h2>Account and extension security</h2>
-              <p>Minimal browser permissions, salted password hashing, and zero background page reading.</p>
-            </div>
-            <div className="steps">
-              <SpotlightCard className="step">
-                <div className="sec-ico"><Lock size={17} /></div>
-                <h3>PBKDF2-SHA256 &amp; Signed JWT</h3>
-                <p>Passwords are salted and hashed with 100,000 PBKDF2 iterations and paired with HMAC-SHA256 session tokens.</p>
-              </SpotlightCard>
-              <SpotlightCard className="step">
-                <div className="sec-ico"><ShieldCheck size={17} /></div>
-                <h3>Strict Manifest V3 CSP</h3>
-                <p>Enforces <code>script-src 'self'</code>, checks <code>sender.id</code> on every message, and requests only 3 minimal permissions.</p>
-              </SpotlightCard>
-              <SpotlightCard className="step">
-                <div className="sec-ico"><Sparkles size={17} /></div>
-                <h3>Explicit Selection Only</h3>
-                <p>Vervin only sends the text you highlight or region you snip—never your browsing history or idle tabs.</p>
-              </SpotlightCard>
-            </div>
-          </div>
-        </section>
-
-        {/* Install Steps */}
-        <section className="section section-stone" id="install">
+        {/* Chrome Install Strip */}
+        <section className="studio-section" id="install">
           <div className="container">
             <div className="sec-head">
               <div className="eyebrow">Chrome Extension</div>
               <h2>Install in Chrome in 30 seconds</h2>
-              <p>Works in Chrome, Arc, Brave, and Edge—or sign straight into the Web App on any device.</p>
+              <p>Works across Chrome, Arc, Brave, and Edge — or sign into the Web App on any device.</p>
             </div>
-            <div className="steps">
-              <div className="step">
-                <span className="step-idx">01</span>
+            <div className="cards-3">
+              <div className="studio-card">
+                <span className="rail-num">01</span>
                 <h3>Open extensions page</h3>
                 <p>Visit <code>chrome://extensions</code> and switch <strong>Developer mode</strong> on in the top right.</p>
               </div>
-              <div className="step">
-                <span className="step-idx">02</span>
+              <div className="studio-card">
+                <span className="rail-num">02</span>
                 <h3>Load extension folder</h3>
                 <p>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder.</p>
               </div>
-              <div className="step">
-                <span className="step-idx">03</span>
+              <div className="studio-card">
+                <span className="rail-num">03</span>
                 <h3>Highlight or snip</h3>
-                <p>Select any sentence on the web or press <kbd>Alt+Shift+S</kbd> to snip an image.</p>
+                <p>Highlight any sentence on the web or press <kbd>Alt+Shift+S</kbd> to snip an image.</p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Pricing */}
-        <section className="section" id="pricing">
+        {/* Dark Obsidian Pricing & Security Band */}
+        <section className="obsidian-band" id="pricing">
           <div className="container">
             <div className="sec-head-split">
               <div className="sec-head" style={{ marginBottom: 0 }}>
@@ -412,21 +431,25 @@ export function LandingPage() {
                 <h2>Plans and daily limits</h2>
                 <p>Start free with 30 lookups every day across Web &amp; Chrome. Upgrade when you hit the daily cap.</p>
               </div>
-              <div className="seg">
-                <button type="button" className={`seg-btn ${cycle === "monthly" ? "active" : ""}`} onClick={() => setCycle("monthly")}>
+              <div className="seg-dark">
+                <button type="button" className={cycle === "monthly" ? "active" : ""} onClick={() => setCycle("monthly")}>
                   Monthly
                 </button>
-                <button type="button" className={`seg-btn ${cycle === "yearly" ? "active" : ""}`} onClick={() => setCycle("yearly")}>
-                  Yearly <span className="save">Save 35%</span>
+                <button type="button" className={cycle === "yearly" ? "active" : ""} onClick={() => setCycle("yearly")}>
+                  Yearly <span className="save-chip">Save 35%</span>
                 </button>
               </div>
             </div>
 
-            <div className="pricing-grid">
+            <div className="price-grid">
               {planList.map((p) => {
                 const price = cycle === "yearly" ? p.yearly : p.monthly;
                 return (
-                  <SpotlightCard key={p.id} className={`price-card ${p.id === "pro" ? "featured" : ""}`}>
+                  <SpotlightCard
+                    key={p.id}
+                    className={`obs-price-card ${p.id === "pro" ? "featured" : ""}`}
+                    spotlightColor="rgba(167, 139, 250, 0.22)"
+                  >
                     <div className="price-head">
                       <h3>{p.name}</h3>
                       {p.badge && <span className="price-badge">{p.badge}</span>}
@@ -441,11 +464,11 @@ export function LandingPage() {
                       ))}
                     </ul>
                     {p.id === "free" ? (
-                      <Link to="/auth?mode=signup" className="btn btn-outline full">Create free account</Link>
+                      <Link to="/auth?mode=signup" className="btn btn-dark-ghost full">Create free account</Link>
                     ) : (
                       <button
                         type="button"
-                        className={`btn ${p.id === "pro" ? "btn-purple" : "btn-outline"} full`}
+                        className={`btn ${p.id === "pro" ? "btn-purple" : "btn-dark-ghost"} full`}
                         onClick={() => { setCheckoutPlan(p); setIssuedKey(null); }}
                       >
                         Choose {p.name}
@@ -455,27 +478,27 @@ export function LandingPage() {
                 );
               })}
             </div>
-          </div>
-        </section>
 
-        {/* Dark Architectural Close Band */}
-        <section className="close-sec">
-          <div className="container">
-            <div className="close-banner">
-              <div className="close-grid-bg" aria-hidden="true" />
-              <div className="close-banner-content">
-                <div className="close-kicker">30 free daily lookups · Web App &amp; Chrome</div>
-                <h2>
-                  Translate, rewrite, and snip
-                  <br />
-                  <span className="serif-accent-light">without leaving your tab.</span>
-                </h2>
-                <p>Create an account to open the Vervin Web App, or load the Chrome extension in 30 seconds.</p>
-                <div className="close-actions">
-                  <Magnet>
-                    <Link to={primaryTo} className="btn btn-light btn-lg">{primaryLabel}</Link>
-                  </Magnet>
-                  {!session && <Link to="/auth" className="btn btn-dark-ghost btn-lg">Sign in</Link>}
+            <div className="security-strip">
+              <div className="sec-item">
+                <Lock size={17} className="sec-item-ico" />
+                <div>
+                  <strong>PBKDF2-SHA256 &amp; Signed JWT</strong>
+                  <span>Salted 100k-iteration password hashing with signed session tokens.</span>
+                </div>
+              </div>
+              <div className="sec-item">
+                <ShieldCheck size={17} className="sec-item-ico" />
+                <div>
+                  <strong>Strict Manifest V3 CSP</strong>
+                  <span>Enforces script-src 'self', checks sender.id, and uses 3 minimal permissions.</span>
+                </div>
+              </div>
+              <div className="sec-item">
+                <Sparkles size={17} className="sec-item-ico" />
+                <div>
+                  <strong>Explicit Selection Only</strong>
+                  <span>Processes only text you highlight or regions you snip — zero page tracking.</span>
                 </div>
               </div>
             </div>
@@ -483,10 +506,10 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="footer">
+      <footer className="landing-footer">
         <div className="container footer-inner">
           <div className="brand-sm">
-            <Logo size={22} id="footLogoGrad" />
+            <Logo size={20} id="footLogoGrad" />
             <span>Vervin</span>
           </div>
           <div className="footer-links">
