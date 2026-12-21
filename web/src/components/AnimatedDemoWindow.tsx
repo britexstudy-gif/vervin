@@ -1,28 +1,60 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "./Logo";
 
 export type DemoId = "idiom" | "rewrite" | "snip" | "search";
+type CursorKind = "arrow" | "ibeam" | "crosshair" | "hand";
+type StagePhase = "idle" | "selecting" | "pill" | "loading" | "result" | "applied";
 
-type StagePhase =
-  | "idle"       // Clean webpage — Vervin is completely closed!
-  | "selecting"  // Cursor drags across text OR draws snip box on photo
-  | "pill"       // Vervin floating pill pops open next to selection
-  | "loading"    // Cursor clicked pill -> Vervin card opens with quick shimmer
-  | "result"     // Vervin card shows full result
-  | "applied";   // In Gmail: cursor clicked Replace -> text updates live!
-
-const POINTER_SVG = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path
-      d="M4.5 2.8v13.4c0 .5.6.7.9.4l3.2-3.1 2.2 4.9c.1.3.5.4.8.3l1.6-.7c.3-.1.4-.5.3-.8l-2.2-4.8 4.4-.3c.5 0 .7-.6.3-.9L5.4 2.4c-.4-.3-.9 0-.9.4Z"
-      fill="#161513"
-      stroke="#ffffff"
-      strokeWidth="1.35"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const CURSOR_SVGS: Record<CursorKind, ReactNode> = {
+  arrow: (
+    <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
+      <path
+        d="M4.5 2.6v14.2c0 .55.65.82 1.02.42l3.45-3.45 2.4 5.3c.14.32.52.46.84.31l1.75-.78c.32-.14.46-.52.31-.84l-2.38-5.16 4.72-.34c.54-.04.76-.7.34-1.05L5.48 2.2C5.08 1.88 4.5 2.15 4.5 2.6Z"
+        fill="#161513"
+        stroke="#ffffff"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  hand: (
+    <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
+      <path
+        d="M8.5 3.5a1.3 1.3 0 0 1 2.6 0v5.1h.6a1.3 1.3 0 0 1 2.4.5h.5a1.3 1.3 0 0 1 2.3.7v4.3c0 2.9-2.2 5.1-5 5.1h-1.4c-2.2 0-3.7-1.1-4.8-3.1l-2.1-3.8a1.3 1.3 0 0 1 2.1-1.5l1.6 1.6V3.5Z"
+        fill="#161513"
+        stroke="#ffffff"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  ibeam: (
+    <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
+      <path
+        d="M7.5 3.5h7M7.5 18.5h7M11 3.5v15"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.5 3.5h7M7.5 18.5h7M11 3.5v15"
+        fill="none"
+        stroke="#161513"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  crosshair: (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path d="M12 2v20M2 12h20" stroke="#ffffff" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M12 2v20M2 12h20" stroke="#5b21b6" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="2.2" fill="#ffffff" stroke="#5b21b6" strokeWidth="1.4" />
+    </svg>
+  ),
+};
 
 export const DEMO_SCENES: {
   id: DemoId;
@@ -81,6 +113,16 @@ export const DEMO_SCENES: {
   },
 ];
 
+// Smooth quintic ease-in-out for organic human wrist velocity
+function easeInOutQuint(t: number): number {
+  return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+}
+
+// Gentle ease-out for dragging selections & snips
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 interface AnimatedDemoWindowProps {
   demoId: DemoId;
   onSelectDemo: (id: DemoId) => void;
@@ -90,33 +132,131 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
   const [phase, setPhase] = useState<StagePhase>("idle");
   const [autoPlay, setAutoPlay] = useState(true);
   const [stepCaption, setStepCaption] = useState("Reading page…");
-  const [cursor, setCursor] = useState({ x: 80, y: 120, visible: false, down: false });
+  const [shortcutHud, setShortcutHud] = useState<string | null>(null);
+  const [hlProgress, setHlProgress] = useState(0); // 0..1 locked 1:1 to I-beam drag
+  const [snipRect, setSnipRect] = useState({ w: 0, h: 0, visible: false }); // 0..100% locked 1:1 to crosshair drag
+  const [streamWords, setStreamWords] = useState(999);
+  const [hoveredTarget, setHoveredTarget] = useState<string | null>(null);
+  const [pressedTarget, setPressedTarget] = useState<string | null>(null);
   const [ring, setRing] = useState({ x: 80, y: 120, tick: 0 });
+  const [cursorKind, setCursorKind] = useState<CursorKind>("arrow");
+  const [cursorVisible, setCursorVisible] = useState(false);
+  const [cursorDown, setCursorDown] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const cursorElRef = useRef<HTMLSpanElement | null>(null);
+  const cursorPosRef = useRef({ x: 76, y: 240 });
   const onSelectRef = useRef(onSelectDemo);
   onSelectRef.current = onSelectDemo;
 
   const scene = DEMO_SCENES.find((s) => s.id === demoId) || DEMO_SCENES[0];
+  const allWords = scene.result.split(" ");
+  const visibleResult = allWords.slice(0, streamWords).join(" ");
 
+  // Stream words smoothly whenever result phase opens
+  useEffect(() => {
+    if (phase !== "result" && phase !== "applied") return;
+    if (!autoPlay) {
+      setStreamWords(999);
+      return;
+    }
+    setStreamWords(1);
+    let count = 1;
+    const total = allWords.length;
+    const id = window.setInterval(() => {
+      count += 2;
+      if (count >= total) {
+        setStreamWords(total);
+        window.clearInterval(id);
+      } else {
+        setStreamWords(count);
+      }
+    }, 36);
+    return () => window.clearInterval(id);
+  }, [phase, demoId, autoPlay]);
+
+  // 60fps curved Bezier cursor & drag-locked choreography
   useEffect(() => {
     if (!autoPlay) {
-      setCursor((c) => ({ ...c, visible: false, down: false }));
+      setCursorVisible(false);
+      setCursorDown(false);
+      setHoveredTarget(null);
+      setPressedTarget(null);
+      setShortcutHud(null);
+      setHlProgress(1);
+      setSnipRect({ w: 100, h: 100, visible: true });
       setPhase("result");
+      setStreamWords(999);
       setStepCaption("Interactive preview");
       return;
     }
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setHlProgress(1);
+      setSnipRect({ w: 100, h: 100, visible: true });
       setPhase("result");
+      setStreamWords(999);
       return;
     }
 
     let alive = true;
     const timers: number[] = [];
+    const rafs: number[] = [];
+
     const wait = (ms: number) =>
       new Promise<void>((resolve) => {
         const id = window.setTimeout(resolve, ms);
         timers.push(id);
+      });
+
+    const setCursorXY = (x: number, y: number) => {
+      cursorPosRef.current = { x, y };
+      if (cursorElRef.current) {
+        cursorElRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      }
+    };
+
+    // Organic quadratic Bezier glide with distance-adaptive duration & subtle wrist arc
+    const moveCursor = (
+      tx: number,
+      ty: number,
+      opts?: {
+        duration?: number;
+        arc?: number;
+        linear?: boolean;
+        onProgress?: (t: number, x: number, y: number) => void;
+      }
+    ) =>
+      new Promise<void>((resolve) => {
+        const sx = cursorPosRef.current.x;
+        const sy = cursorPosRef.current.y;
+        const dx = tx - sx;
+        const dy = ty - sy;
+        const dist = Math.hypot(dx, dy);
+        const dur = opts?.duration ?? Math.max(320, Math.min(720, dist * 1.45));
+        const arcMag = opts?.arc ?? Math.min(34, dist * 0.14);
+        // Perpendicular control point for natural slight wrist curve
+        const nx = dist > 1 ? -dy / dist : 0;
+        const ny = dist > 1 ? dx / dist : 0;
+        const cx = (sx + tx) * 0.5 + nx * arcMag;
+        const cy = (sy + ty) * 0.5 + ny * arcMag;
+
+        const start = performance.now();
+        const frame = (now: number) => {
+          if (!alive) return resolve();
+          const raw = Math.min(1, (now - start) / Math.max(1, dur));
+          const u = opts?.linear ? easeInOutCubic(raw) : easeInOutQuint(raw);
+          const inv = 1 - u;
+          const x = inv * inv * sx + 2 * inv * u * cx + u * u * tx;
+          const y = inv * inv * sy + 2 * inv * u * cy + u * u * ty;
+          setCursorXY(x, y);
+          opts?.onProgress?.(u, x, y);
+          if (raw < 1) {
+            rafs.push(requestAnimationFrame(frame));
+          } else {
+            resolve();
+          }
+        };
+        rafs.push(requestAnimationFrame(frame));
       });
 
     const getBox = (selector: string) => {
@@ -137,93 +277,141 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
       };
     };
 
+    const clickEl = async (selector: string, tag: string) => {
+      const box = getBox(selector);
+      if (!box || !alive) return;
+      setCursorKind("arrow");
+      await moveCursor(box.cx, box.cy, { arc: 18 });
+      if (!alive) return;
+      setCursorKind("hand");
+      setHoveredTarget(tag);
+      await wait(120);
+      if (!alive) return;
+      setCursorDown(true);
+      setPressedTarget(tag);
+      setRing((r) => ({ x: box.cx, y: box.cy, tick: r.tick + 1 }));
+      await wait(135);
+      if (!alive) return;
+      setCursorDown(false);
+      setPressedTarget(null);
+      setHoveredTarget(null);
+    };
+
     const runScene = async (id: DemoId) => {
       if (!alive) return;
       onSelectRef.current(id);
-      // 1. Clean webpage — Vervin completely closed!
       setPhase("idle");
-      setStepCaption(id === "snip" ? "1. Viewing image on page (Vervin closed)" : "1. Reading webpage (Vervin closed)");
-      setCursor({ x: 90, y: 260, visible: true, down: false });
-      await wait(750);
+      setHlProgress(0);
+      setSnipRect({ w: 0, h: 0, visible: false });
+      setShortcutHud(null);
+      setHoveredTarget(null);
+      setPressedTarget(null);
+      setCursorKind("arrow");
+      setCursorVisible(true);
+      setStepCaption(id === "snip" ? "1. Viewing image on page" : "1. Reading page");
+
+      // Natural entry drift
+      setCursorXY(64, 290);
+      await moveCursor(116, 240, { duration: 480, arc: -12 });
+      await wait(320);
       if (!alive) return;
 
-      // 2. Cursor glides to target text or photo and physically drags across it
-      const targetSel = id === "snip" ? "[data-snip-zone]" : "[data-hl-target]";
-      const box = getBox(targetSel);
-      if (box) {
-        const sx = box.left + 8;
-        const sy = box.top + 12;
-        const ex = box.left + box.width - 10;
-        const ey = box.top + box.height - 10;
-
-        setCursor({ x: sx, y: sy, visible: true, down: false });
-        setStepCaption(id === "snip" ? "2. Pressing Alt+Shift+S to snap photo…" : "2. Highlighting phrase on page…");
-        await wait(620);
-        if (!alive) return;
-
-        // Press down & drag across
-        setCursor({ x: sx, y: sy, visible: true, down: true });
-        setPhase("selecting");
-        await wait(90);
-        if (!alive) return;
-
-        setCursor({ x: ex, y: ey, visible: true, down: true });
-        await wait(760);
-        if (!alive) return;
-
-        // Release mouse -> Vervin floating pill pops open!
-        setCursor({ x: ex, y: ey, visible: true, down: false });
-        setPhase("pill");
-        setStepCaption("3. Vervin pill appears beside selection");
-        await wait(480);
-        if (!alive) return;
+      if (id === "snip") {
+        // Flash Alt+Shift+S shortcut HUD & switch to precision crosshair!
+        setShortcutHud("Alt + Shift + S");
+        setCursorKind("crosshair");
+        setStepCaption("2. Alt + Shift + S · Dragging snip box");
+        const box = getBox("[data-snip-zone]");
+        if (box) {
+          const sx = box.left + 10;
+          const sy = box.top + 34;
+          const ex = box.left + box.width - 10;
+          const ey = box.top + box.height - 10;
+          await moveCursor(sx, sy, { duration: 480, arc: 16 });
+          if (!alive) return;
+          setPhase("selecting");
+          setCursorDown(true);
+          setSnipRect({ w: 2, h: 2, visible: true });
+          await wait(100);
+          if (!alive) return;
+          // 1:1 locked diagonal drag — reticle tracks the crosshair tip every single frame!
+          await moveCursor(ex, ey, {
+            duration: 760,
+            arc: 0,
+            linear: true,
+            onProgress: (u) => {
+              setSnipRect({ w: Math.max(2, u * 100), h: Math.max(2, u * 100), visible: true });
+            },
+          });
+          if (!alive) return;
+          setCursorDown(false);
+          setRing((r) => ({ x: ex, y: ey, tick: r.tick + 1 }));
+          setShortcutHud(null);
+        }
       } else {
-        setPhase("pill");
-        await wait(450);
+        // Move to start of text -> switch to I-beam -> drag-highlight 1:1 with cursor!
+        const box = getBox("[data-hl-target]");
+        if (box) {
+          const sx = box.left + 4;
+          const sy = box.top + Math.min(14, box.height * 0.42);
+          const ex = box.left + box.width - 6;
+          const ey = box.top + box.height - Math.min(12, box.height * 0.35);
+          await moveCursor(sx, sy, { duration: 500, arc: -16 });
+          if (!alive) return;
+          setCursorKind("ibeam");
+          setStepCaption("2. Highlighting selection");
+          await wait(110);
+          if (!alive) return;
+          setPhase("selecting");
+          setCursorDown(true);
+          // 1:1 locked text highlight paint directly behind the moving I-beam!
+          await moveCursor(ex, ey, {
+            duration: 740,
+            arc: 0,
+            linear: true,
+            onProgress: (u) => setHlProgress(u),
+          });
+          if (!alive) return;
+          setCursorDown(false);
+        }
       }
 
-      // 3. Cursor glides onto the floating pill button and clicks it
-      const pillBox = getBox("[data-pill-action]");
-      if (pillBox) {
-        setCursor({ x: pillBox.cx, y: pillBox.cy, visible: true, down: false });
-        await wait(520);
-        if (!alive) return;
-        setCursor({ x: pillBox.cx, y: pillBox.cy, visible: true, down: true });
-        setRing((r) => ({ x: pillBox.cx, y: pillBox.cy, tick: r.tick + 1 }));
-        await wait(130);
-        if (!alive) return;
-        setCursor({ x: pillBox.cx, y: pillBox.cy, visible: true, down: false });
-      }
+      // 3. Vervin floating pill springs open right next to the selection
+      setPhase("pill");
+      setCursorKind("arrow");
+      setStepCaption("3. Vervin pill pops open");
+      await wait(260);
+      if (!alive) return;
 
-      // 4. Vervin floating card opens with brief shimmer, then delivers answer
+      // 4. Cursor glides onto the pill button and clicks it with ripple + press
+      await clickEl("[data-pill-action]", "pill");
+      if (!alive) return;
+
+      // 5. Vervin card springs open with snappy shimmer, then streams result
       setPhase("loading");
-      setStepCaption("4. Vervin opens beside selection…");
-      await wait(420);
+      setCursorKind("arrow");
+      setStepCaption("4. Vervin opens beside text…");
+      // Drift cursor naturally off to the side so it doesn't cover text
+      moveCursor(cursorPosRef.current.x + 28, cursorPosRef.current.y + 34, { duration: 360, arc: 8 });
+      await wait(340);
       if (!alive) return;
 
       setPhase("result");
-      setStepCaption(id === "snip" ? "5. Photo text translated in 280 ms" : "5. Answer ready right beside the page");
-      await wait(1450);
+      setStepCaption(id === "snip" ? "5. Photo text translated in 280 ms" : "5. Ready right beside the page");
+      await wait(1400);
       if (!alive) return;
 
-      // 5. For Gmail Rewrite, cursor clicks Replace so the email text actually changes in place!
+      // 6. For Gmail Rewrite, cursor glides smoothly to Replace in place and clicks it!
       if (id === "rewrite") {
-        const repBox = getBox("[data-card-replace]");
-        if (repBox) {
-          setCursor({ x: repBox.cx, y: repBox.cy, visible: true, down: false });
-          await wait(520);
-          if (!alive) return;
-          setCursor({ x: repBox.cx, y: repBox.cy, visible: true, down: true });
-          setRing((r) => ({ x: repBox.cx, y: repBox.cy, tick: r.tick + 1 }));
-          await wait(130);
-          if (!alive) return;
-          setCursor({ x: repBox.cx, y: repBox.cy, visible: true, down: false });
-        }
+        await clickEl("[data-card-replace]", "replace");
+        if (!alive) return;
         setPhase("applied");
-        setStepCaption("6. Replaced directly inside Gmail draft ✓");
-        await wait(1550);
+        setCursorKind("arrow");
+        setStepCaption("6. Replaced directly in Gmail ✓");
+        await moveCursor(cursorPosRef.current.x + 36, cursorPosRef.current.y + 20, { duration: 380, arc: 10 });
+        await wait(1450);
       } else {
-        await wait(850);
+        await wait(900);
       }
     };
 
@@ -243,27 +431,30 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
     return () => {
       alive = false;
       timers.forEach((id) => window.clearTimeout(id));
+      rafs.forEach((id) => cancelAnimationFrame(id));
     };
   }, [autoPlay]);
 
   function pickScene(id: DemoId) {
     onSelectDemo(id);
     if (!autoPlay) {
+      setHlProgress(1);
+      setSnipRect({ w: 100, h: 100, visible: true });
       setPhase("result");
+      setStreamWords(999);
     } else {
-      // Restart walkthrough from the clicked scene
       setAutoPlay(false);
-      window.setTimeout(() => setAutoPlay(true), 20);
+      window.setTimeout(() => setAutoPlay(true), 24);
     }
   }
 
-  const showSelection = phase !== "idle";
   const showPill = phase === "pill";
   const showCard = phase === "loading" || phase === "result" || phase === "applied";
+  const liveW = Math.round((snipRect.w / 100) * 312);
+  const liveH = Math.round((snipRect.h / 100) * 94);
 
   return (
     <div className="vv-demo-shell">
-      {/* Single clean horizontal workflow bar (NO duplicate sidebar, NO vertical tower) */}
       <div className="vv-demo-toolbar">
         <div className="vv-demo-pills" role="tablist" aria-label="Demo workflows">
           {DEMO_SCENES.map((s, idx) => (
@@ -292,7 +483,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
         </button>
       </div>
 
-      {/* Authentic Chrome Browser Canvas where Vervin starts CLOSED, then pops open on action */}
       <div ref={stageRef} className="vv-demo-browser">
         <div className="vv-browser-bar">
           <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -306,8 +496,7 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           </div>
         </div>
 
-        <div className={`vv-demo-stage ${demoId === "snip" && showSelection ? "is-snip-dim" : ""}`}>
-          {/* Left/Main realistic webpage content */}
+        <div className={`vv-demo-stage ${demoId === "snip" && snipRect.visible ? "is-snip-dim" : ""}`}>
           <div className="vv-demo-page-content">
             {demoId === "idiom" && (
               <>
@@ -315,7 +504,11 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
                 <h3 className="vv-demo-h">Tea ceremony hospitality</h3>
                 <p className="vv-demo-p">
                   In 16th-century tea essays, Sen no Rikyū’s disciples wrote:{" "}
-                  <mark data-hl-target className={`vv-demo-hl ${showSelection ? "is-swept" : ""}`}>
+                  <mark
+                    data-hl-target
+                    className={`vv-demo-hl ${hlProgress > 0.02 ? "is-live" : ""}`}
+                    style={{ ["--hl-pct" as string]: `${(hlProgress * 100).toFixed(1)}%` }}
+                  >
                     「一期一会を大切にして、今日の出会いに感謝しましょう。」
                   </mark>{" "}
                   reminding hosts to treat every single gathering as unrepeatable.
@@ -334,7 +527,8 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
                   Hi team, quick note before standup:{" "}
                   <mark
                     data-hl-target
-                    className={`vv-demo-hl ${showSelection ? "is-swept" : ""} ${phase === "applied" ? "is-replaced" : ""}`}
+                    className={`vv-demo-hl ${hlProgress > 0.02 ? "is-live" : ""} ${phase === "applied" ? "is-replaced" : ""}`}
+                    style={{ ["--hl-pct" as string]: `${(hlProgress * 100).toFixed(1)}%` }}
                   >
                     {phase === "applied"
                       ? "We planned to ship the update yesterday, but the API kept timing out."
@@ -354,18 +548,28 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
                     <span>珈琲 喫茶 かもめ · KYOTO</span>
                     <span className="mono">JPG IMAGE</span>
                   </div>
-                  <div className="vv-demo-photo-row">
-                    <span>抹茶ラテ（ホット・アイス）</span>
-                    <b>¥680</b>
-                  </div>
-                  <div className="vv-demo-photo-row">
-                    <span>黒蜜きな粉トースト</span>
-                    <b>¥820</b>
-                  </div>
-                  <div className="vv-demo-photo-sub">※ 税込価格 · オーツミルク変更 +¥80</div>
+                  <div className="vv-demo-photo-crop-zone">
+                    <div className="vv-demo-photo-row">
+                      <span>抹茶ラテ（ホット・アイス）</span>
+                      <b>¥680</b>
+                    </div>
+                    <div className="vv-demo-photo-row">
+                      <span>黒蜜きな粉トースト</span>
+                      <b>¥820</b>
+                    </div>
+                    <div className="vv-demo-photo-sub">※ 税込価格 · オーツミルク変更 +¥80</div>
 
-                  <div className={`vv-demo-snip-box ${showSelection ? "is-drawn" : ""}`}>
-                    <span className="vv-demo-snip-badge mono">312 × 94 px</span>
+                    {/* 1:1 crosshair-locked live drag snip rectangle */}
+                    {snipRect.visible && (
+                      <div
+                        className="vv-demo-snip-live"
+                        style={{ width: `${snipRect.w}%`, height: `${snipRect.h}%` }}
+                      >
+                        <span className="vv-demo-snip-badge mono">
+                          {liveW} × {liveH} px
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </>
@@ -377,7 +581,11 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
                 <h3 className="vv-demo-h">Long-term vocabulary retention</h3>
                 <p className="vv-demo-p">
                   Across 42 longitudinal studies, learners retained 2.4× more vocabulary when scheduling active recall through{" "}
-                  <mark data-hl-target className={`vv-demo-hl ${showSelection ? "is-swept" : ""}`}>
+                  <mark
+                    data-hl-target
+                    className={`vv-demo-hl ${hlProgress > 0.02 ? "is-live" : ""}`}
+                    style={{ ["--hl-pct" as string]: `${(hlProgress * 100).toFixed(1)}%` }}
+                  >
                     spaced repetition
                   </mark>{" "}
                   rather than rereading chapters the night before an exam.
@@ -388,18 +596,22 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
               </>
             )}
 
-            {/* Step 3: Floating Vervin pill pops open RIGHT beside the selection when cursor releases */}
+            {/* Floating Vervin pill — springs in crisp and unmounts cleanly (no ghost fade) */}
             <AnimatePresence>
               {showPill && (
                 <motion.div
                   className="vv-float-pill"
-                  initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.92 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.1 } }}
+                  transition={{ type: "spring", stiffness: 520, damping: 32 }}
                 >
                   <Logo size={14} id="demoPillLogo" />
-                  <button type="button" data-pill-action className="is-primary">
+                  <button
+                    type="button"
+                    data-pill-action
+                    className={`is-primary ${hoveredTarget === "pill" ? "is-hov" : ""} ${pressedTarget === "pill" ? "is-press" : ""}`}
+                  >
                     {scene.actionWord}
                   </button>
                   <span>Explain</span>
@@ -409,17 +621,16 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
             </AnimatePresence>
           </div>
 
-          {/* Step 4: Floating Vervin Card — COMPLETELY HIDDEN until user clicks the pill! */}
           <div className="vv-demo-card-slot">
             <AnimatePresence>
               {showCard && (
                 <motion.div
                   key={demoId}
                   className="vv-pop-card"
-                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.14 } }}
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 >
                   <div className="vv-app-card-head">
                     <span className="vv-app-card-brand">
@@ -437,18 +648,23 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
                     </div>
                   ) : (
                     <>
-                      <div className="vv-pop-result">{scene.result}</div>
-                      <div className="vv-app-note">
+                      <div className="vv-pop-result">{visibleResult}</div>
+                      <motion.div
+                        className="vv-app-note"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, delay: 0.14 }}
+                      >
                         <strong>{scene.noteTitle}</strong>
                         <span>{scene.noteBody}</span>
-                      </div>
+                      </motion.div>
                       <div className="vv-pop-foot">
                         <span className="mono">{scene.ms}</span>
                         {demoId === "rewrite" ? (
                           <button
                             type="button"
                             data-card-replace
-                            className={`vv-replace-btn ${phase === "applied" ? "is-done" : ""}`}
+                            className={`vv-replace-btn ${phase === "applied" ? "is-done" : ""} ${hoveredTarget === "replace" ? "is-hov" : ""} ${pressedTarget === "replace" ? "is-press" : ""}`}
                             onClick={() => {
                               setAutoPlay(false);
                               setPhase((p) => (p === "applied" ? "result" : "applied"));
@@ -468,21 +684,41 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           </div>
         </div>
 
-        {/* Real macOS pointer cursor + expanding click ripple */}
+        {/* Keycap HUD overlay when Alt+Shift+S activates Photo Snip */}
+        <AnimatePresence>
+          {shortcutHud && (
+            <motion.div
+              className="vv-kbd-hud"
+              initial={{ opacity: 0, y: 12, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 460, damping: 30 }}
+              aria-hidden="true"
+            >
+              <Logo size={14} id="hudLogo" />
+              <span>Photo Snip</span>
+              <kbd>{shortcutHud}</kbd>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Tactile double-ring click ripple */}
         {ring.tick > 0 && (
           <span
             key={ring.tick}
-            className="ui-ring is-on"
-            style={{ ["--at" as string]: `translate(${ring.x}px, ${ring.y}px)` }}
+            className="vv-click-ring"
+            style={{ transform: `translate3d(${ring.x}px, ${ring.y}px, 0)` }}
             aria-hidden="true"
           />
         )}
+
+        {/* 60fps requestAnimationFrame curved-path cursor (Arrow / I-Beam / Crosshair / Hand) */}
         <span
-          className={`ui-pointer vv-demo-cursor ${cursor.visible ? "is-vis" : ""} ${cursor.down ? "is-down" : ""}`}
-          style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}
+          ref={cursorElRef}
+          className={`vv-raf-cursor vv-raf-cursor--${cursorKind} ${cursorVisible ? "is-vis" : ""} ${cursorDown ? "is-down" : ""}`}
           aria-hidden="true"
         >
-          {POINTER_SVG}
+          {CURSOR_SVGS[cursorKind]}
         </span>
       </div>
     </div>
