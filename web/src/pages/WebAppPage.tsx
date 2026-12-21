@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   Bookmark,
   Camera,
@@ -323,21 +324,33 @@ export function WebAppPage() {
         </button>
 
         <nav className="sb-nav" aria-label="Workspaces">
-          <button type="button" className={`nav-item ${view === "translate" ? "active" : ""}`} onClick={() => setView("translate")}>
-            <Languages size={16} /><span>Translate &amp; Explain</span><kbd>1</kbd>
-          </button>
-          <button type="button" className={`nav-item ${view === "rewrite" ? "active" : ""}`} onClick={() => setView("rewrite")}>
-            <PenLine size={16} /><span>Rewrite Studio</span><kbd>2</kbd>
-          </button>
-          <button type="button" className={`nav-item ${view === "photo" ? "active" : ""}`} onClick={() => setView("photo")}>
-            <Camera size={16} /><span>Photo OCR</span><kbd>3</kbd>
-          </button>
-          <button type="button" className={`nav-item ${view === "search" ? "active" : ""}`} onClick={() => setView("search")}>
-            <Search size={16} /><span>Cited Search</span><kbd>4</kbd>
-          </button>
-          <button type="button" className={`nav-item ${view === "saved" ? "active" : ""}`} onClick={() => setView("saved")}>
-            <Bookmark size={16} /><span>Phrasebook</span><span className="nav-count">{phrases.length}</span>
-          </button>
+          {(
+            [
+              ["translate", "Translate & Explain", "1", <Languages key="l" size={16} />],
+              ["rewrite", "Rewrite Studio", "2", <PenLine key="p" size={16} />],
+              ["photo", "Photo OCR", "3", <Camera key="c" size={16} />],
+              ["search", "Cited Search", "4", <Search key="s" size={16} />],
+              ["saved", "Phrasebook", String(phrases.length), <Bookmark key="b" size={16} />],
+            ] as const
+          ).map(([id, label, badge, icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={`nav-item ${view === id ? "active" : ""}`}
+              onClick={() => setView(id)}
+            >
+              {view === id && (
+                <motion.span
+                  layoutId="sidebarActive"
+                  className="nav-active-bg"
+                  transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                />
+              )}
+              {icon}
+              <span>{label}</span>
+              {id === "saved" ? <span className="nav-count">{badge}</span> : <kbd>{badge}</kbd>}
+            </button>
+          ))}
         </nav>
 
         <div className="sb-footer">

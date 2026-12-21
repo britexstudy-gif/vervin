@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, Briefcase, Check, FlaskConical, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { BlurText } from "../components/reactbits/BlurText";
@@ -11,6 +12,8 @@ import type { PlanSpec } from "../types";
 
 type FrameScenario = "idiom" | "rewrite" | "snip" | "search";
 type HeroTone = "Natural" | "Formal" | "Concise";
+
+const SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };
 
 const FRAME_SCENARIOS: Record<
   FrameScenario,
@@ -163,36 +166,35 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* Obsidian Glass Nav */}
-      <header className="landing-nav">
+      {/* Linear Translucent Nav */}
+      <header className="ln-nav">
         <div className="container nav-inner">
           <Link to="/" className="brand">
-            <Logo size={26} id="navLogoGrad" />
+            <Logo size={24} id="navLogoGrad" />
             <span className="wordmark">Vervin</span>
           </Link>
 
           <nav className="nav-links" aria-label="Primary">
             <a href="#workspaces">Workspaces</a>
-            <a href="#audiences">Who it's for</a>
+            <a href="#audiences">Who uses Vervin</a>
             <a href="#install">Chrome Extension</a>
             <a href="#pricing">Pricing</a>
           </nav>
 
           <div className="nav-right">
-            {!session && <Link to="/auth" className="nav-link-dark">Sign in</Link>}
-            <Link to={primaryTo} className="btn btn-purple btn-sm">{primaryLabel}</Link>
+            {!session && <Link to="/auth" className="ghost-btn">Sign in</Link>}
+            <Link to={primaryTo} className="btn btn-light btn-sm">{primaryLabel}</Link>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Monumental Obsidian Hero + Full-Width Interactive App-Frame */}
-        <section className="obsidian-hero">
-          <div className="obsidian-grid" aria-hidden="true" />
+        {/* Linear Left-Aligned Hero + Full-Width Interactive App-Frame */}
+        <section className="ln-hero">
           <div className="container">
-            <div className="hero-center">
-              <div className="hero-pill-badge">
-                <span className="pulse-dot" />
+            <div className="ln-hero-copy">
+              <div className="ln-kicker">
+                <span className="ln-dot" />
                 <span>Web App &amp; Chrome Extension · 30 free lookups a day</span>
               </div>
 
@@ -203,11 +205,11 @@ export function LandingPage() {
                 />
               </h1>
 
-              <p className="hero-sub">
+              <p className="ln-lead">
                 Translate idioms, unpack grammar, rewrite emails in place, search cited sources, and snip text inside images—without switching between five browser tabs.
               </p>
 
-              <div className="hero-actions">
+              <div className="ln-cta-row">
                 <Magnet>
                   <Link to={primaryTo} className="btn btn-purple btn-lg">
                     <span>{primaryLabel}</span>
@@ -217,103 +219,123 @@ export function LandingPage() {
                 <a href="#install" className="btn btn-dark-ghost btn-lg">Install Chrome extension</a>
               </div>
 
-              <div className="hero-stat-bar">
-                <span className="hero-stat"><strong><CountUp to={180} prefix="~" suffix="ms" /></strong> median lookup</span>
-                <span className="hero-stat"><strong><CountUp to={30} suffix="/day" /></strong> free tier</span>
-                <span className="hero-stat"><strong><CountUp to={14} /></strong> target languages</span>
-                <span className="hero-stat"><strong><CountUp to={8} /></strong> UI locales</span>
+              <div className="ln-metrics">
+                <div className="ln-metric"><strong><CountUp to={180} prefix="~" suffix="ms" /></strong><span>Median lookup</span></div>
+                <div className="ln-metric"><strong><CountUp to={30} suffix="/day" /></strong><span>Free Starter tier</span></div>
+                <div className="ln-metric"><strong><CountUp to={14} /></strong><span>Target languages</span></div>
+                <div className="ln-metric"><strong><CountUp to={8} /></strong><span>UI locales + RTL</span></div>
               </div>
             </div>
 
-            {/* Interactive Full-Width App-Frame Showcase */}
-            <div className="hero-app-frame">
-              <div className="frame-chrome">
-                <div className="chrome-dots" aria-hidden="true"><span /><span /><span /></div>
-                <div className="chrome-tabs" role="tablist" aria-label="Interactive scenarios">
+            {/* Linear Interactive Workspace Showcase Frame */}
+            <motion.div
+              className="ln-stage-wrap"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="ln-stage-bar">
+                <div className="ln-dots" aria-hidden="true"><span /><span /><span /></div>
+                <div className="ln-tabs" role="tablist" aria-label="Interactive scenarios">
                   {(Object.keys(FRAME_SCENARIOS) as FrameScenario[]).map((k) => (
                     <button
                       key={k}
                       type="button"
                       role="tab"
                       aria-selected={scenario === k}
-                      className={`chrome-tab ${scenario === k ? "active" : ""}`}
+                      className={`ln-tab ${scenario === k ? "active" : ""}`}
                       onClick={() => setScenario(k)}
                     >
+                      {scenario === k && (
+                        <motion.span layoutId="heroTab" className="ln-tab-pill" transition={SPRING} />
+                      )}
                       {FRAME_SCENARIOS[k].tab}
                     </button>
                   ))}
                 </div>
-                <span className="chrome-badge">{activeFrame.ms}</span>
+                <span className="mono">{activeFrame.ms}</span>
               </div>
 
-              <div className="frame-body">
-                <div className="frame-page">
-                  <div className="frame-page-meta">{activeFrame.site}</div>
-                  <p className="frame-page-text">
-                    {activeFrame.before}
-                    <span className="frame-highlight">{activeFrame.highlight}</span>
-                    {activeFrame.after}
-                  </p>
-                  <div className="frame-pill-row">
-                    <span className="frame-pill-chip">Alt + L</span>
-                    <span className="frame-pill-chip">Alt + Shift + S</span>
-                    <span className="frame-pill-chip">⌘K in Web App</span>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={scenario}
+                  className="ln-stage-grid"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="ln-stage-doc">
+                    <div className="ln-doc-tag">{activeFrame.site}</div>
+                    <p className="ln-doc-body">
+                      {activeFrame.before}
+                      <span className="ln-hl">{activeFrame.highlight}</span>
+                      {activeFrame.after}
+                    </p>
+                    <div className="ln-doc-keys">
+                      <kbd>Alt + L</kbd>
+                      <kbd>Alt + Shift + S</kbd>
+                      <kbd>⌘K in Web App</kbd>
+                    </div>
                   </div>
-                </div>
 
-                <div className="frame-card-wrap">
-                  <div className="frame-vervin-card">
-                    <div className="fvc-head">
-                      <span className="fvc-brand">
-                        <Logo size={16} id="fvcGrad" />
-                        Vervin
-                      </span>
-                      <span className="fvc-lang">{activeFrame.lang}</span>
-                    </div>
-                    <div className="fvc-main">{activeFrame.tones[tone]}</div>
-                    <div className="fvc-note">
-                      <strong>{activeFrame.noteTerm}</strong> — {activeFrame.noteBody}
-                    </div>
-                    <div className="fvc-tones">
-                      {(["Natural", "Formal", "Concise"] as HeroTone[]).map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          className={`fvc-tone ${tone === t ? "active" : ""}`}
-                          onClick={() => setTone(t)}
-                        >
-                          {t}
-                        </button>
-                      ))}
+                  <div className="ln-stage-card-pane">
+                    <div className="ln-float-card">
+                      <div className="ln-fc-head">
+                        <span className="ln-fc-brand">
+                          <Logo size={16} id="fvcGrad" />
+                          Vervin
+                        </span>
+                        <span className="lang-pill">{activeFrame.lang}</span>
+                      </div>
+                      <div className="ln-fc-main">{activeFrame.tones[tone]}</div>
+                      <div className="ln-fc-note">
+                        <strong>{activeFrame.noteTerm}</strong> — {activeFrame.noteBody}
+                      </div>
+                      <div className="ln-fc-tones">
+                        {(["Natural", "Formal", "Concise"] as HeroTone[]).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            className={`ln-tone-btn ${tone === t ? "active" : ""}`}
+                            onClick={() => setTone(t)}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
           </div>
         </section>
 
-        {/* Crisp White Swiss Studio: Interactive Numbered Feature Rail */}
-        <section className="studio-section" id="workspaces">
+        {/* Section 2: Interactive Numbered Feature Rail (All Linear Dark) */}
+        <section className="ln-section" id="workspaces">
           <div className="container">
-            <div className="sec-head">
-              <div className="eyebrow">Workspaces</div>
+            <div className="ln-head">
+              <div className="ln-eyebrow">Workspaces</div>
               <h2>Five tools in one quiet floating card</h2>
-              <p>Click any workflow below to inspect how Vervin works across both the Web App and Chrome Extension.</p>
+              <p>Select any workflow to inspect how Vervin works across both the Web App and Chrome Extension.</p>
             </div>
 
-            <div className="feature-rail-grid">
-              <div className="rail-list" role="tablist" aria-label="Vervin capabilities">
+            <div className="ln-rail-grid">
+              <div className="ln-rail" role="tablist" aria-label="Vervin capabilities">
                 {RAIL_ITEMS.map((item, idx) => (
                   <button
                     key={item.num}
                     type="button"
                     role="tab"
                     aria-selected={railIdx === idx}
-                    className={`rail-btn ${railIdx === idx ? "active" : ""}`}
+                    className={`ln-rail-item ${railIdx === idx ? "active" : ""}`}
                     onClick={() => setRailIdx(idx)}
                   >
-                    <span className="rail-num">{item.num}</span>
+                    {railIdx === idx && (
+                      <motion.span layoutId="railIndicator" className="ln-rail-bar" transition={SPRING} />
+                    )}
+                    <span className="ln-rail-num">{item.num}</span>
                     <div>
                       <h3>{item.title}</h3>
                       <p>{item.desc}</p>
@@ -322,15 +344,24 @@ export function LandingPage() {
                 ))}
               </div>
 
-              <div className="rail-stage">
-                <div>
-                  <div className="rail-stage-tag">{activeRail.num} · {activeRail.tag}</div>
+              <div className="ln-rail-preview">
+                <div className="ln-eyebrow" style={{ marginBottom: 0 }}>
+                  {activeRail.num} · {activeRail.tag}
                 </div>
-                <div className="rail-stage-box">
-                  <div className="rail-stage-del">{activeRail.del}</div>
-                  <div className="rail-stage-add">{activeRail.add}</div>
-                </div>
-                <div className="rail-stage-foot">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeRail.num}
+                    className="ln-rp-box"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    <div className="ln-rp-del">{activeRail.del}</div>
+                    <div className="ln-rp-add">{activeRail.add}</div>
+                  </motion.div>
+                </AnimatePresence>
+                <div className="ln-rp-foot">
                   <span>{activeRail.footLeft}</span>
                   <kbd>{activeRail.footRight}</kbd>
                 </div>
@@ -339,117 +370,115 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Founder Positioning: Audiences & Comparison Matrix */}
-        <section className="studio-section-alt" id="audiences">
+        {/* Section 3: Founder Positioning — Audiences & Comparison Matrix */}
+        <section className="ln-section" id="audiences">
           <div className="container">
-            <div className="sec-head">
-              <div className="eyebrow">Who uses Vervin</div>
+            <div className="ln-head">
+              <div className="ln-eyebrow">Who uses Vervin</div>
               <h2>Built for bilingual work, study, and research</h2>
               <p>Why international teams, students, and analysts switch from single-purpose translators.</p>
             </div>
 
-            <div className="cards-3">
-              <SpotlightCard className="studio-card">
-                <div className="studio-ico"><Briefcase size={17} /></div>
+            <div className="ln-grid-3">
+              <SpotlightCard className="ln-card">
+                <div className="ln-card-ico"><Briefcase size={16} /></div>
                 <h3>Remote teams &amp; bilingual workers</h3>
                 <p>Rewrite rough emails in Gmail or Slack and click Replace in place without copy-pasting across tabs.</p>
               </SpotlightCard>
-              <SpotlightCard className="studio-card">
-                <div className="studio-ico"><BookOpen size={17} /></div>
+              <SpotlightCard className="ln-card">
+                <div className="ln-card-ico"><BookOpen size={16} /></div>
                 <h3>Students &amp; language learners</h3>
                 <p>Snip Japanese, French, or German slides and PDFs, unpack idioms, and export saved phrases to Anki CSV.</p>
               </SpotlightCard>
-              <SpotlightCard className="studio-card">
-                <div className="studio-ico"><FlaskConical size={17} /></div>
+              <SpotlightCard className="ln-card">
+                <div className="ln-card-ico"><FlaskConical size={16} /></div>
                 <h3>Researchers &amp; analysts</h3>
                 <p>Verify technical terms and claims with cited Wikipedia summaries right next to the paragraph.</p>
               </SpotlightCard>
             </div>
 
-            <div className="cmp-table">
-              <div className="cmp-row cmp-head">
+            <div className="ln-matrix">
+              <div className="ln-m-row ln-m-head">
                 <span>Workflow</span><span>Google Translate / DeepL</span><span>Vervin</span>
               </div>
-              <div className="cmp-row">
+              <div className="ln-m-row">
                 <strong>Idiom &amp; grammar context</strong>
                 <span className="muted">Literal translation only</span>
-                <span className="cmp-yes">Natural translation plus plain nuance notes</span>
+                <span className="ln-m-yes">Natural translation plus plain nuance notes</span>
               </div>
-              <div className="cmp-row">
+              <div className="ln-m-row">
                 <strong>Text inside images &amp; PDFs</strong>
                 <span className="muted">Not selectable</span>
-                <span className="cmp-yes">Photo Snip (Alt+Shift+S) with instant OCR</span>
+                <span className="ln-m-yes">Photo Snip (Alt+Shift+S) with instant OCR</span>
               </div>
-              <div className="cmp-row">
+              <div className="ln-m-row">
                 <strong>Polishing emails &amp; drafts</strong>
                 <span className="muted">Copy-paste across tabs</span>
-                <span className="cmp-yes">4 tone rewrites with 1-click Replace in place</span>
+                <span className="ln-m-yes">4 tone rewrites with 1-click Replace in place</span>
               </div>
-              <div className="cmp-row">
+              <div className="ln-m-row">
                 <strong>Reviewing vocabulary later</strong>
                 <span className="muted">Lost when tab closes</span>
-                <span className="cmp-yes">Searchable phrasebook + Anki CSV export</span>
+                <span className="ln-m-yes">Searchable phrasebook + Anki CSV export</span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Chrome Install Strip */}
-        <section className="studio-section" id="install">
+        {/* Section 4: Install Chrome Extension */}
+        <section className="ln-section" id="install">
           <div className="container">
-            <div className="sec-head">
-              <div className="eyebrow">Chrome Extension</div>
+            <div className="ln-head">
+              <div className="ln-eyebrow">Chrome Extension</div>
               <h2>Install in Chrome in 30 seconds</h2>
               <p>Works across Chrome, Arc, Brave, and Edge — or sign into the Web App on any device.</p>
             </div>
-            <div className="cards-3">
-              <div className="studio-card">
-                <span className="rail-num">01</span>
+            <div className="ln-grid-3">
+              <SpotlightCard className="ln-card">
+                <span className="ln-rail-num">01</span>
                 <h3>Open extensions page</h3>
                 <p>Visit <code>chrome://extensions</code> and switch <strong>Developer mode</strong> on in the top right.</p>
-              </div>
-              <div className="studio-card">
-                <span className="rail-num">02</span>
+              </SpotlightCard>
+              <SpotlightCard className="ln-card">
+                <span className="ln-rail-num">02</span>
                 <h3>Load extension folder</h3>
                 <p>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder.</p>
-              </div>
-              <div className="studio-card">
-                <span className="rail-num">03</span>
+              </SpotlightCard>
+              <SpotlightCard className="ln-card">
+                <span className="ln-rail-num">03</span>
                 <h3>Highlight or snip</h3>
                 <p>Highlight any sentence on the web or press <kbd>Alt+Shift+S</kbd> to snip an image.</p>
-              </div>
+              </SpotlightCard>
             </div>
           </div>
         </section>
 
-        {/* Dark Obsidian Pricing & Security Band */}
-        <section className="obsidian-band" id="pricing">
+        {/* Section 5: Pricing & Security */}
+        <section className="ln-section" id="pricing">
           <div className="container">
-            <div className="sec-head-split">
-              <div className="sec-head" style={{ marginBottom: 0 }}>
-                <div className="eyebrow">Pricing</div>
+            <div className="ln-head-split">
+              <div className="ln-head" style={{ marginBottom: 0 }}>
+                <div className="ln-eyebrow">Pricing</div>
                 <h2>Plans and daily limits</h2>
                 <p>Start free with 30 lookups every day across Web &amp; Chrome. Upgrade when you hit the daily cap.</p>
               </div>
-              <div className="seg-dark">
-                <button type="button" className={cycle === "monthly" ? "active" : ""} onClick={() => setCycle("monthly")}>
+              <div className="ln-seg">
+                <button type="button" className={`ln-seg-btn ${cycle === "monthly" ? "active" : ""}`} onClick={() => setCycle("monthly")}>
+                  {cycle === "monthly" && <motion.span layoutId="billingPill" className="ln-seg-pill" transition={SPRING} />}
                   Monthly
                 </button>
-                <button type="button" className={cycle === "yearly" ? "active" : ""} onClick={() => setCycle("yearly")}>
+                <button type="button" className={`ln-seg-btn ${cycle === "yearly" ? "active" : ""}`} onClick={() => setCycle("yearly")}>
+                  {cycle === "yearly" && <motion.span layoutId="billingPill" className="ln-seg-pill" transition={SPRING} />}
                   Yearly <span className="save-chip">Save 35%</span>
                 </button>
               </div>
             </div>
 
-            <div className="price-grid">
+            <div className="ln-grid-3">
               {planList.map((p) => {
                 const price = cycle === "yearly" ? p.yearly : p.monthly;
                 return (
-                  <SpotlightCard
-                    key={p.id}
-                    className={`obs-price-card ${p.id === "pro" ? "featured" : ""}`}
-                    spotlightColor="rgba(167, 139, 250, 0.22)"
-                  >
+                  <SpotlightCard key={p.id} className={`ln-price-card ${p.id === "pro" ? "featured" : ""}`}>
                     <div className="price-head">
                       <h3>{p.name}</h3>
                       {p.badge && <span className="price-badge">{p.badge}</span>}
@@ -481,21 +510,21 @@ export function LandingPage() {
 
             <div className="security-strip">
               <div className="sec-item">
-                <Lock size={17} className="sec-item-ico" />
+                <Lock size={16} className="sec-item-ico" />
                 <div>
                   <strong>PBKDF2-SHA256 &amp; Signed JWT</strong>
                   <span>Salted 100k-iteration password hashing with signed session tokens.</span>
                 </div>
               </div>
               <div className="sec-item">
-                <ShieldCheck size={17} className="sec-item-ico" />
+                <ShieldCheck size={16} className="sec-item-ico" />
                 <div>
                   <strong>Strict Manifest V3 CSP</strong>
                   <span>Enforces script-src 'self', checks sender.id, and uses 3 minimal permissions.</span>
                 </div>
               </div>
               <div className="sec-item">
-                <Sparkles size={17} className="sec-item-ico" />
+                <Sparkles size={16} className="sec-item-ico" />
                 <div>
                   <strong>Explicit Selection Only</strong>
                   <span>Processes only text you highlight or regions you snip — zero page tracking.</span>
@@ -506,7 +535,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="landing-footer">
+      <footer className="ln-footer">
         <div className="container footer-inner">
           <div className="brand-sm">
             <Logo size={20} id="footLogoGrad" />
