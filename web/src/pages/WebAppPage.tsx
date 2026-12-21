@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { CommandPalette } from "../components/CommandPalette";
-import { SpotlightCard } from "../components/reactbits/SpotlightCard";
 import { useApp } from "../context/AppContext";
 import {
   SAMPLES,
@@ -941,7 +940,7 @@ export function WebAppPage() {
               ) : (
                 <div className="saved-list">
                   {filteredPhrases.map((p) => (
-                    <SpotlightCard key={p.id} className="saved-card">
+                    <article key={p.id} className="saved-card">
                       <div className="saved-card-top">
                         <span className="lang-pill">{p.lang}</span>
                         <span className="muted">{p.date}</span>
@@ -972,7 +971,7 @@ export function WebAppPage() {
                           Delete
                         </button>
                       </div>
-                    </SpotlightCard>
+                    </article>
                   ))}
                 </div>
               )}

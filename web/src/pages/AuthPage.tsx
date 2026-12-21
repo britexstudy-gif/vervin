@@ -2,8 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { Logo } from "../components/Logo";
-import { BlurText } from "../components/reactbits/BlurText";
-import { SpotlightCard } from "../components/reactbits/SpotlightCard";
 import { authenticate } from "../lib/auth";
 import { useApp } from "../context/AppContext";
 
@@ -33,7 +31,6 @@ export function AuthPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // If already signed in, go straight to the Web App
   useEffect(() => {
     if (session) {
       navigate(nextPath.startsWith("/") ? nextPath : "/app", { replace: true });
@@ -61,23 +58,25 @@ export function AuthPage() {
     <div className="auth-shell">
       <div className="auth-left">
         <div className="auth-header">
-          <Link to="/" className="brand">
-            <Logo size={28} id="authLogoGrad" />
-            <span className="wordmark">Vervin</span>
+          <Link to="/" className="nav__logo">
+            <Logo size={26} id="authLogoGrad" />
+            <span>Vervin</span>
           </Link>
-          <Link to="/" className="ghost-btn">← Back to home</Link>
+          <Link to="/" className="nav__link">← Back to home</Link>
         </div>
 
         <div className="auth-card">
           <div className="auth-lock-badge">
-            <Lock size={12} />
-            <span>Sign in required to open Vervin Web App</span>
+            <Lock size={13} />
+            <span>Sign in to open Vervin Web App</span>
           </div>
 
-          <div className="seg full">
+          <div className="tabs full" role="tablist">
             <button
               type="button"
-              className={`seg-btn ${mode === "login" ? "active" : ""}`}
+              role="tab"
+              aria-selected={mode === "login"}
+              className="tab"
               style={{ flex: 1 }}
               onClick={() => { setMode("login"); setError(""); }}
             >
@@ -85,7 +84,9 @@ export function AuthPage() {
             </button>
             <button
               type="button"
-              className={`seg-btn ${mode === "signup" ? "active" : ""}`}
+              role="tab"
+              aria-selected={mode === "signup"}
+              className="tab"
               style={{ flex: 1 }}
               onClick={() => { setMode("signup"); setError(""); }}
             >
@@ -94,10 +95,8 @@ export function AuthPage() {
           </div>
 
           <div>
-            <h1 className="auth-title">
-              <BlurText text={mode === "signup" ? "Create your account" : "Sign in to Vervin"} delayMs={45} />
-            </h1>
-            <p className="muted">
+            <h1 className="auth-title">{mode === "signup" ? "Create your account" : "Sign in to Vervin"}</h1>
+            <p className="t-small muted">
               {mode === "signup"
                 ? "Includes 30 free daily lookups across the Web App and Chrome Extension."
                 : "Enter your email and password to open your Vervin workspace."}
@@ -113,7 +112,6 @@ export function AuthPage() {
                 <input
                   id="authName"
                   type="text"
-                  className="input"
                   autoComplete="name"
                   placeholder="Alex Morgan"
                   value={name}
@@ -127,7 +125,6 @@ export function AuthPage() {
               <input
                 id="authEmail"
                 type="email"
-                className="input"
                 autoComplete="email"
                 required
                 placeholder="you@example.com"
@@ -142,7 +139,6 @@ export function AuthPage() {
                 <input
                   id="authPassword"
                   type={showPwd ? "text" : "password"}
-                  className="input"
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
                   required
                   minLength={8}
@@ -156,7 +152,7 @@ export function AuthPage() {
                   aria-label={showPwd ? "Hide password" : "Show password"}
                   onClick={() => setShowPwd((v) => !v)}
                 >
-                  {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
               {mode === "signup" && (
@@ -166,14 +162,14 @@ export function AuthPage() {
                     <span className="mono">{STRENGTH_LABELS[score]}</span>
                   </div>
                   <div className="pwd-reqs">
-                    <span className={password.length >= 8 ? "ok" : ""}><Check size={11} /> 8+ characters</span>
-                    <span className={/[A-Za-z]/.test(password) && /\d/.test(password) ? "ok" : ""}><Check size={11} /> Letters &amp; numbers</span>
+                    <span className={password.length >= 8 ? "ok" : ""}><Check size={12} /> 8+ characters</span>
+                    <span className={/[A-Za-z]/.test(password) && /\d/.test(password) ? "ok" : ""}><Check size={12} /> Letters &amp; numbers</span>
                   </div>
                 </>
               )}
             </div>
 
-            <button type="submit" className="btn btn-purple full" disabled={busy}>
+            <button type="submit" className="btn btn--primary full" disabled={busy}>
               <span>{busy ? "Please wait..." : mode === "signup" ? "Create account & open app" : "Sign in to workspace"}</span>
               {!busy && <ArrowRight size={15} />}
             </button>
@@ -181,7 +177,7 @@ export function AuthPage() {
 
           <div className="auth-foot">
             <span className="auth-sec-line">
-              <ShieldCheck size={13} />
+              <ShieldCheck size={14} />
               PBKDF2-SHA256 salted hashing &amp; signed JWT sessions
             </span>
             <div className="auth-legal">
@@ -191,36 +187,18 @@ export function AuthPage() {
         </div>
       </div>
 
-      <aside className="auth-right" aria-hidden="true">
-        <div className="auth-grid-bg" />
+      <aside className="auth-right ground-inverse" aria-hidden="true">
         <div className="auth-showcase">
-          <div className="close-kicker">Web App + Chrome Extension</div>
+          <p className="t-label muted">Web App &amp; Chrome Extension</p>
           <h2>One calm workspace for every language.</h2>
-          <p>Sign in once to unlock all 5 Vervin workspaces, synced phrasebooks, daily quotas, and instant Anki exports.</p>
-
-          <div className="auth-preview-mini">
-            <div className="apm-top">
-              <Logo size={16} id="authMiniGrad" />
-              <span>Vervin Workspace</span>
-              <span className="apm-kbd">⌘K</span>
-            </div>
-            <div className="apm-line">Translate · Explain · Rewrite · Photo OCR · Search</div>
-          </div>
-
-          <div className="auth-points">
-            <SpotlightCard className="auth-pt" spotlightColor="rgba(167, 139, 250, 0.22)">
-              <strong>Explicit selection only</strong>
-              <span>Processes only text or images you submit—never background tabs.</span>
-            </SpotlightCard>
-            <SpotlightCard className="auth-pt" spotlightColor="rgba(167, 139, 250, 0.22)">
-              <strong>Salted PBKDF2 &amp; JWT auth</strong>
-              <span>100,000-iteration password hashing and signed session tokens.</span>
-            </SpotlightCard>
-            <SpotlightCard className="auth-pt" spotlightColor="rgba(167, 139, 250, 0.22)">
-              <strong>Anki CSV phrasebook</strong>
-              <span>Save idioms from Web or Chrome and export in one click.</span>
-            </SpotlightCard>
-          </div>
+          <p className="t-body">
+            Translate idioms, rewrite emails across four tones, snip text inside images, search cited sources, and export saved phrases to Anki CSV.
+          </p>
+          <ul className="rows">
+            <li><span className="rows__name">Starter tier</span><span className="rows__value">30 lookups / day</span></li>
+            <li><span className="rows__name">Target languages</span><span className="rows__value">14 languages</span></li>
+            <li><span className="rows__name">Phrasebook export</span><span className="rows__value">Anki CSV</span></li>
+          </ul>
         </div>
       </aside>
     </div>

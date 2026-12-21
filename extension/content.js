@@ -133,39 +133,41 @@
       * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 
       :host {
-        --vv-bg: rgba(252, 251, 249, 0.95);
+        --vv-bg: rgba(250, 249, 246, 0.97);
         --vv-card: #ffffff;
-        --vv-surface: #f4f2ee;
-        --vv-track: #eceae4;
-        --vv-border: rgba(22, 21, 26, 0.09);
-        --vv-border-hi: rgba(22, 21, 26, 0.16);
-        --vv-ink: #16151a;
-        --vv-body: #34323b;
-        --vv-muted: #72707a;
-        --vv-accent: #7c3aed;
-        --vv-accent-hover: #6d28d9;
-        --vv-accent-grad: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
-        --vv-accent-soft: rgba(124, 58, 237, 0.09);
-        --vv-accent-border: rgba(124, 58, 237, 0.25);
-        --vv-shadow: 0 24px 64px -14px rgba(17, 15, 28, 0.24), 0 6px 18px -4px rgba(17, 15, 28, 0.09), 0 0 0 1px rgba(17, 15, 28, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        --vv-surface: #f2f0eb;
+        --vv-track: #eae7e0;
+        --vv-border: rgba(22, 21, 19, 0.09);
+        --vv-border-hi: rgba(22, 21, 19, 0.17);
+        --vv-ink: #161513;
+        --vv-body: #36342f;
+        --vv-muted: #66635c;
+        --vv-accent: #5b21b6;
+        --vv-accent-hover: #4c1d95;
+        --vv-accent-grad: #161513;
+        --vv-action-ink: #faf9f6;
+        --vv-accent-soft: rgba(91, 33, 182, 0.08);
+        --vv-accent-border: rgba(91, 33, 182, 0.24);
+        --vv-shadow: 0 20px 48px -14px rgba(22, 21, 19, 0.2), 0 4px 12px -2px rgba(22, 21, 19, 0.08), 0 0 0 1px rgba(22, 21, 19, 0.08);
       }
 
       .dark {
-        --vv-bg: rgba(20, 19, 26, 0.95);
-        --vv-card: #1a1922;
-        --vv-surface: #22212c;
-        --vv-track: #2a2936;
-        --vv-border: rgba(255, 255, 255, 0.09);
-        --vv-border-hi: rgba(255, 255, 255, 0.16);
-        --vv-ink: #f5f4f8;
-        --vv-body: #d5d3de;
-        --vv-muted: #9895a6;
-        --vv-accent: #8b5cf6;
-        --vv-accent-hover: #7c3aed;
-        --vv-accent-grad: linear-gradient(180deg, #9f7aea 0%, #7c3aed 100%);
-        --vv-accent-soft: rgba(139, 92, 246, 0.16);
-        --vv-accent-border: rgba(167, 139, 250, 0.34);
-        --vv-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --vv-bg: rgba(20, 19, 18, 0.96);
+        --vv-card: #1c1b19;
+        --vv-surface: #252421;
+        --vv-track: #2d2c28;
+        --vv-border: rgba(247, 246, 242, 0.09);
+        --vv-border-hi: rgba(247, 246, 242, 0.17);
+        --vv-ink: #f7f6f2;
+        --vv-body: #d3d0c8;
+        --vv-muted: #98948b;
+        --vv-accent: #c4b5fd;
+        --vv-accent-hover: #a78bfa;
+        --vv-accent-grad: #f7f6f2;
+        --vv-action-ink: #141312;
+        --vv-accent-soft: rgba(196, 181, 253, 0.14);
+        --vv-accent-border: rgba(196, 181, 253, 0.3);
+        --vv-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(247, 246, 242, 0.09);
       }
 
       @keyframes vvPop {
@@ -522,8 +524,8 @@
         transition: background 0.12s, border-color 0.12s;
       }
       .vv-btn:hover { background: var(--vv-surface); }
-      .vv-btn-primary { background: var(--vv-accent-grad); border-color: var(--vv-accent); color: #ffffff; box-shadow: 0 4px 12px -3px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
-      .vv-btn-primary:hover { filter: brightness(1.06); }
+      .vv-btn-primary { background: var(--vv-accent-grad); border-color: var(--vv-accent-grad); color: var(--vv-action-ink); }
+      .vv-btn-primary:hover { opacity: 0.88; }
 
       /* Notion AI-Style Follow-Up Pill */
       .vv-followup {
@@ -558,8 +560,7 @@
         border-radius: 8px;
         border: none;
         background: var(--vv-accent-grad);
-        box-shadow: 0 3px 10px -2px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-        color: #ffffff;
+        color: var(--vv-action-ink);
         display: inline-flex;
         align-items: center;
         justify-content: center;

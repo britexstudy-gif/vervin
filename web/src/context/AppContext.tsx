@@ -91,7 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return 0;
     }
   });
-  const [dark, setDark] = useState<boolean>(() => localStorage.getItem("vervin_wa_theme") !== "light");
+  const [dark, setDark] = useState<boolean>(() => localStorage.getItem("vervin_wa_theme") === "dark");
   const [targetLang, setTargetLangState] = useState<string>(() => localStorage.getItem("vervin_wa_lang") || "English");
   const [phrases, setPhrases] = useState<SavedPhrase[]>(() => {
     try {
