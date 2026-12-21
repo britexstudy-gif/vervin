@@ -137,41 +137,34 @@ export function LandingPage() {
       </header>
 
       <main id="top">
-        {/* SCREEN 1: Tight editorial Hero + full-width live interactive browser stage */}
+        {/* SCREEN 1: Centered software Hero + real interactive UI component stage */}
         <section className="vv-hero ground-base" aria-labelledby="hero-h">
           <div className="wrap vv-hero-wrap">
             <motion.div
-              className="vv-hero-top"
+              className="vv-hero-center"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="vv-hero-head">
-                <p className="hero-notice">Chrome extension &amp; web app · 30 free lookups a day</p>
-                <h1 id="hero-h">Translate, explain, and snip any page in place.</h1>
-              </div>
-
-              <div className="vv-hero-aside">
-                <p className="t-lead">
-                  Highlight text to unpack idioms, rewrite emails across four tones, search cited sources, or grab text locked inside images.
-                </p>
-                <div className="btn-row">
-                  <Link className="btn btn--primary" to={primaryTo}>
-                    {primaryLabel}
-                    {ARROW_SVG}
-                  </Link>
-                  <a className="btn btn--secondary" href="#demo">Watch live walkthrough</a>
-                </div>
+              <p className="vv-hero-pill-notice">
+                <span>Chrome extension &amp; web app</span>
+                <span className="vv-notice-sep" aria-hidden="true">·</span>
+                <span className="muted">30 free lookups a day</span>
+              </p>
+              <h1 id="hero-h">Translate, explain, and snip any page in place.</h1>
+              <p className="vv-hero-lead">
+                Highlight text to unpack idioms, rewrite drafts across four tones, verify claims with cited sources, or extract text locked inside images.
+              </p>
+              <div className="btn-row">
+                <Link className="btn btn--primary" to={primaryTo}>
+                  {primaryLabel}
+                  {ARROW_SVG}
+                </Link>
+                <a className="btn btn--secondary" href="#demo">Watch live walkthrough</a>
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <HeroShowcase />
-            </motion.div>
+            <HeroShowcase />
           </div>
         </section>
 

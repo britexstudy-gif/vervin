@@ -117,40 +117,475 @@ kbd {
 .vv-hero-wrap {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-}
-
-.vv-hero-top {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 32px;
-  align-items: end;
 }
 
-.vv-hero-head {
+.vv-hero-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  max-width: 740px;
+  margin-inline: auto;
+}
+
+.vv-hero-pill-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(22, 21, 19, 0.11);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-ink);
+  box-shadow: 0 1px 2px rgba(22, 21, 19, 0.04);
+}
+
+.vv-notice-sep {
+  opacity: 0.4;
+}
+
+.vv-hero-center h1 {
+  font-size: clamp(38px, 4.1vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  max-width: 17ch;
+}
+
+.vv-hero-lead {
+  font-size: 17.5px;
+  line-height: 1.55;
+  color: var(--p-muted);
+  max-width: 56ch;
+}
+
+.vv-hero-center .btn-row {
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* Real UI Component Trio Hero Stage on subtle warm atmospheric ground */
+.vv-ui-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.44fr) minmax(0, 0.78fr);
+  gap: 18px;
+  padding: 24px;
+  border-radius: 22px;
+  background:
+    radial-gradient(65% 85% at 12% 0%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(55% 75% at 92% 100%, rgba(91, 33, 182, 0.08), transparent 72%),
+    #ede7db;
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  align-items: stretch;
+}
+
+.vv-ui-side {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
-.vv-hero-head h1 {
-  font-size: clamp(36px, 3.6vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  max-width: 15ch;
-}
-
-.vv-hero-aside {
+.vv-comp-card {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid rgba(22, 21, 19, 0.09);
+  border-radius: 14px;
+  padding: 15px 16px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-bottom: 4px;
+  gap: 10px;
+  box-shadow: 0 12px 28px -18px rgba(22, 21, 19, 0.16);
 }
 
-.vv-hero-aside .t-lead {
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--p-muted);
+.vv-comp-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5c5953;
+}
+
+.vv-comp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5b21b6;
+  flex: none;
+}
+
+.vv-comp-chip {
+  margin-left: auto;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(91, 33, 182, 0.09);
+  color: #5b21b6;
+  font-weight: 600;
+}
+
+.vv-comp-quote {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #161513;
+}
+
+.vv-comp-ctx {
+  color: #66635c;
+}
+
+.vv-comp-hl {
+  background: rgba(91, 33, 182, 0.12);
+  color: #161513;
+  padding: 1px 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 -1.5px 0 #5b21b6;
+}
+
+.vv-comp-pill {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  background: #161513;
+}
+
+.vv-comp-pill button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: rgba(250, 249, 246, 0.74);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.vv-comp-pill button.is-on {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.vv-comp-strip {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vv-comp-strip-lbl {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #5c5953;
+  white-space: nowrap;
+}
+
+.vv-comp-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vv-comp-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Centerpiece Vervin UI Card */
+.vv-ui-main {
+  background: #ffffff;
+  border: 1px solid rgba(22, 21, 19, 0.11);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 56px -22px rgba(22, 21, 19, 0.22), 0 4px 12px -2px rgba(22, 21, 19, 0.06);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.vv-ui-main-head {
+  padding: 12px 16px;
+  background: #faf9f6;
+  border-bottom: 1px solid rgba(22, 21, 19, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vv-ui-main-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #161513;
+}
+
+.vv-ui-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5b21b6;
+  background: rgba(91, 33, 182, 0.09);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.vv-ui-seg {
+  display: inline-flex;
+  gap: 2px;
+  background: #eceae4;
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.vv-ui-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: #5c5953;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.vv-ui-seg-btn:hover {
+  color: #161513;
+}
+
+.vv-ui-seg-btn.is-on {
+  background: #ffffff;
+  color: #161513;
+  box-shadow: 0 1px 2px rgba(22, 21, 19, 0.1);
+}
+
+.vv-ui-main-body {
+  padding: 22px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.vv-ui-result-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vv-ui-result-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: #161513;
+}
+
+.vv-ui-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #faf9f6;
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  border-left: 2.5px solid #5b21b6;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5c5953;
+}
+
+.vv-ui-note-ico {
+  color: #5b21b6;
+  flex: none;
+  margin-top: 2px;
+}
+
+.vv-ui-note strong {
+  display: block;
+  color: #161513;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.vv-ui-main-foot {
+  padding: 12px 16px;
+  background: #faf9f6;
+  border-top: 1px solid rgba(22, 21, 19, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vv-ui-tones {
+  display: inline-flex;
+  gap: 3px;
+  background: #eceae4;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.vv-ui-tone {
+  border: none;
+  background: transparent;
+  color: #5c5953;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.vv-ui-tone.is-on {
+  background: #ffffff;
+  color: #161513;
+  box-shadow: 0 1px 2px rgba(22, 21, 19, 0.08);
+}
+
+.vv-ui-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vv-ui-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(22, 21, 19, 0.13);
+  background: #ffffff;
+  color: #161513;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vv-ui-icon-btn:hover {
+  background: #f2f0eb;
+}
+
+.vv-ui-icon-btn--ink {
+  background: #161513;
+  border-color: #161513;
+  color: #faf9f6;
+}
+
+.vv-ui-icon-btn--ink:hover {
+  background: #2b2926;
+}
+
+.vv-ui-icon-btn.is-saved {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
+/* Right phrasebook list & telemetry widget */
+.vv-comp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.vv-comp-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(22, 21, 19, 0.08);
+  font-size: 12.5px;
+}
+
+.vv-comp-list li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.vv-comp-list strong {
+  color: #161513;
+  font-weight: 600;
+}
+
+.vv-comp-list span {
+  color: #66635c;
+  font-size: 12px;
+}
+
+.vv-comp-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.vv-comp-metrics strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: #161513;
+  font-variant-numeric: tabular-nums;
+}
+
+.vv-comp-metrics span {
+  font-size: 11px;
+  color: #66635c;
+}
+
+@media (max-width: 1100px) {
+  .vv-ui-stage {
+    grid-template-columns: 1fr;
+  }
+  .vv-ui-side--left,
+  .vv-ui-side--right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .vv-ui-stage {
+    padding: 14px;
+  }
+  .vv-ui-side--left,
+  .vv-ui-side--right {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Full-width crisp Hero Browser Showcase (zero empty void!) */
