@@ -133,39 +133,43 @@
       * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 
       :host {
-        --vv-bg: rgba(255, 255, 255, 0.96);
-        --vv-surface: #f7f6f3;
-        --vv-track: #f1f0ec;
-        --vv-border: rgba(25, 25, 25, 0.1);
-        --vv-border-hi: rgba(25, 25, 25, 0.16);
-        --vv-ink: #191919;
-        --vv-body: #37352f;
-        --vv-muted: #787774;
+        --vv-bg: rgba(252, 251, 249, 0.95);
+        --vv-card: #ffffff;
+        --vv-surface: #f4f2ee;
+        --vv-track: #eceae4;
+        --vv-border: rgba(22, 21, 26, 0.09);
+        --vv-border-hi: rgba(22, 21, 26, 0.16);
+        --vv-ink: #16151a;
+        --vv-body: #34323b;
+        --vv-muted: #72707a;
         --vv-accent: #7c3aed;
         --vv-accent-hover: #6d28d9;
+        --vv-accent-grad: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
         --vv-accent-soft: rgba(124, 58, 237, 0.09);
-        --vv-accent-border: rgba(124, 58, 237, 0.24);
-        --vv-shadow: 0 20px 56px -14px rgba(15, 15, 20, 0.22), 0 4px 14px -2px rgba(15, 15, 20, 0.08), 0 0 0 1px rgba(15, 15, 20, 0.06);
+        --vv-accent-border: rgba(124, 58, 237, 0.25);
+        --vv-shadow: 0 24px 64px -14px rgba(17, 15, 28, 0.24), 0 6px 18px -4px rgba(17, 15, 28, 0.09), 0 0 0 1px rgba(17, 15, 28, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
       }
 
       .dark {
-        --vv-bg: rgba(24, 24, 27, 0.96);
-        --vv-surface: #222226;
-        --vv-track: #2a2a2f;
+        --vv-bg: rgba(20, 19, 26, 0.95);
+        --vv-card: #1a1922;
+        --vv-surface: #22212c;
+        --vv-track: #2a2936;
         --vv-border: rgba(255, 255, 255, 0.09);
         --vv-border-hi: rgba(255, 255, 255, 0.16);
-        --vv-ink: #f4f4f5;
-        --vv-body: #d4d4d8;
-        --vv-muted: #9ca3af;
+        --vv-ink: #f5f4f8;
+        --vv-body: #d5d3de;
+        --vv-muted: #9895a6;
         --vv-accent: #8b5cf6;
         --vv-accent-hover: #7c3aed;
+        --vv-accent-grad: linear-gradient(180deg, #9f7aea 0%, #7c3aed 100%);
         --vv-accent-soft: rgba(139, 92, 246, 0.16);
         --vv-accent-border: rgba(167, 139, 250, 0.34);
-        --vv-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        --vv-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       }
 
       @keyframes vvPop {
-        from { opacity: 0; transform: translateY(4px) scale(0.985); }
+        from { opacity: 0; transform: translateY(5px) scale(0.98); }
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
 
@@ -177,14 +181,14 @@
         align-items: center;
         gap: 2px;
         background: var(--vv-bg);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(20px) saturate(165%);
+        -webkit-backdrop-filter: blur(20px) saturate(165%);
         color: var(--vv-ink);
-        border-radius: 11px;
-        padding: 3px;
+        border-radius: 12px;
+        padding: 3.5px;
         box-shadow: var(--vv-shadow);
         user-select: none;
-        animation: vvPop 0.13s ease-out;
+        animation: vvPop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .vv-pill-btn {
         display: inline-flex;
@@ -195,15 +199,16 @@
         color: var(--vv-body);
         font-size: 12px;
         font-weight: 500;
-        padding: 5px 9px;
-        border-radius: 8px;
+        padding: 5.5px 9.5px;
+        border-radius: 8.5px;
         cursor: pointer;
-        transition: background 0.12s, color 0.12s;
+        transition: background 0.13s, color 0.13s, transform 0.1s;
       }
       .vv-pill-btn:hover { background: var(--vv-surface); color: var(--vv-ink); }
+      .vv-pill-btn:active { transform: scale(0.96); }
       .vv-pill-btn.primary { color: var(--vv-ink); font-weight: 600; }
       .vv-pill-btn.primary:hover { background: var(--vv-accent-soft); color: var(--vv-accent); }
-      .vv-pill-sep { width: 1px; height: 14px; background: var(--vv-border); margin: 0 1px; }
+      .vv-pill-sep { width: 1px; height: 14px; background: var(--vv-border); margin: 0 1.5px; }
 
       /* Controllable Floating Card */
       .vv-card {
@@ -211,18 +216,18 @@
         pointer-events: auto;
         display: none;
         flex-direction: column;
-        width: 416px;
-        min-width: 330px;
+        width: 420px;
+        min-width: 332px;
         max-width: min(660px, calc(100vw - 24px));
         max-height: min(620px, calc(100vh - 24px));
         background: var(--vv-bg);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(22px) saturate(165%);
         color: var(--vv-body);
-        border-radius: 15px;
+        border-radius: 16px;
         box-shadow: var(--vv-shadow);
         overflow: hidden;
-        animation: vvPop 0.14s ease-out;
+        animation: vvPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .vv-card.wide { width: 530px; }
       .vv-card.docked {
@@ -373,10 +378,11 @@
 
       /* Result Hero Card */
       .vv-hero {
-        background: var(--vv-surface);
+        background: var(--vv-card);
         border: 1px solid var(--vv-border);
-        border-radius: 11px;
-        padding: 12px 13px;
+        box-shadow: 0 4px 16px -6px rgba(17, 15, 28, 0.08);
+        border-radius: 12px;
+        padding: 13px 14px;
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -389,12 +395,13 @@
       }
       .vv-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       .vv-pill-tag {
-        font-size: 11px;
+        font-size: 10.8px;
         font-weight: 600;
         color: var(--vv-accent);
         background: var(--vv-accent-soft);
-        padding: 2px 7px;
-        border-radius: 5px;
+        border: 1px solid var(--vv-accent-border);
+        padding: 2px 8px;
+        border-radius: 999px;
       }
       .vv-tone-tag { font-size: 11px; color: var(--vv-muted); }
       .vv-hero-actions { display: flex; align-items: center; gap: 2px; }
@@ -507,8 +514,8 @@
         transition: background 0.12s, border-color 0.12s;
       }
       .vv-btn:hover { background: var(--vv-surface); }
-      .vv-btn-primary { background: var(--vv-accent); border-color: var(--vv-accent); color: #ffffff; }
-      .vv-btn-primary:hover { background: var(--vv-accent-hover); border-color: var(--vv-accent-hover); }
+      .vv-btn-primary { background: var(--vv-accent-grad); border-color: var(--vv-accent); color: #ffffff; box-shadow: 0 4px 12px -3px rgba(124, 58, 237, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+      .vv-btn-primary:hover { filter: brightness(1.06); }
 
       /* Notion AI-Style Follow-Up Pill */
       .vv-followup {
@@ -519,10 +526,10 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        background: var(--vv-surface);
-        border: 1px solid var(--vv-border);
-        border-radius: 10px;
-        padding: 4px 4px 4px 10px;
+        background: var(--vv-card);
+        border: 1px solid var(--vv-border-hi);
+        border-radius: 11px;
+        padding: 4px 4px 4px 11px;
         transition: border-color 0.14s, box-shadow 0.14s;
       }
       .vv-followup-shell:focus-within {
@@ -534,22 +541,25 @@
         border: none;
         background: transparent;
         color: var(--vv-ink);
-        font-size: 12px;
+        font-size: 12.2px;
         outline: none;
       }
       .vv-send-btn {
-        width: 26px;
-        height: 26px;
-        border-radius: 7px;
+        width: 27px;
+        height: 27px;
+        border-radius: 8px;
         border: none;
-        background: var(--vv-accent);
+        background: var(--vv-accent-grad);
+        box-shadow: 0 3px 10px -2px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        transition: transform 0.12s, filter 0.12s;
       }
-      .vv-send-btn:hover { background: var(--vv-accent-hover); }
+      .vv-send-btn:hover { filter: brightness(1.07); }
+      .vv-send-btn:active { transform: scale(0.95); }
 
       /* Footer */
       .vv-foot {
