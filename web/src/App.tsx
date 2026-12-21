@@ -1,11 +1,21 @@
-import { Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Suspense, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AppProvider, useApp } from "./context/AppContext";
 import { LandingPage } from "./pages/LandingPage";
 import { WebAppPage } from "./pages/WebAppPage";
 import { AuthPage } from "./pages/AuthPage";
 import { LegalPage } from "./pages/LegalPage";
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { session } = useApp();
+  const location = useLocation();
+  if (!session) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/auth?next=${next}`} replace />;
+  }
+  return <>{children}</>;
+}
 
 function ToastHost() {
   const { toast } = useApp();
@@ -18,10 +28,17 @@ export function App() {
     <ErrorBoundary>
       <AppProvider>
         <BrowserRouter>
-          <Suspense fallback={<div style={{ padding: 32 }}>Loading Vervin...</div>}>
+          <Suspense fallback={<div className="app-loading">Loading Vervin...</div>}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
-              <Route path="/app" element={<WebAppPage />} />
+              <Route
+                path="/app"
+                element={
+                  <RequireAuth>
+                    <WebAppPage />
+                  </RequireAuth>
+                }
+              />
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="/terms" element={<LegalPage kind="terms" />} />

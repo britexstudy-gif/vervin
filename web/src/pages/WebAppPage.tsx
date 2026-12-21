@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Bookmark,
   Camera,
+  Command,
+  History,
   Languages,
+  LogOut,
   Moon,
   PenLine,
   Search,
@@ -12,6 +15,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { Logo } from "../components/Logo";
+import { CommandPalette } from "../components/CommandPalette";
 import { useApp } from "../context/AppContext";
 import {
   SAMPLES,
@@ -24,6 +28,13 @@ import {
 } from "../lib/ai";
 import type { AnalysisResult, FollowupMessage, PhotoMode, ToneOption, WorkspaceView } from "../types";
 
+interface SessionHistoryItem {
+  id: string;
+  source: string;
+  result: AnalysisResult;
+  lang: string;
+}
+
 const VIEW_META: Record<WorkspaceView, { title: string; sub: string }> = {
   translate: { title: "Translate & Explain", sub: "Natural translation, pronunciation, idioms, and follow-up Q&A" },
   rewrite: { title: "Rewrite Studio", sub: "Polish emails, essays, and messages across four tones" },
@@ -32,7 +43,20 @@ const VIEW_META: Record<WorkspaceView, { title: string; sub: string }> = {
   saved: { title: "Phrasebook", sub: "Your saved translations and notes — searchable and Anki CSV ready" },
 };
 
+function ResultSkeleton() {
+  return (
+    <div className="skel-stack" aria-busy="true" aria-label="Loading result">
+      <div className="skel skel-lg" />
+      <div className="skel skel-md" />
+      <div className="skel skel-box" />
+      <div className="skel skel-sm" />
+      <div className="skel skel-sm" style={{ width: "62%" }} />
+    </div>
+  );
+}
+
 export function WebAppPage() {
+  const navigate = useNavigate();
   const {
     session,
     signOut,
@@ -52,16 +76,18 @@ export function WebAppPage() {
   } = useApp();
 
   const [view, setView] = useState<WorkspaceView>("translate");
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [showPlanModal, setShowPlanModal] = useState(false);
   const [showKbModal, setShowKbModal] = useState(false);
   const [licenseInput, setLicenseInput] = useState("");
   const [licenseMsg, setLicenseMsg] = useState("");
 
-  // 1. Translate state
+  // 1. Translate state + session history
   const [trMode, setTrMode] = useState<"quick" | "explain">("quick");
   const [trInput, setTrInput] = useState("");
   const [trBusy, setTrBusy] = useState(false);
   const [trResult, setTrResult] = useState<AnalysisResult | null>(null);
+  const [trHistory, setTrHistory] = useState<SessionHistoryItem[]>([]);
   const [followups, setFollowups] = useState<FollowupMessage[]>([]);
   const [followupInput, setFollowupInput] = useState("");
 
@@ -87,6 +113,11 @@ export function WebAppPage() {
   // 5. Phrasebook filter
   const [savedFilter, setSavedFilter] = useState("");
 
+  const handleSignOut = useCallback(() => {
+    signOut();
+    navigate("/auth", { replace: true });
+  }, [signOut, navigate]);
+
   const runTranslate = useCallback(
     async (overrideText?: string) => {
       const text = (overrideText ?? trInput).trim();
@@ -96,6 +127,7 @@ export function WebAppPage() {
         const res = await analyzeText(text.slice(0, plan.charLimit), targetLang, trMode, session?.token);
         setTrResult(res);
         setFollowups([]);
+        setTrHistory((prev) => [{ id: String(Date.now()), source: text, result: res, lang: targetLang }, ...prev].slice(0, 6));
       } finally {
         setTrBusy(false);
       }
@@ -167,10 +199,30 @@ export function WebAppPage() {
     [runPhoto]
   );
 
-  // Global keyboard shortcuts & clipboard image paste with proper cleanup
+  const exportCsv = useCallback(() => {
+    if (!phrases.length) {
+      notify("No phrases to export");
+      return;
+    }
+    const rows = [["Source", "Translation", "Language", "Date"], ...phrases.map((x) => [x.source, x.translation, x.lang, x.date])];
+    const csv = rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "vervin-phrasebook.csv";
+    a.click();
+    notify("Exported vervin-phrasebook.csv");
+  }, [phrases, notify]);
+
+  // Global keyboard shortcuts (⌘K, ⌘↵, 1-5, Esc) + clipboard image paste
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+        return;
+      }
       if (e.key === "Escape") {
+        setCmdOpen(false);
         setShowPlanModal(false);
         setShowKbModal(false);
         return;
@@ -243,26 +295,13 @@ export function WebAppPage() {
     void runPhoto(url);
   }
 
-  function exportCsv() {
-    if (!phrases.length) {
-      notify("No phrases to export");
-      return;
-    }
-    const rows = [["Source", "Translation", "Language", "Date"], ...phrases.map((x) => [x.source, x.translation, x.lang, x.date])];
-    const csv = rows.map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "vervin-phrasebook.csv";
-    a.click();
-    notify("Exported vervin-phrasebook.csv");
-  }
-
   const filteredPhrases = savedFilter.trim()
     ? phrases.filter((p) => `${p.source} ${p.translation} ${p.lang}`.toLowerCase().includes(savedFilter.trim().toLowerCase()))
     : phrases;
 
   const meta = VIEW_META[view];
   const quotaPct = Math.min(100, Math.round((quotaUsed / plan.dailyLimit) * 100));
+  const trWords = trInput.trim() ? trInput.trim().split(/\s+/).length : 0;
 
   return (
     <div className="app-shell">
@@ -275,6 +314,12 @@ export function WebAppPage() {
             <span className="app-pill">Web</span>
           </Link>
         </div>
+
+        <button type="button" className="sb-cmd-btn" onClick={() => setCmdOpen(true)}>
+          <Command size={13} />
+          <span>Quick command...</span>
+          <kbd>⌘K</kbd>
+        </button>
 
         <nav className="sb-nav" aria-label="Workspaces">
           <button type="button" className={`nav-item ${view === "translate" ? "active" : ""}`} onClick={() => setView("translate")}>
@@ -298,19 +343,19 @@ export function WebAppPage() {
           <div className="account-box">
             <div className="account-row">
               <div className="account-avatar">
-                {session ? session.user.name.charAt(0).toUpperCase() : "G"}
+                {session ? session.user.name.charAt(0).toUpperCase() : "V"}
               </div>
               <div className="account-meta">
-                <div className="account-name">{session ? session.user.name : "Guest session"}</div>
-                <div className="account-email">{session ? session.user.email : "Sign in to sync"}</div>
+                <div className="account-name">{session?.user.name || "Member"}</div>
+                <div className="account-email">{session?.user.email || ""}</div>
               </div>
+              <button type="button" className="icon-btn-sm" onClick={handleSignOut} title="Sign out" aria-label="Sign out">
+                <LogOut size={14} />
+              </button>
             </div>
-            <div className="account-actions">
-              {session ? (
-                <button type="button" className="btn btn-outline btn-xs full" onClick={signOut}>Sign out</button>
-              ) : (
-                <Link to="/auth" className="btn btn-purple btn-xs full">Sign in / Sign up</Link>
-              )}
+            <div className="sync-tag">
+              <span className="sync-dot" />
+              <span>{session?.mode === "cloud" ? "Cloud JWT synced" : "Encrypted local vault"}</span>
             </div>
           </div>
 
@@ -402,7 +447,9 @@ export function WebAppPage() {
                 </div>
 
                 <div className="pane-foot">
-                  <span className="mono">{trInput.length} / {plan.charLimit}</span>
+                  <div className="meter-meta">
+                    <span className="mono">{trWords} words · {trInput.length} / {plan.charLimit}</span>
+                  </div>
                   <button type="button" className="btn btn-purple" disabled={trBusy} onClick={() => void runTranslate()}>
                     <span>{trBusy ? "Working..." : trMode === "explain" ? "Explain" : "Translate"}</span>
                     <kbd className="kbd-on-dark">⌘↵</kbd>
@@ -428,6 +475,7 @@ export function WebAppPage() {
                         window.speechSynthesis.cancel();
                         window.speechSynthesis.speak(new SpeechSynthesisUtterance(trResult.translation));
                       }}
+                      title="Listen"
                     >
                       <Volume2 size={13} />
                     </button>
@@ -455,8 +503,26 @@ export function WebAppPage() {
                   </div>
                 </div>
 
+                {!!trHistory.length && (
+                  <div className="history-strip">
+                    <History size={12} className="muted" />
+                    {trHistory.map((h) => (
+                      <button
+                        key={h.id}
+                        type="button"
+                        className="hist-chip"
+                        onClick={() => { setTrInput(h.source); setTrResult(h.result); setFollowups([]); }}
+                      >
+                        {h.source.slice(0, 26)}{h.source.length > 26 ? "…" : ""}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="output-scroll">
-                  {!trResult ? (
+                  {trBusy ? (
+                    <ResultSkeleton />
+                  ) : !trResult ? (
                     <div className="empty-state">
                       <div className="empty-title">Ready to translate &amp; explain</div>
                       <p>Pick a sample on the left or paste any text and press <kbd>⌘</kbd> + <kbd>Enter</kbd>.</p>
@@ -602,7 +668,9 @@ export function WebAppPage() {
                 </div>
 
                 <div className="output-scroll">
-                  {!rwResult ? (
+                  {rwBusy ? (
+                    <ResultSkeleton />
+                  ) : !rwResult ? (
                     <div className="empty-state">
                       <div className="empty-title">Polish tone &amp; grammar</div>
                       <p>Choose a tone above, paste your draft, and Vervin will clean up phrasing while explaining every fix.</p>
@@ -723,7 +791,9 @@ export function WebAppPage() {
                 </div>
 
                 <div className="output-scroll">
-                  {!phResult ? (
+                  {phBusy ? (
+                    <ResultSkeleton />
+                  ) : !phResult ? (
                     <div className="empty-state">
                       <div className="empty-title">No image analyzed yet</div>
                       <p>Upload any screenshot, paste from your clipboard, or click <strong>Sample menu</strong>.</p>
@@ -792,7 +862,9 @@ export function WebAppPage() {
               </div>
 
               <div className="search-results-card">
-                {!searchResult ? (
+                {searchBusy ? (
+                  <ResultSkeleton />
+                ) : !searchResult ? (
                   <div className="empty-state">
                     <div className="empty-title">Cited web answers without tab hopping</div>
                     <p>Vervin pulls live Wikipedia references and summarizes them concisely in {targetLang}.</p>
@@ -895,6 +967,18 @@ export function WebAppPage() {
         </main>
       </div>
 
+      {/* ⌘K Command Palette */}
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        dark={dark}
+        onSelectView={setView}
+        onToggleTheme={toggleDark}
+        onExportCsv={exportCsv}
+        onOpenPlans={() => setShowPlanModal(true)}
+        onSignOut={handleSignOut}
+      />
+
       {/* Plans Modal */}
       {showPlanModal && (
         <div className="modal" onClick={() => setShowPlanModal(false)}>
@@ -936,6 +1020,7 @@ export function WebAppPage() {
             <div className="modal-kicker">Keyboard shortcuts</div>
             <h3>Move faster in Vervin</h3>
             <div className="kb-list">
+              <div><span>Command palette</span><span><kbd>⌘</kbd> + <kbd>K</kbd></span></div>
               <div><span>Run translate / rewrite</span><span><kbd>⌘</kbd> + <kbd>Enter</kbd></span></div>
               <div><span>Switch workspaces</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></span></div>
               <div><span>Paste image in Photo OCR</span><span><kbd>⌘</kbd> + <kbd>V</kbd></span></div>

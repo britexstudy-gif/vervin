@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, Check, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { authenticate } from "../lib/auth";
 import { useApp } from "../context/AppContext";
@@ -19,8 +20,9 @@ const STRENGTH_WIDTHS = ["10%", "30%", "55%", "80%", "100%"];
 export function AuthPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { setSession } = useApp();
+  const { session, setSession } = useApp();
 
+  const nextPath = params.get("next") || "/app";
   const [mode, setMode] = useState<"login" | "signup">(params.get("mode") === "signup" ? "signup" : "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,6 +31,13 @@ export function AuthPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // If already signed in, go straight to the Web App
+  useEffect(() => {
+    if (session) {
+      navigate(nextPath.startsWith("/") ? nextPath : "/app", { replace: true });
+    }
+  }, [session, navigate, nextPath]);
+
   const score = scorePassword(password);
 
   async function handleSubmit(e: FormEvent) {
@@ -36,9 +45,9 @@ export function AuthPage() {
     setError("");
     setBusy(true);
     try {
-      const session = await authenticate(mode, email, password, name);
-      setSession(session);
-      navigate("/app");
+      const nextSession = await authenticate(mode, email, password, name);
+      setSession(nextSession);
+      navigate(nextPath.startsWith("/") ? nextPath : "/app", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not complete authentication.");
     } finally {
@@ -54,10 +63,15 @@ export function AuthPage() {
             <Logo size={28} id="authLogoGrad" />
             <span className="wordmark">Vervin</span>
           </Link>
-          <Link to="/app" className="ghost-btn">Continue as guest →</Link>
+          <Link to="/" className="ghost-btn">← Back to home</Link>
         </div>
 
         <div className="auth-card">
+          <div className="auth-lock-badge">
+            <Lock size={12} />
+            <span>Sign in required to open Vervin Web App</span>
+          </div>
+
           <div className="seg full">
             <button
               type="button"
@@ -78,11 +92,11 @@ export function AuthPage() {
           </div>
 
           <div>
-            <h1 className="auth-title">{mode === "signup" ? "Create your Vervin account" : "Welcome back"}</h1>
+            <h1 className="auth-title">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
             <p className="muted">
               {mode === "signup"
-                ? "Start with 30 free daily lookups across Web & Chrome."
-                : "Sign in to sync your phrasebook and plan across Web & Chrome."}
+                ? "Start with 30 free daily lookups across the Web App & Chrome Extension."
+                : "Enter your credentials to open your Vervin workspace."}
             </p>
           </div>
 
@@ -119,38 +133,53 @@ export function AuthPage() {
             </div>
 
             <div className="field">
-              <div className="field-top">
-                <label htmlFor="authPassword">Password</label>
-                <button type="button" className="ghost-btn" onClick={() => setShowPwd((v) => !v)}>
-                  {showPwd ? "Hide" : "Show"}
+              <label htmlFor="authPassword">Password</label>
+              <div className="input-pwd-wrap">
+                <input
+                  id="authPassword"
+                  type={showPwd ? "text" : "password"}
+                  className="input"
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  required
+                  minLength={8}
+                  placeholder="At least 8 characters"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="pwd-eye-btn"
+                  aria-label={showPwd ? "Hide password" : "Show password"}
+                  onClick={() => setShowPwd((v) => !v)}
+                >
+                  {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
-              <input
-                id="authPassword"
-                type={showPwd ? "text" : "password"}
-                className="input"
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                required
-                minLength={8}
-                placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
               {mode === "signup" && (
-                <div className="pwd-meter">
-                  <div className="pwd-bar"><div className="pwd-fill" style={{ width: STRENGTH_WIDTHS[score] }} /></div>
-                  <span className="mono">{STRENGTH_LABELS[score]}</span>
-                </div>
+                <>
+                  <div className="pwd-meter">
+                    <div className="pwd-bar"><div className="pwd-fill" style={{ width: STRENGTH_WIDTHS[score] }} /></div>
+                    <span className="mono">{STRENGTH_LABELS[score]}</span>
+                  </div>
+                  <div className="pwd-reqs">
+                    <span className={password.length >= 8 ? "ok" : ""}><Check size={11} /> 8+ characters</span>
+                    <span className={/[A-Za-z]/.test(password) && /\d/.test(password) ? "ok" : ""}><Check size={11} /> Letters &amp; numbers</span>
+                  </div>
+                </>
               )}
             </div>
 
             <button type="submit" className="btn btn-purple full" disabled={busy}>
-              {busy ? "Please wait..." : mode === "signup" ? "Create account" : "Sign in"}
+              <span>{busy ? "Please wait..." : mode === "signup" ? "Create account & open app" : "Sign in to workspace"}</span>
+              {!busy && <ArrowRight size={15} />}
             </button>
           </form>
 
           <div className="auth-foot">
-            <span className="muted">Protected with PBKDF2-SHA256 hashing &amp; signed session tokens.</span>
+            <span className="auth-sec-line">
+              <ShieldCheck size={13} />
+              PBKDF2-SHA256 salted hashing &amp; signed JWT sessions
+            </span>
             <div className="auth-legal">
               <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
             </div>
@@ -161,13 +190,23 @@ export function AuthPage() {
       <aside className="auth-right" aria-hidden="true">
         <div className="auth-grid-bg" />
         <div className="auth-showcase">
-          <div className="lang-pill">Web App + Chrome Extension</div>
-          <h2>One account everywhere you read.</h2>
-          <p>Keep your saved idioms, daily quota, and Pro plan synced seamlessly between the Vervin Web App and Chrome Extension.</p>
+          <div className="close-kicker">Web App + Chrome Extension</div>
+          <h2>One calm workspace for every language.</h2>
+          <p>Sign in once to unlock all 5 Vervin workspaces, synced phrasebooks, daily quotas, and instant Anki exports.</p>
+
+          <div className="auth-preview-mini">
+            <div className="apm-top">
+              <Logo size={16} id="authMiniGrad" />
+              <span>Vervin Workspace</span>
+              <span className="apm-kbd">⌘K</span>
+            </div>
+            <div className="apm-line">Translate · Explain · Rewrite · Photo OCR · Search</div>
+          </div>
+
           <div className="auth-points">
-            <div className="auth-pt"><strong>Zero tracking</strong><span>Only processes text or images you explicitly send.</span></div>
-            <div className="auth-pt"><strong>Encrypted auth</strong><span>Salted PBKDF2-SHA256 passwords &amp; signed JWT sessions.</span></div>
-            <div className="auth-pt"><strong>Anki-ready phrasebook</strong><span>Export saved vocabulary to CSV in one click.</span></div>
+            <div className="auth-pt"><strong>Zero tracking</strong><span>Only processes text or images you explicitly submit.</span></div>
+            <div className="auth-pt"><strong>Hardened security</strong><span>Strict CSP, salted PBKDF2-SHA256 &amp; signed JWT sessions.</span></div>
+            <div className="auth-pt"><strong>Anki-ready phrasebook</strong><span>Save idioms and export to CSV in one click.</span></div>
           </div>
         </div>
       </aside>
