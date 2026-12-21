@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
 
 export type DemoId = "idiom" | "rewrite" | "snip" | "search";
-type DemoTone = "Natural" | "Formal" | "Concise";
+
+type StagePhase =
+  | "idle"       // Clean webpage — Vervin is completely closed!
+  | "selecting"  // Cursor drags across text OR draws snip box on photo
+  | "pill"       // Vervin floating pill pops open next to selection
+  | "loading"    // Cursor clicked pill -> Vervin card opens with quick shimmer
+  | "result"     // Vervin card shows full result
+  | "applied";   // In Gmail: cursor clicked Replace -> text updates live!
 
 const POINTER_SVG = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -18,144 +24,90 @@ const POINTER_SVG = (
   </svg>
 );
 
-export const DEMO_CASES: Record<
-  DemoId,
+export const DEMO_SCENES: {
+  id: DemoId;
+  tab: string;
+  url: string;
+  actionWord: string;
+  langPill: string;
+  ms: string;
+  result: string;
+  noteTitle: string;
+  noteBody: string;
+}[] = [
   {
-    tab: string;
-    rowTitle: string;
-    rowSub: string;
-    rowAge: string;
-    avatar: string;
-    tone: string;
-    site: string;
-    before: string;
-    highlight: string;
-    replacedHighlight?: string;
-    after: string;
-    lang: string;
-    ms: string;
-    tones: Record<DemoTone, string>;
-    noteTitle: string;
-    noteBody: string;
-  }
-> = {
-  idiom: {
-    tab: "Translate & Explain",
-    rowTitle: "Tea ceremony notes",
-    rowSub: "Notion · Japanese idiom",
-    rowAge: "2m",
-    avatar: "JP",
-    tone: "1",
-    site: "Notion · Reading notes",
-    before: "During the tea ceremony lecture, the host repeated: ",
-    highlight: "「一期一会を大切にして、今日の出会いに感謝しましょう。」",
-    after: " — a phrase you hear across Japanese literature.",
-    lang: "Japanese → English",
+    id: "idiom",
+    tab: "Highlight & Translate",
+    url: "notion.so/reading-notes/kyoto",
+    actionWord: "Translate",
+    langPill: "Japanese → English",
     ms: "180 ms",
-    tones: {
-      Natural: "Let's treasure every once-in-a-lifetime encounter and be grateful for today's meeting.",
-      Formal: "Let us cherish each unrepeatable encounter and express gratitude for meeting today.",
-      Concise: "Treasure every unique encounter and appreciate today's meeting.",
-    },
+    result: "Let's treasure every once-in-a-lifetime encounter and be grateful for today's meeting.",
     noteTitle: "一期一会 (ichigo ichie)",
-    noteBody: "Four-character idiom meaning one lifetime, one meeting — each gathering happens only once.",
+    noteBody: "Literally 'one lifetime, one meeting' — reminds readers each gathering happens once.",
   },
-  rewrite: {
-    tab: "Rewrite in Place",
-    rowTitle: "Release delay update",
-    rowSub: "Gmail · Composer draft",
-    rowAge: "6m",
-    avatar: "GM",
-    tone: "3",
-    site: "Gmail · Composer",
-    before: "Hi team, quick update on the release: ",
-    highlight: "We was gonna shipped the update yesterday but the api keep throwing weird timeout errors.",
-    replacedHighlight: "We planned to ship the update yesterday, but the API kept throwing unexpected timeout errors.",
-    after: " Let me know if you want to review the logs.",
-    lang: "Inline Rewrite",
+  {
+    id: "rewrite",
+    tab: "Rewrite in Gmail",
+    url: "mail.google.com/mail/u/0/#compose",
+    actionWord: "Rewrite",
+    langPill: "Natural tone",
     ms: "160 ms",
-    tones: {
-      Natural: "We planned to ship the update yesterday, but the API kept throwing unexpected timeout errors.",
-      Formal: "Yesterday's scheduled release was delayed due to recurring API timeout errors.",
-      Concise: "Yesterday's release slipped due to unexpected API timeouts.",
-    },
-    noteTitle: "3 fixes · 1-click Replace",
-    noteBody: "Corrected past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
+    result: "We planned to ship the update yesterday, but the API kept timing out.",
+    noteTitle: "3 fixes · Ready to replace",
+    noteBody: "Fixed past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
   },
-  snip: {
+  {
+    id: "snip",
     tab: "Photo Snip OCR",
-    rowTitle: "Kyoto café menu.jpg",
-    rowSub: "Image · Alt+Shift+S",
-    rowAge: "11m",
-    avatar: "OC",
-    tone: "4",
-    site: "Unselectable image · Alt+Shift+S",
-    before: "Drag a selection box over any image or scanned PDF:",
-    highlight: "抹茶ラテ（ホット・アイス）¥680 · 黒蜜きな粉トースト ¥820",
-    after: "※ 税込価格",
-    lang: "Photo OCR",
-    ms: "290 ms",
-    tones: {
-      Natural: "Matcha Latte (Hot / Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included.",
-      Formal: "House Specials: Matcha Latte (¥680) and Brown Sugar Kinako Toast (¥820), tax inclusive.",
-      Concise: "Matcha Latte ¥680 · Kinako Toast ¥820 (tax incl.)",
-    },
+    url: "travel-kyoto.jp/cafes/kamome",
+    actionWord: "Translate",
+    langPill: "Photo OCR · 312 × 94 px",
+    ms: "280 ms",
+    result: "Matcha Latte (Hot / Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included.",
     noteTitle: "税込価格 (zeikomi kakaku)",
-    noteBody: "Tax-included pricing extracted directly from pixels without typing.",
+    noteBody: "Read straight from an unselectable café signboard photo via Alt+Shift+S.",
   },
-  search: {
+  {
+    id: "search",
     tab: "Cited Search",
-    rowTitle: "Spaced repetition",
-    rowSub: "ArXiv · Research paper",
-    rowAge: "18m",
-    avatar: "SR",
-    tone: "5",
-    site: "ArXiv · Memory recall study",
-    before: "Long-term vocabulary retention improves sharply when students schedule reviews via ",
-    highlight: "spaced repetition",
-    after: " rather than massed cramming.",
-    lang: "Cited Search",
-    ms: "340 ms",
-    tones: {
-      Natural: "Spaced repetition schedules reviews at widening intervals right before forgetting, improving long-term recall with less study time [1].",
-      Formal: "Spaced repetition is an evidence-based technique using expanding review intervals to exploit the spacing effect [1].",
-      Concise: "Reviewing material at expanding intervals beats cramming for long-term memory [1].",
-    },
+    url: "arxiv.org/abs/memory-recall",
+    actionWord: "Search",
+    langPill: "Wikipedia [1]",
+    ms: "320 ms",
+    result: "Spaced repetition schedules reviews at widening intervals right before forgetting, boosting long-term recall [1].",
     noteTitle: "[1] Spaced repetition — Wikipedia",
-    noteBody: "en.wikipedia.org/wiki/Spaced_repetition · Sources open beside the passage without tab switching.",
+    noteBody: "Verified right beside the paper with clickable citations — zero extra browser tabs.",
   },
-};
+];
 
 interface AnimatedDemoWindowProps {
   demoId: DemoId;
   onSelectDemo: (id: DemoId) => void;
-  primaryTo: string;
 }
 
-export function AnimatedDemoWindow({ demoId, onSelectDemo, primaryTo }: AnimatedDemoWindowProps) {
-  const [demoTone, setDemoTone] = useState<DemoTone>("Natural");
-  const [replaced, setReplaced] = useState(false);
-  const [hlSwept, setHlSwept] = useState(true);
-  const [snipProgress, setSnipProgress] = useState(1); // 0..1 live drag box
-  const [statusLabel, setStatusLabel] = useState("Dragging selection…");
+export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowProps) {
+  const [phase, setPhase] = useState<StagePhase>("idle");
   const [autoPlay, setAutoPlay] = useState(true);
-  const [cursor, setCursor] = useState({ x: 320, y: 180, visible: false, down: false });
-  const [ring, setRing] = useState({ x: 320, y: 180, tick: 0 });
+  const [stepCaption, setStepCaption] = useState("Reading page…");
+  const [cursor, setCursor] = useState({ x: 80, y: 120, visible: false, down: false });
+  const [ring, setRing] = useState({ x: 80, y: 120, tick: 0 });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const onSelectRef = useRef(onSelectDemo);
   onSelectRef.current = onSelectDemo;
 
-  const activeDemo = DEMO_CASES[demoId];
+  const scene = DEMO_SCENES.find((s) => s.id === demoId) || DEMO_SCENES[0];
 
   useEffect(() => {
     if (!autoPlay) {
       setCursor((c) => ({ ...c, visible: false, down: false }));
-      setHlSwept(true);
-      setSnipProgress(1);
+      setPhase("result");
+      setStepCaption("Interactive preview");
       return;
     }
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPhase("result");
       return;
     }
 
@@ -185,136 +137,108 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo, primaryTo }: Animated
       };
     };
 
-    const clickTarget = async (selector: string, action: () => void, holdAfter = 1100) => {
+    const runScene = async (id: DemoId) => {
       if (!alive) return;
-      const box = getBox(selector);
-      if (!box) {
-        action();
-        await wait(holdAfter);
-        return;
+      onSelectRef.current(id);
+      // 1. Clean webpage — Vervin completely closed!
+      setPhase("idle");
+      setStepCaption(id === "snip" ? "1. Viewing image on page (Vervin closed)" : "1. Reading webpage (Vervin closed)");
+      setCursor({ x: 90, y: 260, visible: true, down: false });
+      await wait(750);
+      if (!alive) return;
+
+      // 2. Cursor glides to target text or photo and physically drags across it
+      const targetSel = id === "snip" ? "[data-snip-zone]" : "[data-hl-target]";
+      const box = getBox(targetSel);
+      if (box) {
+        const sx = box.left + 8;
+        const sy = box.top + 12;
+        const ex = box.left + box.width - 10;
+        const ey = box.top + box.height - 10;
+
+        setCursor({ x: sx, y: sy, visible: true, down: false });
+        setStepCaption(id === "snip" ? "2. Pressing Alt+Shift+S to snap photo…" : "2. Highlighting phrase on page…");
+        await wait(620);
+        if (!alive) return;
+
+        // Press down & drag across
+        setCursor({ x: sx, y: sy, visible: true, down: true });
+        setPhase("selecting");
+        await wait(90);
+        if (!alive) return;
+
+        setCursor({ x: ex, y: ey, visible: true, down: true });
+        await wait(760);
+        if (!alive) return;
+
+        // Release mouse -> Vervin floating pill pops open!
+        setCursor({ x: ex, y: ey, visible: true, down: false });
+        setPhase("pill");
+        setStepCaption("3. Vervin pill appears beside selection");
+        await wait(480);
+        if (!alive) return;
+      } else {
+        setPhase("pill");
+        await wait(450);
       }
-      setCursor({ x: box.cx, y: box.cy, visible: true, down: false });
-      await wait(660);
+
+      // 3. Cursor glides onto the floating pill button and clicks it
+      const pillBox = getBox("[data-pill-action]");
+      if (pillBox) {
+        setCursor({ x: pillBox.cx, y: pillBox.cy, visible: true, down: false });
+        await wait(520);
+        if (!alive) return;
+        setCursor({ x: pillBox.cx, y: pillBox.cy, visible: true, down: true });
+        setRing((r) => ({ x: pillBox.cx, y: pillBox.cy, tick: r.tick + 1 }));
+        await wait(130);
+        if (!alive) return;
+        setCursor({ x: pillBox.cx, y: pillBox.cy, visible: true, down: false });
+      }
+
+      // 4. Vervin floating card opens with brief shimmer, then delivers answer
+      setPhase("loading");
+      setStepCaption("4. Vervin opens beside selection…");
+      await wait(420);
       if (!alive) return;
-      setCursor({ x: box.cx, y: box.cy, visible: true, down: true });
-      setRing((r) => ({ x: box.cx, y: box.cy, tick: r.tick + 1 }));
-      await wait(130);
+
+      setPhase("result");
+      setStepCaption(id === "snip" ? "5. Photo text translated in 280 ms" : "5. Answer ready right beside the page");
+      await wait(1450);
       if (!alive) return;
-      action();
-      setCursor({ x: box.cx, y: box.cy, visible: true, down: false });
-      await wait(holdAfter);
+
+      // 5. For Gmail Rewrite, cursor clicks Replace so the email text actually changes in place!
+      if (id === "rewrite") {
+        const repBox = getBox("[data-card-replace]");
+        if (repBox) {
+          setCursor({ x: repBox.cx, y: repBox.cy, visible: true, down: false });
+          await wait(520);
+          if (!alive) return;
+          setCursor({ x: repBox.cx, y: repBox.cy, visible: true, down: true });
+          setRing((r) => ({ x: repBox.cx, y: repBox.cy, tick: r.tick + 1 }));
+          await wait(130);
+          if (!alive) return;
+          setCursor({ x: repBox.cx, y: repBox.cy, visible: true, down: false });
+        }
+        setPhase("applied");
+        setStepCaption("6. Replaced directly inside Gmail draft ✓");
+        await wait(1550);
+      } else {
+        await wait(850);
+      }
     };
 
-    const dragAcross = async (selector: string, onStart: () => void, onEnd: () => void) => {
-      if (!alive) return;
-      const box = getBox(selector);
-      if (!box) {
-        onEnd();
-        return;
-      }
-      // Glide to top-left corner of target
-      setCursor({ x: box.left + 8, y: box.top + 10, visible: true, down: false });
-      await wait(580);
-      if (!alive) return;
-      // Press & drag across to bottom-right
-      setCursor({ x: box.left + 8, y: box.top + 10, visible: true, down: true });
-      onStart();
-      await wait(120);
-      if (!alive) return;
-      setCursor({ x: box.left + box.width - 10, y: box.top + box.height - 10, visible: true, down: true });
-      await wait(720);
-      if (!alive) return;
-      setCursor({ x: box.left + box.width - 10, y: box.top + box.height - 10, visible: true, down: false });
-      setRing((r) => ({ x: box.left + box.width - 10, y: box.top + box.height - 10, tick: r.tick + 1 }));
-      onEnd();
-      await wait(500);
-    };
+    const order: DemoId[] = ["idiom", "rewrite", "snip", "search"];
+    const startIdx = Math.max(0, order.indexOf(demoId));
 
-    const runTour = async () => {
-      await wait(500);
+    const loopAll = async () => {
+      let i = startIdx;
       while (alive) {
-        // Scene 1: Drag-select Japanese idiom -> click Formal tone
-        onSelectRef.current("idiom");
-        setDemoTone("Natural");
-        setReplaced(false);
-        setHlSwept(false);
-        setStatusLabel("Drag-selecting idiom…");
-        await wait(140);
-        await dragAcross(
-          "[data-demo-hl]",
-          () => setHlSwept(true),
-          () => setStatusLabel("Idiom translated in 180 ms")
-        );
-        await clickTarget(
-          '[data-demo-tone="Formal"]',
-          () => {
-            setDemoTone("Formal");
-            setStatusLabel("Switched to Formal tone");
-          },
-          1200
-        );
-
-        // Scene 2: Click Rewrite row -> click Replace in place
-        await clickTarget(
-          '[data-demo-row="rewrite"]',
-          () => {
-            onSelectRef.current("rewrite");
-            setDemoTone("Natural");
-            setReplaced(false);
-            setHlSwept(true);
-            setStatusLabel("Reviewing Gmail draft…");
-          },
-          780
-        );
-        await clickTarget(
-          "[data-demo-replace]",
-          () => {
-            setReplaced(true);
-            setStatusLabel("Replaced directly inside Gmail");
-          },
-          1350
-        );
-
-        // Scene 3: Click Photo Snip -> physically drag-draw the Snip reticle across the menu photo!
-        await clickTarget(
-          '[data-demo-row="snip"]',
-          () => {
-            onSelectRef.current("snip");
-            setDemoTone("Natural");
-            setSnipProgress(0);
-            setStatusLabel("Pressing Alt+Shift+S to drag-snip…");
-          },
-          360
-        );
-        await dragAcross(
-          "[data-demo-snip-target]",
-          () => setSnipProgress(1),
-          () => setStatusLabel("Extracted 312 × 94 px photo OCR")
-        );
-        await clickTarget(
-          '[data-demo-tone="Concise"]',
-          () => {
-            setDemoTone("Concise");
-            setStatusLabel("Switched to Concise readout");
-          },
-          1100
-        );
-
-        // Scene 4: Click Cited Search
-        await clickTarget(
-          '[data-demo-row="search"]',
-          () => {
-            onSelectRef.current("search");
-            setDemoTone("Natural");
-            setHlSwept(true);
-            setStatusLabel("Verified with Wikipedia [1]");
-          },
-          1450
-        );
+        await runScene(order[i % order.length]);
+        i += 1;
       }
     };
 
-    runTour();
+    loopAll();
 
     return () => {
       alive = false;
@@ -322,40 +246,41 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo, primaryTo }: Animated
     };
   }, [autoPlay]);
 
-  function userSelectDemo(id: DemoId) {
-    setAutoPlay(false);
-    setReplaced(false);
-    setHlSwept(true);
-    setSnipProgress(1);
-    setStatusLabel("Interactive mode");
+  function pickScene(id: DemoId) {
     onSelectDemo(id);
+    if (!autoPlay) {
+      setPhase("result");
+    } else {
+      // Restart walkthrough from the clicked scene
+      setAutoPlay(false);
+      window.setTimeout(() => setAutoPlay(true), 20);
+    }
   }
 
-  function userSelectTone(t: DemoTone) {
-    setAutoPlay(false);
-    setDemoTone(t);
-  }
-
-  function userToggleReplace() {
-    setAutoPlay(false);
-    setReplaced((v) => !v);
-  }
-
-  const displayHighlight =
-    demoId === "rewrite" && replaced && activeDemo.replacedHighlight
-      ? activeDemo.replacedHighlight
-      : activeDemo.highlight;
+  const showSelection = phase !== "idle";
+  const showPill = phase === "pill";
+  const showCard = phase === "loading" || phase === "result" || phase === "applied";
 
   return (
-    <div ref={stageRef} className="ui ui-panel ui-win vv-app-frame fill">
-      <div className="ui-win__bar">
-        <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
-        <span className="ui-win__crumb">
-          <Logo size={14} id="winLogo" />
-          Vervin <i>/</i> <b>{activeDemo.tab}</b>
-        </span>
-        <span className="vv-demo-status">{statusLabel}</span>
-        <span className="ui-spacer" />
+    <div className="vv-demo-shell">
+      {/* Single clean horizontal workflow bar (NO duplicate sidebar, NO vertical tower) */}
+      <div className="vv-demo-toolbar">
+        <div className="vv-demo-pills" role="tablist" aria-label="Demo workflows">
+          {DEMO_SCENES.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={demoId === s.id}
+              className={`vv-demo-tab ${demoId === s.id ? "is-on" : ""}`}
+              onClick={() => pickScene(s.id)}
+            >
+              <span className="mono">0{idx + 1}</span>
+              <span>{s.tab}</span>
+            </button>
+          ))}
+        </div>
+
         <button
           type="button"
           className="vv-demo-play"
@@ -363,48 +288,72 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo, primaryTo }: Animated
           aria-pressed={autoPlay}
         >
           <span className={`vv-demo-dot ${autoPlay ? "is-on" : ""}`} />
-          <span>{autoPlay ? "Pause tour" : "Replay tour"}</span>
+          <span>{autoPlay ? "Pause animation" : "Play animation"}</span>
         </button>
       </div>
 
-      <div className="vv-app-body">
-        <div className="vv-app-list" role="listbox" aria-label="Workflows">
-          <div className="vv-app-list-head">Workflows</div>
-          {(Object.keys(DEMO_CASES) as DemoId[]).map((key) => {
-            const row = DEMO_CASES[key];
-            const selected = key === demoId;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="option"
-                data-demo-row={key}
-                aria-selected={selected}
-                className={`vv-app-row ${selected ? "is-on" : ""}`}
-                onClick={() => userSelectDemo(key)}
-              >
-                <span className="ui-avatar" data-tone={row.tone}>{row.avatar}</span>
-                <span className="vv-app-row-text">
-                  <strong>{row.rowTitle}</strong>
-                  <span>{row.rowSub}</span>
-                </span>
-                <span className="vv-app-row-meta">{row.rowAge}</span>
-              </button>
-            );
-          })}
+      {/* Authentic Chrome Browser Canvas where Vervin starts CLOSED, then pops open on action */}
+      <div ref={stageRef} className="vv-demo-browser">
+        <div className="vv-browser-bar">
+          <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
+          <div className="vv-browser-url">
+            <span>{scene.url}</span>
+          </div>
+          <span className="vv-demo-step-pill">{stepCaption}</span>
+          <div className={`vv-browser-ext ${showCard ? "is-active" : ""}`}>
+            <Logo size={15} id="demoBarLogo" />
+            <span className="vv-ext-dot" />
+          </div>
         </div>
 
-        <div className="vv-app-workspace">
-          <div className="vv-app-passage">
-            <div className="vv-app-site">{activeDemo.site}</div>
+        <div className={`vv-demo-stage ${demoId === "snip" && showSelection ? "is-snip-dim" : ""}`}>
+          {/* Left/Main realistic webpage content */}
+          <div className="vv-demo-page-content">
+            {demoId === "idiom" && (
+              <>
+                <div className="vv-demo-kicker">Notion · Japanese Literature Notes</div>
+                <h3 className="vv-demo-h">Tea ceremony hospitality</h3>
+                <p className="vv-demo-p">
+                  In 16th-century tea essays, Sen no Rikyū’s disciples wrote:{" "}
+                  <mark data-hl-target className={`vv-demo-hl ${showSelection ? "is-swept" : ""}`}>
+                    「一期一会を大切にして、今日の出会いに感謝しましょう。」
+                  </mark>{" "}
+                  reminding hosts to treat every single gathering as unrepeatable.
+                </p>
+                <p className="vv-demo-p is-muted">
+                  The phrase later entered everyday Japanese etiquette, architecture, and craft design.
+                </p>
+              </>
+            )}
 
-            {demoId === "snip" ? (
-              <div className="vv-demo-photo-card">
-                <div className="vv-demo-photo-head">
-                  <span>珈琲 喫茶 かもめ</span>
-                  <span className="mono">JPG · UNSELECTABLE</span>
-                </div>
-                <div className="vv-demo-photo-crop-zone" data-demo-snip-target>
+            {demoId === "rewrite" && (
+              <>
+                <div className="vv-demo-kicker">Gmail · Compose message</div>
+                <h3 className="vv-demo-h">Subject: Release update for Thursday</h3>
+                <p className="vv-demo-p">
+                  Hi team, quick note before standup:{" "}
+                  <mark
+                    data-hl-target
+                    className={`vv-demo-hl ${showSelection ? "is-swept" : ""} ${phase === "applied" ? "is-replaced" : ""}`}
+                  >
+                    {phase === "applied"
+                      ? "We planned to ship the update yesterday, but the API kept timing out."
+                      : "We was gonna shipped the update yesterday but the api keep timing out."}
+                  </mark>{" "}
+                  Let me know if you want to review the logs together.
+                </p>
+                <p className="vv-demo-p is-muted">Best, Alex</p>
+              </>
+            )}
+
+            {demoId === "snip" && (
+              <>
+                <div className="vv-demo-kicker">Travel guide · Embedded photo (unselectable text)</div>
+                <div className="vv-demo-photo-card" data-snip-zone>
+                  <div className="vv-demo-photo-head">
+                    <span>珈琲 喫茶 かもめ · KYOTO</span>
+                    <span className="mono">JPG IMAGE</span>
+                  </div>
                   <div className="vv-demo-photo-row">
                     <span>抹茶ラテ（ホット・アイス）</span>
                     <b>¥680</b>
@@ -413,105 +362,129 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo, primaryTo }: Animated
                     <span>黒蜜きな粉トースト</span>
                     <b>¥820</b>
                   </div>
-                  <div className="vv-demo-photo-sub">※ 税込価格</div>
+                  <div className="vv-demo-photo-sub">※ 税込価格 · オーツミルク変更 +¥80</div>
 
-                  {/* Animated drag-drawn Snip reticle */}
-                  <div className={`vv-demo-snip-box ${snipProgress > 0 ? "is-drawn" : ""}`}>
-                    <span className="vv-demo-snip-badge mono">
-                      {snipProgress > 0 ? "312 × 94 px" : "0 × 0 px"}
-                    </span>
+                  <div className={`vv-demo-snip-box ${showSelection ? "is-drawn" : ""}`}>
+                    <span className="vv-demo-snip-badge mono">312 × 94 px</span>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <p className="vv-app-text">
-                {activeDemo.before}
-                <mark
-                  data-demo-hl
-                  className={`vv-app-hl ${hlSwept ? "is-swept" : ""} ${demoId === "rewrite" && replaced ? "is-replaced" : ""}`}
-                >
-                  {displayHighlight}
-                </mark>
-                {activeDemo.after}
-              </p>
+              </>
             )}
 
-            <div className="vv-app-keys">
-              <span className="ui-kbd">Alt + L</span>
-              <span className="ui-kbd">Alt + Shift + S</span>
-              <span className="ui-kbd">⌘K in Web App</span>
-            </div>
+            {demoId === "search" && (
+              <>
+                <div className="vv-demo-kicker">ArXiv · Cognitive Psychology Review</div>
+                <h3 className="vv-demo-h">Long-term vocabulary retention</h3>
+                <p className="vv-demo-p">
+                  Across 42 longitudinal studies, learners retained 2.4× more vocabulary when scheduling active recall through{" "}
+                  <mark data-hl-target className={`vv-demo-hl ${showSelection ? "is-swept" : ""}`}>
+                    spaced repetition
+                  </mark>{" "}
+                  rather than rereading chapters the night before an exam.
+                </p>
+                <p className="vv-demo-p is-muted">
+                  Intervals expand dynamically after each successful retrieval attempt.
+                </p>
+              </>
+            )}
+
+            {/* Step 3: Floating Vervin pill pops open RIGHT beside the selection when cursor releases */}
+            <AnimatePresence>
+              {showPill && (
+                <motion.div
+                  className="vv-float-pill"
+                  initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Logo size={14} id="demoPillLogo" />
+                  <button type="button" data-pill-action className="is-primary">
+                    {scene.actionWord}
+                  </button>
+                  <span>Explain</span>
+                  <span>Copy</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${demoId}-${demoTone}-${replaced ? "r" : "o"}`}
-              className="vv-app-card"
-              initial={{ opacity: 0.55, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0.4, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="vv-app-card-head">
-                <span className="vv-app-card-brand">
-                  <Logo size={16} id="demoCardLogo" />
-                  <span>Vervin</span>
-                </span>
-                <span className="vv-app-pill">{activeDemo.lang}</span>
-              </div>
-              <div className="vv-app-result">{activeDemo.tones[demoTone]}</div>
-              <div className="vv-app-note">
-                <strong>{activeDemo.noteTitle}</strong>
-                <span>{activeDemo.noteBody}</span>
-              </div>
-              <div className="vv-app-card-foot">
-                <div className="vv-tone-group" role="group" aria-label="Tone">
-                  {(["Natural", "Formal", "Concise"] as DemoTone[]).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      data-demo-tone={t}
-                      className={`vv-tone-chip ${demoTone === t ? "is-on" : ""}`}
-                      onClick={() => userSelectTone(t)}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-                {demoId === "rewrite" ? (
-                  <button
-                    type="button"
-                    data-demo-replace
-                    className={`vv-replace-btn ${replaced ? "is-done" : ""}`}
-                    onClick={userToggleReplace}
-                  >
-                    {replaced ? "Replaced ✓" : "Replace in place"}
-                  </button>
-                ) : (
-                  <Link className="link" to={primaryTo}>Open in Web App</Link>
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
+          {/* Step 4: Floating Vervin Card — COMPLETELY HIDDEN until user clicks the pill! */}
+          <div className="vv-demo-card-slot">
+            <AnimatePresence>
+              {showCard && (
+                <motion.div
+                  key={demoId}
+                  className="vv-pop-card"
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="vv-app-card-head">
+                    <span className="vv-app-card-brand">
+                      <Logo size={16} id="demoPopLogo" />
+                      <span>Vervin</span>
+                    </span>
+                    <span className="vv-app-pill">{scene.langPill}</span>
+                  </div>
 
-      {/* Real tasteskill vector cursor + expanding click ripple */}
-      {ring.tick > 0 && (
+                  {phase === "loading" ? (
+                    <div className="vv-pop-skel" aria-hidden="true">
+                      <div className="skel skel-lg" />
+                      <div className="skel skel-md" />
+                      <div className="skel skel-box" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="vv-pop-result">{scene.result}</div>
+                      <div className="vv-app-note">
+                        <strong>{scene.noteTitle}</strong>
+                        <span>{scene.noteBody}</span>
+                      </div>
+                      <div className="vv-pop-foot">
+                        <span className="mono">{scene.ms}</span>
+                        {demoId === "rewrite" ? (
+                          <button
+                            type="button"
+                            data-card-replace
+                            className={`vv-replace-btn ${phase === "applied" ? "is-done" : ""}`}
+                            onClick={() => {
+                              setAutoPlay(false);
+                              setPhase((p) => (p === "applied" ? "result" : "applied"));
+                            }}
+                          >
+                            {phase === "applied" ? "Replaced ✓" : "Replace in place"}
+                          </button>
+                        ) : (
+                          <span className="vv-pop-saved">Ready to save · Anki CSV</span>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Real macOS pointer cursor + expanding click ripple */}
+        {ring.tick > 0 && (
+          <span
+            key={ring.tick}
+            className="ui-ring is-on"
+            style={{ ["--at" as string]: `translate(${ring.x}px, ${ring.y}px)` }}
+            aria-hidden="true"
+          />
+        )}
         <span
-          key={ring.tick}
-          className="ui-ring is-on"
-          style={{ ["--at" as string]: `translate(${ring.x}px, ${ring.y}px)` }}
+          className={`ui-pointer vv-demo-cursor ${cursor.visible ? "is-vis" : ""} ${cursor.down ? "is-down" : ""}`}
+          style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}
           aria-hidden="true"
-        />
-      )}
-      <span
-        className={`ui-pointer vv-demo-cursor ${cursor.visible ? "is-vis" : ""} ${cursor.down ? "is-down" : ""}`}
-        style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}
-        aria-hidden="true"
-      >
-        {POINTER_SVG}
-      </span>
+        >
+          {POINTER_SVG}
+        </span>
+      </div>
     </div>
   );
 }

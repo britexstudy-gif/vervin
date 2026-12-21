@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/Logo";
 import { HeroShowcase } from "../components/HeroShowcase";
-import { AnimatedDemoWindow, DEMO_CASES, type DemoId } from "../components/AnimatedDemoWindow";
+import { AnimatedDemoWindow, type DemoId } from "../components/AnimatedDemoWindow";
 import { PhotoSnipShowcase } from "../components/PhotoSnipShowcase";
 import { PLANS, useApp } from "../context/AppContext";
 import type { PlanSpec } from "../types";
@@ -12,7 +12,6 @@ const INITIAL_TOGGLES = [
   { id: "pill", label: "Floating selection bar", sub: "Shows beside highlighted text", on: true },
   { id: "pin", label: "Pin window while reading", sub: "Keeps the card docked to the right", on: true },
   { id: "snip", label: "Instant photo snip menu", sub: "Translate, Explain, Copy OCR, or Ask", on: true },
-  { id: "dark", label: "Match page theme", sub: "Auto light and dark card surface", on: true },
   { id: "pause", label: "Pause on Figma", sub: "Skip selection triggers on design canvases", on: false },
 ];
 
@@ -48,7 +47,6 @@ export function LandingPage() {
 
   return (
     <div className="landing-page">
-      {/* tasteskill fixed opaque nav */}
       <header className={`nav ${mobileNavOpen ? "is-open" : ""}`}>
         <div className="wrap nav__bar">
           <a className="skip-link" href="#top">Skip to content</a>
@@ -106,10 +104,10 @@ export function LandingPage() {
                 </div>
               </div>
             </div>
-            <div className="nav__item"><a className="nav__link" href="#demo" onClick={() => setMobileNavOpen(false)}>Demo</a></div>
-            <div className="nav__item"><a className="nav__link" href="#everywhere" onClick={() => setMobileNavOpen(false)}>Photo Snip</a></div>
-            <div className="nav__item"><a className="nav__link" href="#pricing" onClick={() => setMobileNavOpen(false)}>Pricing</a></div>
-            <div className="nav__item"><a className="nav__link" href="#faq" onClick={() => setMobileNavOpen(false)}>Questions</a></div>
+            <div className="nav__item"><a className="nav__link" href="#demo" onClick={() => { setMenuOpen(false); setMobileNavOpen(false); }}>Demo</a></div>
+            <div className="nav__item"><a className="nav__link" href="#everywhere" onClick={() => { setMenuOpen(false); setMobileNavOpen(false); }}>Photo Snip</a></div>
+            <div className="nav__item"><a className="nav__link" href="#pricing" onClick={() => { setMenuOpen(false); setMobileNavOpen(false); }}>Pricing</a></div>
+            <div className="nav__item"><a className="nav__link" href="#faq" onClick={() => { setMenuOpen(false); setMobileNavOpen(false); }}>Questions</a></div>
           </nav>
 
           <div className="nav__actions">
@@ -132,255 +130,194 @@ export function LandingPage() {
       </header>
 
       <main id="top">
-        {/* SCREEN 1: Hero split with live Chrome browser + Vervin selection & floating card */}
-        <section className="hero hero--split ground-base" aria-labelledby="hero-h">
-          <div className="wrap">
-            <div className="hero-text grid hero-split">
-              <motion.div
-                className="hero-copy span-5"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              >
+        {/* SCREEN 1: Crisp editorial top + full-width live interactive browser stage (ZERO empty void) */}
+        <section className="vv-hero ground-base" aria-labelledby="hero-h">
+          <div className="wrap vv-hero-wrap">
+            <motion.div
+              className="vv-hero-top"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="vv-hero-head">
                 <p className="hero-notice">Chrome extension &amp; web app · 30 free lookups a day</p>
-                <h1 id="hero-h">Translate, explain, and snip any page in place</h1>
+                <h1 id="hero-h">Translate, explain, and snip any page in place.</h1>
+              </div>
+
+              <div className="vv-hero-aside">
                 <p className="t-lead">
-                  Highlight a passage to unpack idioms, rewrite emails across four tones, verify claims with cited sources, or extract text locked inside images.
+                  Highlight text to unpack idioms, rewrite emails across four tones, search cited sources, or grab text locked inside images.
                 </p>
                 <div className="btn-row">
                   <Link className="btn btn--primary" to={primaryTo}>
                     {primaryLabel}
                     {ARROW_SVG}
                   </Link>
-                  <a className="btn btn--secondary" href="#demo">Watch live demo</a>
+                  <a className="btn btn--secondary" href="#demo">Watch live walkthrough</a>
                 </div>
-                <dl className="hero-facts">
-                  <div><dt>Median lookup</dt><dd>~180 ms</dd></div>
-                  <div><dt>Free Starter</dt><dd>30 / day</dd></div>
-                  <div><dt>Languages</dt><dd>14 + 8 locales</dd></div>
-                </dl>
-              </motion.div>
+              </div>
+            </motion.div>
 
-              <motion.div
-                className="hero-visual span-6 start-7"
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <HeroShowcase />
-              </motion.div>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <HeroShowcase />
+            </motion.div>
           </div>
         </section>
 
-        {/* SCREEN 2: Animated Interactive App-Frame with Real Vector Cursor Walkthrough */}
-        <section className="section ground-surface" id="demo" aria-labelledby="demo-h">
+        {/* SCREEN 2: True human-flow Demo (page at rest -> cursor selects/snaps -> Vervin opens & does the job) */}
+        <section className="vv-band ground-surface" id="demo" aria-labelledby="demo-h">
           <div className="wrap">
-            <div className="section-head--split">
-              <div>
-                <h2 id="demo-h">
-                  Four tools in one window.{" "}
-                  <span className="muted">Watch the walkthrough or click any workflow yourself.</span>
-                </h2>
-              </div>
-              <div className="tabs" role="tablist" aria-label="Interactive Vervin scenarios">
-                {(Object.keys(DEMO_CASES) as DemoId[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    className="tab"
-                    aria-selected={demoId === key}
-                    onClick={() => setDemoId(key)}
-                  >
-                    {DEMO_CASES[key].tab}
-                  </button>
-                ))}
-              </div>
+            <div className="section-head vv-compact-head">
+              <h2 id="demo-h">
+                Highlight or snap, then Vervin opens.{" "}
+                <span className="muted">Watch how it works on real pages without leaving your tab.</span>
+              </h2>
             </div>
 
-            <AnimatedDemoWindow
-              demoId={demoId}
-              onSelectDemo={setDemoId}
-              primaryTo={primaryTo}
-            />
+            <AnimatedDemoWindow demoId={demoId} onSelectDemo={setDemoId} />
           </div>
         </section>
 
-        {/* SCREENS 3-4: tasteskill features-2x2 (.g2, .card--open, real UI fragments) */}
-        <section className="section g2 ground-base" id="features" aria-labelledby="features-h">
+        {/* SCREEN 3: Compact, tight 2x2 Features grid (NO 708px giant empty beige boxes!) */}
+        <section className="vv-band ground-base" id="features" aria-labelledby="features-h">
           <div className="wrap">
-            <div className="group">
-              <div className="section-head">
-                <h2 id="features-h">
-                  Built for bilingual reading and writing.{" "}
-                  <span className="muted">Every tool sits beside your selection without leaving the tab.</span>
-                </h2>
-              </div>
-              <div className="grid">
-                <article className="card card--row card--open span-6">
-                  <h3>Unpack idioms and grammar in context</h3>
-                  <p>Natural translations across 14 languages with pronunciation guides and plain-language notes on why a phrase works.</p>
-                  <div className="panel">
-                    <div className="stage stage--fade-b">
-                      <div className="at-corner fit" style={{ ["--fit-max" as string]: "536px", ["--ax" as string]: "20px", ["--ay" as string]: "24px" }}>
-                        <div className="ui ui-doc" data-ui="doc">
-                          <article className="ui-doc__page">
-                            <div className="ui-doc__label">Le Monde · Economy</div>
-                            <div className="ui-doc__title">Un marché qui reprend son souffle</div>
-                            <div className="ui-doc__text">
-                              Les exportateurs préfèrent{" "}
-                              <mark className="ui-doc__mark is-on">prendre leur temps</mark> avant d&rsquo;ajuster leurs tarifs sur le trimestre.
-                            </div>
-                            <div className="ui-doc__text">
-                              La demande reste stable malgré la hausse des coûts logistiques.
-                            </div>
-                          </article>
-                          <aside className="ui-doc__note ui-panel is-on" style={{ marginTop: "24px" }}>
-                            <div className="ui-doc__kind"><span className="ui-doc__dot" /><span>Natural phrasing</span></div>
-                            <div className="ui-doc__msg">Exporters prefer to take their time before adjusting quarterly rates.</div>
-                            <div className="ui-doc__where">French → English · Idiomatic</div>
-                          </aside>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-
-                <article className="card card--row card--open span-6">
-                  <h3>Rewrite rough drafts and replace in place</h3>
-                  <p>Switch between Natural, Formal, Concise, and Casual inside Gmail, Slack, or Docs and replace the draft in one click.</p>
-                  <div className="panel">
-                    <div className="stage stage--fade-b">
-                      <div className="at-corner fit" style={{ ["--fit-max" as string]: "460px", ["--ax" as string]: "24px", ["--ay" as string]: "24px" }}>
-                        <div className="ui ui-panel ui-diff" data-ui="diff-review">
-                          <div className="ui-diff__head">
-                            <span className="ui-diff__tool" aria-hidden="true">
-                              <img src="/assets/icons/gmail.svg" alt="" />
-                            </span>
-                            <span className="ui-diff__repo">Gmail</span>
-                            <i className="ui-diff__slash" aria-hidden="true">/</i>
-                            <span className="ui-diff__path"><b>Q4 release note</b></span>
-                            <span className="ui-spacer" />
-                            <span className="ui-diff__stat">
-                              <b className="is-add"><span>+1</span></b>
-                              <b className="is-del"><span>−1</span></b>
-                            </span>
-                          </div>
-                          <div className="ui-diff__lines">
-                            <div className="ui-diff__ln is-del">
-                              <i>1</i><i />
-                              <span className="ui-diff__code">We was gonna shipped the update yesterday.</span>
-                            </div>
-                            <div className="ui-diff__ln is-add">
-                              <i /><i>1</i>
-                              <span className="ui-diff__code">We planned to ship the update yesterday.</span>
-                            </div>
-                            <div className="ui-diff__thread">
-                              <div className="ui-diff__by">
-                                <span className="ui-avatar" data-tone="1">VV</span>
-                                <span className="ui-diff__name">Vervin · Natural tone</span>
-                                <span className="ui-spacer" />
-                                <button
-                                  type="button"
-                                  className="ui-btn ui-btn--sm"
-                                  onClick={() => setDiffApplied((v) => !v)}
-                                >
-                                  {diffApplied ? "Applied ✓" : "Replace in place"}
-                                </button>
-                              </div>
-                              <div className="ui-diff__msg">
-                                Fixed tense (&ldquo;planned to ship&rdquo;) without changing your meaning.
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </div>
+            <div className="section-head vv-compact-head">
+              <h2 id="features-h">
+                Built for bilingual reading and writing.{" "}
+                <span className="muted">Compact tools that stay out of your way until you highlight.</span>
+              </h2>
             </div>
 
-            <div className="grid">
-              <article className="card card--row card--open span-6">
-                <h3>Search cited sources without leaving your tab</h3>
-                <p>Highlight an unfamiliar term or press 4 inside the card to pull live Wikipedia summaries and clickable references.</p>
-                <div className="panel">
-                  <div className="stage stage--fade-b">
-                    <div className="at-rise fit" style={{ ["--fit-max" as string]: "420px", ["--ax" as string]: "24px", ["--ay" as string]: "28px" }}>
-                      <div className="ui ui-panel ui-search" data-ui="search">
-                        <div className="ui-search__field">
-                          <svg className="ui-icon" viewBox="0 0 16 16" aria-hidden="true">
-                            <circle cx="7" cy="7" r="4.5" />
-                            <path d="m10.5 10.5 3 3" />
-                          </svg>
-                          <span className="ui-search__q"><span>spaced repetition</span><i className="ui-search__caret" /></span>
-                          <kbd className="ui-search__kbd">4</kbd>
-                        </div>
-                        <div className="ui-search__group">Cited sources</div>
-                        <ul className="ui-search__list">
-                          <li className="ui-search__row is-sel">
-                            <span className="ui-search__ico"><b>[1]</b></span>
-                            <span className="ui-search__t"><b>Spaced repetition</b> — spacing effect &amp; recall</span>
-                            <span className="ui-search__m">Wikipedia</span>
-                          </li>
-                          <li className="ui-search__row">
-                            <span className="ui-search__ico"><b>[2]</b></span>
-                            <span className="ui-search__t"><b>Forgetting curve</b> — Ebbinghaus retention</span>
-                            <span className="ui-search__m">Wikipedia</span>
-                          </li>
-                          <li className="ui-search__row">
-                            <span className="ui-search__ico"><b>[3]</b></span>
-                            <span className="ui-search__t">Export saved idioms to <b>Anki CSV</b></span>
-                            <span className="ui-search__m">Phrasebook</span>
-                          </li>
-                        </ul>
-                        <div className="ui-search__foot">
-                          <span><kbd>1</kbd>–<kbd>4</kbd> switch tabs</span>
-                          <span><kbd>Esc</kbd> close card</span>
-                        </div>
+            <div className="vv-feat-grid">
+              <article className="vv-feat-item">
+                <h3>Unpack idioms and grammar in context</h3>
+                <p>Natural translations across 14 languages with plain-language notes on why a phrase works.</p>
+                <div className="vv-feat-visual">
+                  <div className="ui ui-doc" data-ui="doc">
+                    <article className="ui-doc__page">
+                      <div className="ui-doc__label">Le Monde · Économie</div>
+                      <div className="ui-doc__text">
+                        Les exportateurs préfèrent{" "}
+                        <mark className="ui-doc__mark is-on">prendre leur temps</mark> avant d&rsquo;ajuster leurs tarifs.
                       </div>
-                    </div>
+                    </article>
+                    <aside className="ui-doc__note ui-panel is-on">
+                      <div className="ui-doc__kind"><span className="ui-doc__dot" /><span>Idiomatic</span></div>
+                      <div className="ui-doc__msg">Exporters prefer to take their time before adjusting rates.</div>
+                    </aside>
                   </div>
                 </div>
               </article>
 
-              <article className="card card--row card--open span-6">
-                <h3>Control every site, window, and photo snip</h3>
-                <p>Dock the card right, pin it open while reading, pause on specific domains, or press Alt+Shift+S to OCR any image.</p>
-                <div className="panel">
-                  <div className="stage stage--fade-b">
-                    <div className="at-rise fit" style={{ ["--fit-max" as string]: "420px", ["--ax" as string]: "24px", ["--ay" as string]: "24px" }}>
-                      <div className="ui ui-panel ui-toggles" data-ui="toggles">
-                        <div className="ui-head">
-                          <Logo size={16} id="tgLogo" />
-                          <div className="ui-title">Extension preferences</div>
+              <article className="vv-feat-item">
+                <h3>Rewrite rough messages and replace in place</h3>
+                <p>Switch between Natural, Formal, Concise, and Casual inside Slack, Gmail, or Docs.</p>
+                <div className="vv-feat-visual">
+                  <div className="ui ui-panel ui-diff" data-ui="diff-review">
+                    <div className="ui-diff__head">
+                      <span className="ui-diff__tool" aria-hidden="true">
+                        <img src="/assets/icons/slack.svg" alt="" />
+                      </span>
+                      <span className="ui-diff__repo">Slack</span>
+                      <i className="ui-diff__slash" aria-hidden="true">/</i>
+                      <span className="ui-diff__path"><b>#client-launch</b></span>
+                    </div>
+                    <div className="ui-diff__lines">
+                      <div className="ui-diff__ln is-del">
+                        <i>1</i><i />
+                        <span className="ui-diff__code">Can u send deck asap need for client call</span>
+                      </div>
+                      <div className="ui-diff__ln is-add">
+                        <i /><i>1</i>
+                        <span className="ui-diff__code">Could you share the deck before the client call?</span>
+                      </div>
+                      <div className="ui-diff__thread">
+                        <div className="ui-diff__by">
+                          <span className="ui-avatar" data-tone="1">VV</span>
+                          <span className="ui-diff__name">Formal tone</span>
                           <span className="ui-spacer" />
-                          <div className="ui-meta">{activeToggleCount} of {toggles.length} on</div>
+                          <button
+                            type="button"
+                            className="ui-btn ui-btn--sm"
+                            onClick={() => setDiffApplied((v) => !v)}
+                          >
+                            {diffApplied ? "Replaced ✓" : "Replace"}
+                          </button>
                         </div>
-                        <ul className="ui-toggles__list">
-                          {toggles.map((item) => (
-                            <li key={item.id} className="ui-tg">
-                              <span className="ui-tg__text">
-                                <span className="ui-tg__label">{item.label}</span>
-                                <span className="ui-tg__sub">{item.sub}</span>
-                              </span>
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={item.on}
-                                aria-label={item.label}
-                                className={`ui-switch ${item.on ? "is-on" : ""}`}
-                                onClick={() => toggleSetting(item.id)}
-                              >
-                                <i />
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
                       </div>
                     </div>
+                  </div>
+                </div>
+              </article>
+
+              <article className="vv-feat-item">
+                <h3>Search cited sources without new tabs</h3>
+                <p>Press 4 inside the card to pull live Wikipedia summaries and clickable references.</p>
+                <div className="vv-feat-visual">
+                  <div className="ui ui-panel ui-search" data-ui="search">
+                    <div className="ui-search__field">
+                      <svg className="ui-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="7" cy="7" r="4.5" />
+                        <path d="m10.5 10.5 3 3" />
+                      </svg>
+                      <span className="ui-search__q"><span>spaced repetition</span><i className="ui-search__caret" /></span>
+                      <kbd className="ui-search__kbd">4</kbd>
+                    </div>
+                    <ul className="ui-search__list">
+                      <li className="ui-search__row is-sel">
+                        <span className="ui-search__ico"><b>[1]</b></span>
+                        <span className="ui-search__t"><b>Spaced repetition</b> — spacing effect &amp; recall</span>
+                        <span className="ui-search__m">Wikipedia</span>
+                      </li>
+                      <li className="ui-search__row">
+                        <span className="ui-search__ico"><b>[2]</b></span>
+                        <span className="ui-search__t"><b>Forgetting curve</b> — Ebbinghaus retention</span>
+                        <span className="ui-search__m">Wikipedia</span>
+                      </li>
+                      <li className="ui-search__row">
+                        <span className="ui-search__ico"><b>[3]</b></span>
+                        <span className="ui-search__t"><b>Active recall</b> — retrieval testing effect</span>
+                        <span className="ui-search__m">Wikipedia</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </article>
+
+              <article className="vv-feat-item">
+                <h3>Control every site, shortcut, and window</h3>
+                <p>Dock right, pin open while reading, pause on specific domains, or export saved phrases.</p>
+                <div className="vv-feat-visual">
+                  <div className="ui ui-panel ui-toggles" data-ui="toggles">
+                    <div className="ui-head">
+                      <Logo size={15} id="tgLogo" />
+                      <div className="ui-title">Preferences</div>
+                      <span className="ui-spacer" />
+                      <div className="ui-meta">{activeToggleCount} of {toggles.length} on</div>
+                    </div>
+                    <ul className="ui-toggles__list">
+                      {toggles.map((item) => (
+                        <li key={item.id} className="ui-tg">
+                          <span className="ui-tg__text">
+                            <span className="ui-tg__label">{item.label}</span>
+                          </span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={item.on}
+                            aria-label={item.label}
+                            className={`ui-switch ${item.on ? "is-on" : ""}`}
+                            onClick={() => toggleSetting(item.id)}
+                          >
+                            <i />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </article>
@@ -388,15 +325,15 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SCREEN 5: Contrasting Dark Band — Interactive Photo Snip Viewfinder Showcase */}
-        <section className="section ground-inverse" id="everywhere" aria-labelledby="everywhere-h">
+        {/* SCREEN 4: Dark Band — Photo Snip Viewfinder Showcase */}
+        <section className="vv-band ground-inverse" id="everywhere" aria-labelledby="everywhere-h">
           <PhotoSnipShowcase />
         </section>
 
-        {/* SCREEN 6: tasteskill pricing-three (no modal — clean inline activation strip) */}
-        <section className="section ground-surface" id="pricing" aria-labelledby="pricing-h">
+        {/* SCREEN 5: Pricing (open hairline columns, clean horizontal billing switch) */}
+        <section className="vv-band ground-surface" id="pricing" aria-labelledby="pricing-h">
           <div className="wrap">
-            <div className="section-head--split">
+            <div className="vv-pricing-head">
               <div>
                 <h2 id="pricing-h">
                   Plans and daily limits.{" "}
@@ -491,8 +428,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SCREEN 7: Chrome Install + Open FAQ (no accordions per tasteskill system.md) */}
-        <section className="section ground-base" id="install" aria-labelledby="install-h">
+        {/* SCREEN 6: Chrome Install + Open FAQ */}
+        <section className="vv-band ground-base" id="install" aria-labelledby="install-h">
           <div className="wrap grid">
             <div className="span-5 stack-6">
               <div className="section-head" style={{ marginBottom: 0 }}>
@@ -554,8 +491,8 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* SCREEN 8: tasteskill footer.closing (footer--dark ground-inverse) */}
-      <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+      {/* Closing Footer */}
+      <footer className="footer closing footer--dark ground-inverse vv-closing" id="contact" aria-labelledby="close-h">
         <div className="wrap">
           <div className="closing__cta close--type">
             <div className="section-head">
@@ -580,7 +517,7 @@ export function LandingPage() {
               <div className="span-2 start-7 footer__col">
                 <h3>Product</h3>
                 <ul>
-                  <li><a href="#demo">Interactive demo</a></li>
+                  <li><a href="#demo">Walkthrough</a></li>
                   <li><a href="#features">Features</a></li>
                   <li><a href="#everywhere">Photo Snip</a></li>
                   <li><a href="#pricing">Pricing</a></li>
