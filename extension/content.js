@@ -229,6 +229,14 @@
         overflow: hidden;
         animation: vvPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       }
+      .vv-card::before {
+        content: "";
+        display: block;
+        height: 2px;
+        width: 100%;
+        flex-shrink: 0;
+        background: linear-gradient(90deg, #9333ea 0%, #4f46e5 100%);
+      }
       .vv-card.wide { width: 530px; }
       .vv-card.docked {
         top: 16px !important;
@@ -672,14 +680,16 @@
       .vv-snip-corner.br { bottom: -4px; right: -4px; }
       .vv-snip-dims {
         position: absolute;
-        top: -26px;
+        top: -28px;
         left: 0;
-        background: #7c3aed;
+        background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
         color: #fff;
         font-size: 10.5px;
-        font-family: ui-monospace, monospace;
-        padding: 2px 7px;
-        border-radius: 5px;
+        font-weight: 600;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        padding: 3px 8px;
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
         white-space: nowrap;
       }
       .vv-snip-menu {

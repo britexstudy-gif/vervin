@@ -542,6 +542,88 @@
     $("#demoRunBtn").textContent = loc.runBtn;
   });
 
+  // Interactive Hero Stage switcher (Translate / Explain / Rewrite / Snip + Tones)
+  const HERO_STAGE_DATA = {
+    translate: {
+      lang: "Japanese → English",
+      ms: "180 ms",
+      quote: "「一期一会を大切にして、今日の出会いに感謝しましょう。」",
+      tones: {
+        Natural: "Let's treasure every once-in-a-lifetime encounter and be grateful for today's meeting.",
+        Formal: "Let us cherish each unrepeatable encounter and express gratitude for meeting today.",
+        Concise: "Treasure every unique encounter and appreciate today's meeting.",
+      },
+      note: "<strong>一期一会 (ichigo ichie)</strong> — Idiom meaning one lifetime, one meeting; reminds listeners that each moment is unrepeatable.",
+    },
+    explain: {
+      lang: "French · Idiom",
+      ms: "210 ms",
+      quote: "“Il faut battre le fer pendant qu'il est chaud.”",
+      tones: {
+        Natural: "Strike while the iron is hot — act immediately while conditions are favorable.",
+        Formal: "Seize an opportunity promptly before the favorable window closes.",
+        Concise: "Act now while the timing is right.",
+      },
+      note: "<strong>il faut + infinitive</strong> — Impersonal structure meaning 'one must' or 'you need to', paired with a blacksmithing proverb.",
+    },
+    rewrite: {
+      lang: "Inline Rewrite",
+      ms: "160 ms",
+      quote: "“We was gonna shipped the update yesterday but api keep timing out.”",
+      tones: {
+        Natural: "We planned to ship the update yesterday, but the API kept timing out.",
+        Formal: "Yesterday's scheduled release was delayed due to recurring API timeouts.",
+        Concise: "Yesterday's release slipped because of API timeouts.",
+      },
+      note: "<strong>Grammar fixed</strong> — Corrected past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
+    },
+    snip: {
+      lang: "Photo Snip OCR",
+      ms: "290 ms",
+      quote: "Snipped region · 420 × 180 px · Alt+Shift+S",
+      tones: {
+        Natural: "Today's Special: Matcha Latte ¥680 · Kinako Toast ¥820 · Tax included.",
+        Formal: "House Recommendation: Matcha Latte (¥680), Brown Sugar Kinako Toast (¥820), tax inclusive.",
+        Concise: "Matcha Latte ¥680 · Kinako Toast ¥820 (tax incl.)",
+      },
+      note: "<strong>税込価格</strong> — Extracted directly from an unselectable menu photo and translated line-by-line.",
+    },
+  };
+
+  let heroStageMode = "translate";
+  let heroStageTone = "Natural";
+
+  function renderHeroStage() {
+    const item = HERO_STAGE_DATA[heroStageMode];
+    if (!item || !$("#heroStageResult")) return;
+    $("#heroStageLang").textContent = item.lang;
+    $("#heroStageMs").textContent = item.ms;
+    $("#heroStageQuote").textContent = item.quote;
+    $("#heroStageResult").textContent = item.tones[heroStageTone] || item.tones.Natural;
+    $("#heroStageNote").innerHTML = item.note;
+  }
+
+  $$("[data-hero-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      heroStageMode = btn.dataset.heroMode;
+      $$("[data-hero-mode]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      renderHeroStage();
+    });
+  });
+
+  $$("[data-hero-tone]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      heroStageTone = btn.dataset.heroTone;
+      $$("[data-hero-tone]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderHeroStage();
+    });
+  });
+
+  renderHeroStage();
   syncModePanels();
   renderPricing();
   renderResult(PRESETS.french, "English");
