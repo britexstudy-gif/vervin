@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vervin — AI Translate, Explain, Search & Vision",
   "short_name": "Vervin",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Highlight text or snip any image on the web for instant translation, grammar notes, inline rewrites, and cited web search.",
   "permissions": [
     "storage",

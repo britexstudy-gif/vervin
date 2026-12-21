@@ -67,7 +67,7 @@ function renderState() {
   applyTheme(settings.theme || "auto");
 
   $("#planBadge").textContent = usage.planBadge;
-  $("#statusSub").textContent = `${usage.remainingToday} lookups left today`;
+  $("#quickUpgradeBtn").title = `${usage.remainingToday} lookups left today`;
 
   if (currentTabDomain) {
     const paused = (settings.disabledDomains || []).includes(currentTabDomain);

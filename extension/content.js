@@ -561,14 +561,28 @@
         font-size: 11px;
         color: var(--vv-muted);
         position: relative;
+        gap: 8px;
       }
-      .vv-foot-right { display: flex; align-items: center; gap: 10px; }
-      .vv-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--vv-muted); }
-      .vv-link { background: none; border: none; color: var(--vv-accent); font-size: 11px; font-weight: 600; cursor: pointer; }
+      .vv-foot-left { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+      .vv-foot-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+      .vv-foot-btn {
+        background: transparent;
+        border: none;
+        color: var(--vv-muted);
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 5px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .vv-foot-btn:hover { background: var(--vv-surface); color: var(--vv-ink); }
+      .vv-foot-btn.active { background: var(--vv-accent-soft); color: var(--vv-accent); }
+      .vv-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--vv-muted); white-space: nowrap; }
+      .vv-link { background: none; border: none; color: var(--vv-accent); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .vv-link:hover { text-decoration: underline; }
       .vv-resize {
         position: absolute;
-        right: 3px;
+        inset-inline-end: 3px;
         bottom: 3px;
         width: 11px;
         height: 11px;
@@ -714,12 +728,9 @@
           <select class="vv-select" id="vvLangSelect">
             ${LANGUAGES.map((l) => `<option value="${l}">${l}</option>`).join("")}
           </select>
-          <button class="vv-icbtn" id="vvThemeBtn">${ICONS.moon}</button>
-          <button class="vv-icbtn" id="vvFontBtn">Aa</button>
           <button class="vv-icbtn" id="vvPinBtn">${ICONS.pin}</button>
           <button class="vv-icbtn" id="vvDockBtn">${ICONS.dock}</button>
-          <button class="vv-icbtn" id="vvWideBtn">${ICONS.wide}</button>
-          <button class="vv-icbtn" id="vvMinBtn">${ICONS.min}</button>
+          <button class="vv-icbtn" id="vvThemeBtn">${ICONS.moon}</button>
           <button class="vv-icbtn" id="vvCloseBtn">${ICONS.close}</button>
         </div>
       </div>
@@ -751,9 +762,14 @@
       </form>
 
       <div class="vv-foot">
-        <span id="vvQuotaText">Ready</span>
-        <div class="vv-foot-right">
+        <div class="vv-foot-left">
+          <span id="vvQuotaText">Ready</span>
           <span class="vv-mono" id="vvLatencyFoot"></span>
+        </div>
+        <div class="vv-foot-right">
+          <button class="vv-foot-btn" id="vvFontBtn">Aa</button>
+          <button class="vv-foot-btn" id="vvWideBtn">Wide</button>
+          <button class="vv-foot-btn" id="vvMinBtn">—</button>
           <button class="vv-link" id="vvUpgradeBtn" data-i18n="btn_plans">Plans</button>
         </div>
         <div class="vv-resize" id="vvResizeHandle"></div>
@@ -1098,7 +1114,17 @@
     shadow.getElementById("vvSnipAskToggle").addEventListener("click", () => {
       const row = shadow.getElementById("vvSnipAskForm");
       row.classList.toggle("show");
-      if (row.classList.contains("show")) shadow.getElementById("vvSnipAskInput").focus();
+      if (row.classList.contains("show")) {
+        // Re-clamp snip menu inside viewport after expanding Ask input
+        const mr = snipMenuEl.getBoundingClientRect();
+        if (mr.bottom > window.innerHeight - 12) {
+          snipMenuEl.style.top = `${Math.max(12, window.innerHeight - mr.height - 12)}px`;
+        }
+        if (mr.right > window.innerWidth - 12) {
+          snipMenuEl.style.left = `${Math.max(12, window.innerWidth - mr.width - 12)}px`;
+        }
+        shadow.getElementById("vvSnipAskInput").focus();
+      }
     });
 
     shadow.getElementById("vvSnipAskForm").addEventListener("submit", (e) => {
@@ -1218,15 +1244,28 @@
     if ((alreadyOpen && (isPinned || userPositioned)) || isDockedRight) return;
 
     const width = isWide ? 530 : 416;
+    const estH = 380;
     const pad = 12;
     const validRect = rect && (rect.width > 0 || rect.height > 0 || rect.left > 0 || rect.top > 0);
-    const r = validRect ? rect : { left: window.innerWidth - width - 24, top: 72, bottom: 72 };
+    const r = validRect ? rect : { left: window.innerWidth - width - 24, top: 72, bottom: 72, right: window.innerWidth - 24, height: 0 };
+
     let left = r.left;
     let top = (r.bottom || r.top) + 10;
+
+    // Smart 4-quadrant placement: below -> above -> side of tall selection -> viewport clamped
+    if (top + estH > window.innerHeight - pad) {
+      if ((r.top || 0) - estH - 10 >= pad) {
+        top = r.top - estH - 10;
+      } else if ((r.right || 0) + width + 16 <= window.innerWidth - pad) {
+        left = r.right + 12;
+        top = Math.max(pad, Math.min(window.innerHeight - estH - pad, r.top || pad));
+      } else {
+        top = Math.max(pad, window.innerHeight - estH - pad);
+      }
+    }
     if (left + width > window.innerWidth - pad) left = Math.max(pad, window.innerWidth - width - pad);
     if (left < pad) left = pad;
-    if (top + 430 > window.innerHeight - pad) top = Math.max(pad, (r.top || 80) - 440);
-    if (top < pad) top = pad;
+
     cardEl.style.left = `${Math.round(left)}px`;
     cardEl.style.top = `${Math.round(top)}px`;
   }
@@ -1612,7 +1651,9 @@
         text = sel.toString().trim();
         if (sel.rangeCount > 0) {
           const range = sel.getRangeAt(0);
-          rect = range.getBoundingClientRect();
+          const rects = range.getClientRects();
+          // Use last line rect for crisp pill/card placement on multi-line selections
+          rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
           if (active && active.isContentEditable) {
             currentEditableEl = active;
             savedRange = range.cloneRange();
@@ -1632,8 +1673,12 @@
   function showPillAt(rect) {
     ensureShadowUI();
     pillEl.style.display = "inline-flex";
-    const left = Math.min(window.innerWidth - 210, Math.max(10, rect.right - 60));
-    const top = Math.max(10, rect.top - 44);
+    const pillW = 205;
+    const pillH = 38;
+    const pad = 10;
+    const left = Math.min(window.innerWidth - pillW - pad, Math.max(pad, rect.right - 70));
+    // Flip pill cleanly BELOW selection when highlighted near top of viewport so it never covers text
+    const top = rect.top >= pillH + pad + 6 ? rect.top - pillH - 6 : Math.min(window.innerHeight - pillH - pad, rect.bottom + 8);
     pillEl.style.left = `${Math.round(left)}px`;
     pillEl.style.top = `${Math.round(top)}px`;
   }
