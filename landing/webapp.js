@@ -283,14 +283,42 @@
     });
   }
 
-  /* AI Call Helper (Worker -> Local Cerebras -> Graceful Fallback) */
+  function getAuthSession() {
+    try { return JSON.parse(localStorage.getItem("vervin_auth_session") || "null"); } catch { return null; }
+  }
+
+  function syncAccountUI() {
+    const sess = getAuthSession();
+    if (sess?.user?.email) {
+      const name = sess.user.name || sess.user.email.split("@")[0];
+      $("#accountAvatar").textContent = name.charAt(0).toUpperCase();
+      $("#accountName").textContent = name;
+      $("#accountEmail").textContent = sess.user.email;
+      $("#signInLink").classList.add("hidden");
+      $("#signOutBtn").classList.remove("hidden");
+      if (sess.user.plan && PLANS[sess.user.plan]) {
+        localStorage.setItem(STORE_KEYS.plan, sess.user.plan);
+      }
+    } else {
+      $("#accountAvatar").textContent = "G";
+      $("#accountName").textContent = "Guest session";
+      $("#accountEmail").textContent = "Sign in to sync";
+      $("#signInLink").classList.remove("hidden");
+      $("#signOutBtn").classList.add("hidden");
+    }
+  }
+
+  /* AI Call Helper (Worker with Bearer JWT -> Local Cerebras -> Graceful Fallback) */
   async function callAI(messages) {
     const worker = getWorkerUrl();
+    const sess = getAuthSession();
     if (worker) {
       try {
+        const headers = { "Content-Type": "application/json" };
+        if (sess?.token) headers.Authorization = `Bearer ${sess.token}`;
         const r = await fetch(`${worker}/api/analyze`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({ messages }),
         });
         if (r.ok) return await r.json();
@@ -833,6 +861,14 @@
     if (map[e.key]) switchView(map[e.key]);
   });
 
+  $("#signOutBtn")?.addEventListener("click", () => {
+    localStorage.removeItem("vervin_auth_session");
+    syncAccountUI();
+    syncQuotaUI();
+    showToast("Signed out");
+  });
+
+  syncAccountUI();
   syncQuotaUI();
   renderSaved();
 })();

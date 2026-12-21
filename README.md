@@ -62,13 +62,14 @@ Works in **Chrome, Arc, Brave, and Edge** with zero build step (pure JavaScript,
 landing/
   index.html          # Product landing page + live interactive sandbox
   app.html            # Full standalone Vervin Web App (/app)
-  webapp.css / .js    # Web App styles & 5-workspace logic
+  auth.html / auth.js # Sign In & Create Account (/auth) with PBKDF2-SHA256 + JWT
+  webapp.css / .js    # Web App styles, account state & 5-workspace logic
   privacy.html        # Privacy Policy (/privacy)
   terms.html          # Terms of Service (/terms)
-extension/            # Pure-JS Chrome Extension (Manifest V3)
-worker/               # Optional Cloudflare Edge Worker proxy & KV quotas
+extension/            # Pure-JS Chrome Extension (Manifest V3, strict CSP & sender verify)
+worker/               # Cloudflare Edge Worker (PBKDF2/JWT auth, KV sync, quotas, LLM proxy)
 scripts/              # Chrome Web Store clean ZIP packager
-tests/                # Automated manifest, i18n, asset & secret-safety checks
+tests/                # 6 automated test suites (manifest, i18n, assets, secrets, UI, security)
 ```
 
 ### Verify & Package
@@ -82,10 +83,16 @@ python3 scripts/build-store-zip.py  # Build clean vervin-chrome-web-store.zip
 
 ## Deploy on Vercel
 
-Pre-configured via [`vercel.json`](vercel.json) (`outputDirectory: "landing"`, `cleanUrls: true`):
+Pre-configured via [`vercel.json`](vercel.json) (`outputDirectory: "landing"`, `cleanUrls: true`, strict CSP & HSTS headers):
 - `/` — Landing page
 - `/app` — Full Vervin Web App
+- `/auth` — Sign In & Create Account
 - `/privacy` & `/terms` — Legal pages for Chrome Web Store submission
+
+### Security Highlights
+- **Authentication:** Salted **PBKDF2-SHA256** (100,000 iterations) password hashing + **HMAC-SHA256** signed JWT sessions (`worker/index.js`) with local Web Crypto fallback on static deployments.
+- **Chrome Extension Hardening:** Strict `content_security_policy` (`script-src 'self'; object-src 'none'`), minimal permissions (`storage`, `contextMenus`, `activeTab`), `sender.id === chrome.runtime.id` verification, allowlisted settings storage, and HTTPS/data-image URL validation.
+- **Web Headers:** Strict `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, and `X-Content-Type-Options: nosniff` in `vercel.json`.
 
 ---
 

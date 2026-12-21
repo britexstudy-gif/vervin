@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Vervin</title>
+  <meta name="description" content="Sign in or create your Vervin account to sync your phrasebook, daily limits, and plan across the Web App and Chrome Extension." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="webapp.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <div class="auth-left">
+      <div class="auth-header">
+        <a href="/" class="brand">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="brand-mark">
+            <rect width="32" height="32" rx="9" fill="url(#auGrad)" />
+            <path d="M8.8 10L15.4 23L22 10" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="23.5" cy="9" r="2.7" fill="#E9D5FF" />
+            <defs>
+              <linearGradient id="auGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#9333EA" />
+                <stop offset="1" stop-color="#4F46E5" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="wordmark">Vervin</span>
+        </a>
+        <a href="/app" class="ghost-btn">Continue as guest →</a>
+      </div>
+
+      <div class="auth-card">
+        <div class="seg full" id="authModeTabs">
+          <button type="button" class="seg-btn active" data-auth-mode="login" style="flex:1;">Sign in</button>
+          <button type="button" class="seg-btn" data-auth-mode="signup" style="flex:1;">Create account</button>
+        </div>
+
+        <div>
+          <h1 class="auth-title" id="authHeading">Welcome back</h1>
+          <p class="muted" id="authSub">Sign in to sync your phrasebook and plan across Web &amp; Chrome.</p>
+        </div>
+
+        <div class="auth-error hidden" id="authError" role="alert"></div>
+
+        <form id="authForm" class="auth-form" novalidate>
+          <div class="field hidden" id="nameField">
+            <label for="authName">Full name</label>
+            <input type="text" id="authName" class="input" autocomplete="name" placeholder="Alex Morgan" />
+          </div>
+
+          <div class="field">
+            <label for="authEmail">Email address</label>
+            <input type="email" id="authEmail" class="input" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="authPassword">Password</label>
+              <button type="button" class="ghost-btn" id="togglePwdBtn">Show</button>
+            </div>
+            <input type="password" id="authPassword" class="input" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters" />
+            <div class="pwd-meter hidden" id="pwdMeterWrap">
+              <div class="pwd-bar"><div class="pwd-fill" id="pwdFill"></div></div>
+              <span class="mono" id="pwdLabel">Minimum 8 chars</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-purple full" id="authSubmitBtn">Sign in</button>
+        </form>
+
+        <div class="auth-foot">
+          <span class="muted">Protected with PBKDF2-SHA256 hashing &amp; signed session tokens.</span>
+          <div class="auth-legal">
+            <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="auth-right" aria-hidden="true">
+      <div class="auth-grid-bg"></div>
+      <div class="auth-showcase">
+        <div class="lang-pill">Web App + Chrome Extension</div>
+        <h2>One account everywhere you read.</h2>
+        <p>Keep your saved idioms, daily quota, and Pro plan synced seamlessly between the Vervin Web App and Chrome Extension.</p>
+        <div class="auth-points">
+          <div class="auth-pt"><strong>Zero tracking</strong><span>Only processes text or images you explicitly send.</span></div>
+          <div class="auth-pt"><strong>Encrypted auth</strong><span>Salted PBKDF2-SHA256 passwords &amp; signed JWT sessions.</span></div>
+          <div class="auth-pt"><strong>Anki-ready phrasebook</strong><span>Export saved vocabulary to CSV in one click.</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="local.config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

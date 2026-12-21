@@ -52,10 +52,10 @@ def test_classic_and_module_scripts():
             target = (js.parent / imp).resolve()
             assert target.exists(), f"Broken relative import in {js.relative_to(ROOT)}: {imp}"
 
-    for html_path in [EXT / "popup.html", LANDING / "index.html", LANDING / "app.html", LANDING / "privacy.html", LANDING / "terms.html"]:
+    for html_path in [EXT / "popup.html", LANDING / "index.html", LANDING / "app.html", LANDING / "auth.html", LANDING / "privacy.html", LANDING / "terms.html"]:
         html = html_path.read_text(encoding="utf-8")
         for ref in re.findall(r"""(?:src|href)=["']([^"'#http][^"']*)["']""", html):
-            if ref in {"local.config.js", "/", "/app", "/#install", "/privacy", "/terms"}:
+            if ref in {"local.config.js", "/", "/app", "/auth", "/#install", "/privacy", "/terms"}:
                 continue  # optional local override or Vercel cleanUrl route
             assert (html_path.parent / ref).exists(), f"Missing HTML ref in {html_path.relative_to(ROOT)}: {ref}"
 
@@ -114,11 +114,36 @@ def test_no_leaked_secrets():
 def test_consumer_ui_clean():
     # Ensure user-facing UI never exposes raw developer API key inputs or model jargon
     forbidden = ["Cerebras API key", "Groq fallback key", "inkling-2-mini", "qwen-3.8"]
-    for p in [EXT / "popup.html", LANDING / "index.html", LANDING / "app.html"]:
+    for p in [EXT / "popup.html", LANDING / "index.html", LANDING / "app.html", LANDING / "auth.html"]:
         text = p.read_text(encoding="utf-8")
         for term in forbidden:
             assert term.lower() not in text.lower(), f"Developer jargon '{term}' leaked into {p.relative_to(ROOT)}"
     print("PASS consumer UI check (zero API key views or raw model jargon)")
+
+
+def test_security_hardening():
+    m = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))
+    csp = m.get("content_security_policy", {}).get("extension_pages", "")
+    assert "script-src 'self'" in csp and "object-src 'none'" in csp, "Extension CSP must enforce script-src 'self' and object-src 'none'"
+
+    bg = (EXT / "background.js").read_text(encoding="utf-8")
+    assert "sender.id !== chrome.runtime.id" in bg, "background.js must verify sender.id"
+    assert "SAFE_SETTINGS_KEYS" in bg, "background.js must allowlist saved settings keys"
+
+    worker = (WORKER / "index.js").read_text(encoding="utf-8")
+    assert "PBKDF2" in worker and "HMAC" in worker, "worker/index.js must use PBKDF2 + HMAC JWT auth"
+
+    vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    hdrs = {h["key"]: h["value"] for h in vercel["headers"][0]["headers"]}
+    assert "Content-Security-Policy" in hdrs and "Strict-Transport-Security" in hdrs, "vercel.json must set CSP & HSTS"
+
+    for p in list(EXT.rglob("*.js")) + list(LANDING.rglob("*.js")):
+        if p.name == "local.config.js":
+            continue
+        src = p.read_text(encoding="utf-8")
+        assert not re.search(r"\b(?:eval|Function)\s*\(", src), f"Unsafe dynamic code execution in {p.relative_to(ROOT)}"
+
+    print("PASS security hardening (extension CSP, sender verify, PBKDF2/JWT auth, Vercel CSP/HSTS)")
 
 
 def main():
@@ -127,6 +152,7 @@ def main():
     test_i18n_parity()
     test_no_leaked_secrets()
     test_consumer_ui_clean()
+    test_security_hardening()
     print("ALL TESTS PASSED")
 
 

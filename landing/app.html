@@ -61,6 +61,20 @@
       </nav>
 
       <div class="sb-footer">
+        <div class="account-box" id="accountBox">
+          <div class="account-row">
+            <div class="account-avatar" id="accountAvatar">G</div>
+            <div class="account-meta">
+              <div class="account-name" id="accountName">Guest session</div>
+              <div class="account-email" id="accountEmail">Sign in to sync</div>
+            </div>
+          </div>
+          <div class="account-actions">
+            <a href="/auth" class="btn btn-purple btn-xs full" id="signInLink">Sign in / Sign up</a>
+            <button type="button" class="btn btn-outline btn-xs full hidden" id="signOutBtn">Sign out</button>
+          </div>
+        </div>
+
         <div class="quota-box">
           <div class="quota-top">
             <span class="quota-plan" id="planLabel">Starter Plan</span>
@@ -402,7 +416,7 @@
 
   <div class="toast hidden" id="toast"></div>
 
-  <script src="local.config.js" onerror="void 0"></script>
+  <script src="local.config.js"></script>
   <script src="webapp.js"></script>
 </body>
 </html>

@@ -193,9 +193,30 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
+const SAFE_SETTINGS_KEYS = new Set([
+  "targetLang", "uiLang", "theme", "defaultTone", "floatingEnabled",
+  "snipActionMenu", "pinnedDefault", "wideDefault", "disabledDomains",
+  "licenseKey", "authToken", "plan",
+]);
+
+function isSafeImageInput(val) {
+  const s = String(val || "").trim();
+  if (!s) return true;
+  if (s.startsWith("data:image/")) return s.length <= 6 * 1024 * 1024;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     try {
+      if (!sender || sender.id !== chrome.runtime.id || !msg || typeof msg.type !== "string") {
+        return sendResponse({ error: "Unauthorized sender." });
+      }
       if (msg.type === "VERVIN_GET_STATE") {
         const { settings, usage, phrases, history, cardRect } = await getState();
         const keys = getEffectiveKeys(settings);
@@ -245,13 +266,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
 
       if (msg.type === "VERVIN_ANALYZE_IMAGE") {
+        const payload = msg.payload || {};
+        if (!isSafeImageInput(payload.imageDataUrl) || !isSafeImageInput(payload.imageUrl)) {
+          return sendResponse({ error: "Invalid image source." });
+        }
         const { settings, usage, phrases, history } = await getState();
         const quotaErr = checkQuota(settings, usage, phrases, 0);
         if (quotaErr) return sendResponse(quotaErr);
 
         const result = VERVIN_CONFIG.SAAS_WORKER_URL
-          ? await callWorkerEndpoint("/api/vision", msg.payload || {}, settings.licenseKey)
-          : await runVisionAnalysis(settings, msg.payload || {});
+          ? await callWorkerEndpoint("/api/vision", payload, settings.authToken || settings.licenseKey)
+          : await runVisionAnalysis(settings, payload);
         await recordUsage(usage, history, {
           mode: "photo",
           source: (result.extracted_text || "Photo snip").slice(0, 120),
@@ -301,7 +326,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
       if (msg.type === "VERVIN_SAVE_SETTINGS") {
         const { settings, usage, phrases } = await getState();
-        const updated = { ...settings, ...(msg.payload || {}) };
+        const safePatch = {};
+        for (const [k, v] of Object.entries(msg.payload || {})) {
+          if (SAFE_SETTINGS_KEYS.has(k)) safePatch[k] = v;
+        }
+        const updated = { ...settings, ...safePatch };
         await chrome.storage.local.set({ settings: updated });
         return sendResponse({ ok: true, settings: updated, usage: buildUsageSummary(updated, usage, phrases) });
       }
