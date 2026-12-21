@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { Logo } from "../components/Logo";
+import { BlurText } from "../components/reactbits/BlurText";
+import { SpotlightCard } from "../components/reactbits/SpotlightCard";
 import { authenticate } from "../lib/auth";
 import { useApp } from "../context/AppContext";
 
@@ -92,11 +94,13 @@ export function AuthPage() {
           </div>
 
           <div>
-            <h1 className="auth-title">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
+            <h1 className="auth-title">
+              <BlurText text={mode === "signup" ? "Create your account" : "Sign in to Vervin"} delayMs={45} />
+            </h1>
             <p className="muted">
               {mode === "signup"
-                ? "Start with 30 free daily lookups across the Web App & Chrome Extension."
-                : "Enter your credentials to open your Vervin workspace."}
+                ? "Includes 30 free daily lookups across the Web App and Chrome Extension."
+                : "Enter your email and password to open your Vervin workspace."}
             </p>
           </div>
 
@@ -204,9 +208,18 @@ export function AuthPage() {
           </div>
 
           <div className="auth-points">
-            <div className="auth-pt"><strong>Zero tracking</strong><span>Only processes text or images you explicitly submit.</span></div>
-            <div className="auth-pt"><strong>Hardened security</strong><span>Strict CSP, salted PBKDF2-SHA256 &amp; signed JWT sessions.</span></div>
-            <div className="auth-pt"><strong>Anki-ready phrasebook</strong><span>Save idioms and export to CSV in one click.</span></div>
+            <SpotlightCard className="auth-pt" spotlightColor="rgba(167, 139, 250, 0.22)">
+              <strong>Explicit selection only</strong>
+              <span>Processes only text or images you submit—never background tabs.</span>
+            </SpotlightCard>
+            <SpotlightCard className="auth-pt" spotlightColor="rgba(167, 139, 250, 0.22)">
+              <strong>Salted PBKDF2 &amp; JWT auth</strong>
+              <span>100,000-iteration password hashing and signed session tokens.</span>
+            </SpotlightCard>
+            <SpotlightCard className="auth-pt" spotlightColor="rgba(167, 139, 250, 0.22)">
+              <strong>Anki CSV phrasebook</strong>
+              <span>Save idioms from Web or Chrome and export in one click.</span>
+            </SpotlightCard>
           </div>
         </div>
       </aside>

@@ -562,6 +562,43 @@ body.dark .hero-full {
 .apm-line { font-size: 0.78rem; color: rgba(244, 242, 255, 0.74); }
 .app-loading { min-height: 100vh; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
 
+/* React Bits: SpotlightCard, BlurText, Magnet */
+.rb-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-color: rgba(124, 58, 237, 0.14);
+}
+.rb-spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(380px circle at var(--spot-x) var(--spot-y), var(--spot-color), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease);
+}
+.rb-spotlight-card:hover::after { opacity: 1; }
+
+.rb-blur-text { display: inline; }
+.rb-blur-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(8px);
+  transition: opacity 0.5s var(--ease-enter), filter 0.55s var(--ease-enter), transform 0.5s var(--ease-enter);
+}
+.rb-blur-word.in { opacity: 1; filter: blur(0); transform: translateY(0); }
+
+.rb-magnet { display: inline-block; transition: transform 0.22s var(--ease); will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-blur-word { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
+  .rb-magnet { transform: none !important; transition: none !important; }
+  .rb-spotlight-card::after { display: none; }
+}
+
 @media (max-width: 960px) {
   .hero-full-grid, .bento-grid, .bento-visual, .bento-split-inner, .pricing-grid, .steps, .app-shell, .split-grid, .auth-shell { grid-template-columns: 1fr; }
   .bento-wide { grid-column: span 1; }

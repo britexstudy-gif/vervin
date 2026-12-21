@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Check, FlaskConical, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "../components/Logo";
+import { BlurText } from "../components/reactbits/BlurText";
+import { CountUp } from "../components/reactbits/CountUp";
+import { Magnet } from "../components/reactbits/Magnet";
+import { SpotlightCard } from "../components/reactbits/SpotlightCard";
 import { PLANS, useApp } from "../context/AppContext";
 import type { PlanSpec } from "../types";
 
@@ -81,6 +85,8 @@ export function LandingPage() {
 
   const stage = HERO_DATA[heroMode];
   const planList = [PLANS.free, PLANS.pro, PLANS.power];
+  const primaryTo = session ? "/app" : "/auth?mode=signup";
+  const primaryLabel = session ? "Open Web App" : "Create free account";
 
   return (
     <div className="landing-root">
@@ -93,24 +99,16 @@ export function LandingPage() {
           </Link>
 
           <nav className="nav-links" aria-label="Primary">
-            <a href="#modes">Product</a>
+            <a href="#modes">Features</a>
+            <a href="#audiences">Use cases</a>
             <a href="#security">Security</a>
-            <a href="#shortcuts">Shortcuts</a>
             <a href="#pricing">Pricing</a>
           </nav>
 
           <div className="nav-right">
-            {session ? (
-              <Link to="/app" className="btn btn-purple btn-sm">
-                Open Workspace →
-              </Link>
-            ) : (
-              <>
-                <Link to="/auth" className="ghost-btn">Sign in</Link>
-                <Link to="/auth?mode=signup" className="btn btn-purple btn-sm">Get started free</Link>
-              </>
-            )}
-            <a href="#install" className="btn btn-ink btn-sm">Chrome Extension</a>
+            {!session && <Link to="/auth" className="ghost-btn">Sign in</Link>}
+            <Link to={primaryTo} className="btn btn-purple btn-sm">{primaryLabel}</Link>
+            <a href="#install" className="btn btn-ink btn-sm">Install Chrome extension</a>
           </div>
         </div>
       </header>
@@ -123,29 +121,32 @@ export function LandingPage() {
             <div className="hero-copy">
               <div className="hero-kicker enter-item enter-1">
                 <span className="kicker-dot" />
-                <span>Web App &amp; Manifest V3 Extension · 30 free daily lookups</span>
+                <span>Web App &amp; Chrome Extension · 30 free lookups a day</span>
               </div>
-              <h1 className="enter-item enter-2">
-                Read every page in your
-                <br />
-                <span className="serif-accent">own language.</span>
+              <h1>
+                <BlurText
+                  text="Translator, explainer, and photo OCR for bilingual readers."
+                  accentWords={["photo", "OCR"]}
+                />
               </h1>
               <p className="hero-lead enter-item enter-3">
-                Sign in to the Vervin Web App or install the Chrome extension to highlight any sentence or snip any image for instant translation, grammar notes, inline rewrites, and cited web search.
+                Translate idioms, unpack grammar, rewrite drafts in place, search cited sources, and snip text inside images—without switching between five browser tabs.
               </p>
               <div className="hero-cta enter-item enter-4">
-                <Link to={session ? "/app" : "/auth?mode=signup"} className="btn btn-purple btn-lg">
-                  <span>{session ? "Open Web App" : "Start free in Web App"}</span>
-                  <ArrowRight size={15} className="m-arrow" />
-                </Link>
+                <Magnet>
+                  <Link to={primaryTo} className="btn btn-purple btn-lg">
+                    <span>{primaryLabel}</span>
+                    <ArrowRight size={15} className="m-arrow" />
+                  </Link>
+                </Magnet>
                 <a href="#install" className="btn btn-outline btn-lg">Install Chrome extension</a>
               </div>
 
               <div className="hero-metrics enter-item enter-5">
-                <div><strong>~180ms</strong><span>Median response</span></div>
-                <div><strong>14</strong><span>Target languages</span></div>
-                <div><strong>8</strong><span>UI locales + RTL</span></div>
-                <div><strong>PBKDF2</strong><span>Salted JWT auth</span></div>
+                <div><strong><CountUp to={180} prefix="~" suffix="ms" /></strong><span>Median lookup</span></div>
+                <div><strong><CountUp to={30} suffix="/day" /></strong><span>Free Starter tier</span></div>
+                <div><strong><CountUp to={14} /></strong><span>Target languages</span></div>
+                <div><strong><CountUp to={8} /></strong><span>UI locales + RTL</span></div>
               </div>
             </div>
 
@@ -215,18 +216,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Interactive Pure-UI Bento Showcase */}
+        {/* Interactive Pure-UI Bento Showcase with React Bits SpotlightCard */}
         <section className="section" id="modes">
           <div className="container">
             <div className="sec-head">
-              <div className="eyebrow">Built for deep reading</div>
-              <h2>Five workspaces unified in one calm instrument</h2>
-              <p>Read foreign articles, polish messages, verify facts, extract text from images, and save vocabulary without tab clutter.</p>
+              <div className="eyebrow">Product</div>
+              <h2>Five workspaces in one floating card</h2>
+              <p>Translate passages, fix emails, verify claims, snip images, and save vocabulary without leaving your page.</p>
             </div>
 
             <div className="bento-grid">
-              {/* Card 1: Interactive Optical Snip Specimen */}
-              <article className="bento-card bento-wide bento-visual">
+              <SpotlightCard className="bento-card bento-wide bento-visual">
                 <div className="bento-media snip-ui-stage">
                   <div className="snip-doc-mock">
                     <div className="snip-doc-kicker">本日のおすすめ · TODAY'S SPECIAL</div>
@@ -253,23 +253,22 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className="bento-body">
-                  <div className="bento-kicker">Visual OCR &amp; Snip</div>
-                  <h3>Snip photos, slides, charts, and locked PDFs</h3>
-                  <p>Click any action on the left to preview how Vervin extracts and translates unselectable text from images—or press <kbd>Alt+Shift+S</kbd> in Chrome.</p>
+                  <div className="bento-kicker">Photo OCR &amp; Snip</div>
+                  <h3>Translate text locked inside images and PDFs</h3>
+                  <p>Press <kbd>Alt+Shift+S</kbd> on any webpage—or drop a screenshot into the Web App—to run OCR, translation, or Q&amp;A.</p>
                   <div className="bento-snip-pills">
-                    <span>Shift to snap image</span>
-                    <span>Clipboard Cmd+V</span>
-                    <span>Zoomable crop</span>
+                    <span>Shift snaps image</span>
+                    <span>Cmd+V clipboard</span>
+                    <span>Copy raw OCR</span>
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
 
-              {/* Card 2: Rewrite Diff Fragment */}
-              <article className="bento-card bento-frag-card">
+              <SpotlightCard className="bento-card bento-frag-card">
                 <div className="bento-copy">
                   <div className="bento-kicker">Rewrite Studio</div>
-                  <h3>Natural phrasing and inline edits</h3>
-                  <p>Fix grammar, sharpen tone across 4 styles, and click Replace right inside Gmail, Notion, or Docs.</p>
+                  <h3>Fix grammar and replace text in place</h3>
+                  <p>Switch between Natural, Concise, Formal, and Casual tone inside Gmail, Notion, or Docs.</p>
                 </div>
                 <div className="frag-panel" aria-hidden="true">
                   <div className="frag-window">
@@ -281,14 +280,13 @@ export function LandingPage() {
                     </div>
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
 
-              {/* Card 3: Cited Search Fragment */}
-              <article className="bento-card bento-frag-card">
+              <SpotlightCard className="bento-card bento-frag-card">
                 <div className="bento-copy">
                   <div className="bento-kicker">Cited Web Search</div>
-                  <h3>Verify claims without opening a tab</h3>
-                  <p>Highlight an unfamiliar term or paper to pull live sources into a concise cited summary.</p>
+                  <h3>Verify unfamiliar terms with live sources</h3>
+                  <p>Highlight a concept or claim to pull Wikipedia and web citations right beside your text.</p>
                 </div>
                 <div className="frag-panel" aria-hidden="true">
                   <div className="frag-window">
@@ -301,15 +299,14 @@ export function LandingPage() {
                     </div>
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
 
-              {/* Card 4: Command Palette & Window Controls */}
-              <article className="bento-card bento-wide">
+              <SpotlightCard className="bento-card bento-wide">
                 <div className="bento-split-inner">
                   <div>
-                    <div className="bento-kicker">UI Engineering</div>
-                    <h3>Keyboard-first control in Web &amp; Chrome</h3>
-                    <p>Press <kbd>⌘K</kbd> in the Web App to jump workspaces or export Anki CSV, and drag, pin, dock, or switch Light/Dark on the floating Chrome card.</p>
+                    <div className="bento-kicker">Workspace Controls</div>
+                    <h3>Keyboard-first in both Web App and Chrome</h3>
+                    <p>Press <kbd>⌘K</kbd> in the Web App to jump workspaces or export Anki CSV, and pin, dock, or mute sites in Chrome.</p>
                   </div>
                   <div className="bento-controls-preview">
                     {["⌘K Command palette", "Pin & dock card", "Light / Dark theme", "Mute noisy sites", "Anki CSV export", "8 UI languages"].map((c) => (
@@ -317,71 +314,63 @@ export function LandingPage() {
                     ))}
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
             </div>
           </div>
         </section>
 
-        {/* Security & Architecture */}
-        <section className="section section-stone" id="security">
+        {/* Founder Positioning: Who Uses Vervin */}
+        <section className="section section-stone" id="audiences">
           <div className="container">
             <div className="sec-head">
-              <div className="eyebrow">Security by design</div>
-              <h2>Hardened from auth to Chrome Web Store</h2>
-              <p>Built to protect your sessions, respect your privacy, and pass strict browser security reviews.</p>
+              <div className="eyebrow">Who uses Vervin</div>
+              <h2>Built for bilingual work, study, and research</h2>
+              <p>Replaces separate translator tabs, screenshot OCR apps, and grammar checkers with one tool.</p>
             </div>
             <div className="steps">
-              <div className="step">
-                <div className="sec-ico"><Lock size={17} /></div>
-                <h3>PBKDF2-SHA256 + Signed JWT</h3>
-                <p>Passwords are salted and hashed with 100,000 PBKDF2 iterations and paired with HMAC-SHA256 signed session tokens.</p>
-              </div>
-              <div className="step">
-                <div className="sec-ico"><ShieldCheck size={17} /></div>
-                <h3>Strict Extension CSP</h3>
-                <p>Manifest V3 enforces <code>script-src 'self'</code>, verifies <code>sender.id</code> on every message, and requests only 3 minimal permissions.</p>
-              </div>
-              <div className="step">
-                <div className="sec-ico"><Sparkles size={17} /></div>
-                <h3>Zero Background Tracking</h3>
-                <p>Vervin only processes the specific sentence you highlight or region you snip—never your browsing history or idle tabs.</p>
-              </div>
+              <SpotlightCard className="step">
+                <div className="sec-ico"><Briefcase size={17} /></div>
+                <h3>Remote teams &amp; bilingual workers</h3>
+                <p>Rewrite rough emails in Gmail or Slack and click Replace in place without copy-pasting across tabs.</p>
+              </SpotlightCard>
+              <SpotlightCard className="step">
+                <div className="sec-ico"><BookOpen size={17} /></div>
+                <h3>Students &amp; language learners</h3>
+                <p>Snip Japanese, French, or German slides and PDFs, unpack idioms, and export saved phrases to Anki CSV.</p>
+              </SpotlightCard>
+              <SpotlightCard className="step">
+                <div className="sec-ico"><FlaskConical size={17} /></div>
+                <h3>Researchers &amp; analysts</h3>
+                <p>Check technical terms and unfamiliar claims with cited Wikipedia summaries right next to the paper.</p>
+              </SpotlightCard>
             </div>
           </div>
         </section>
 
-        {/* Shortcuts */}
-        <section className="section" id="shortcuts">
+        {/* Account & Extension Security */}
+        <section className="section" id="security">
           <div className="container">
             <div className="sec-head">
-              <div className="eyebrow">Speed first</div>
-              <h2>Keyboard shortcuts</h2>
-              <p>Keep your hands on the keyboard across both the Web App and Chrome Extension.</p>
+              <div className="eyebrow">Security</div>
+              <h2>Account and extension security</h2>
+              <p>Minimal browser permissions, salted password hashing, and zero background page reading.</p>
             </div>
-            <div className="data-table">
-              <div className="dt-row dt-head">
-                <span>Action</span><span>Shortcut</span><span>Scope</span>
-              </div>
-              <div className="dt-row">
-                <strong>Command palette</strong>
-                <span><kbd>⌘</kbd> + <kbd>K</kbd></span>
-                <span className="muted">Web App global jump &amp; actions</span>
-              </div>
-              <div className="dt-row">
-                <strong>Translate &amp; explain</strong>
-                <span><kbd>Alt</kbd> + <kbd>L</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
-                <span className="muted">Any webpage or Web App</span>
-              </div>
-              <div className="dt-row">
-                <strong>Snip screen region</strong>
-                <span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></span>
-                <span className="muted">Any image, chart, or PDF</span>
-              </div>
-              <div className="dt-row">
-                <strong>Switch modes / workspaces</strong>
-                <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></span>
-                <span className="muted">Translate, Rewrite, Photo, Search, Saved</span>
-              </div>
+            <div className="steps">
+              <SpotlightCard className="step">
+                <div className="sec-ico"><Lock size={17} /></div>
+                <h3>PBKDF2-SHA256 &amp; Signed JWT</h3>
+                <p>Passwords are salted and hashed with 100,000 PBKDF2 iterations and paired with HMAC-SHA256 session tokens.</p>
+              </SpotlightCard>
+              <SpotlightCard className="step">
+                <div className="sec-ico"><ShieldCheck size={17} /></div>
+                <h3>Strict Manifest V3 CSP</h3>
+                <p>Enforces <code>script-src 'self'</code>, checks <code>sender.id</code> on every message, and requests only 3 minimal permissions.</p>
+              </SpotlightCard>
+              <SpotlightCard className="step">
+                <div className="sec-ico"><Sparkles size={17} /></div>
+                <h3>Explicit Selection Only</h3>
+                <p>Vervin only sends the text you highlight or region you snip—never your browsing history or idle tabs.</p>
+              </SpotlightCard>
             </div>
           </div>
         </section>
@@ -390,9 +379,9 @@ export function LandingPage() {
         <section className="section section-stone" id="install">
           <div className="container">
             <div className="sec-head">
-              <div className="eyebrow">Ready in 30 seconds</div>
-              <h2>Install the Chrome extension</h2>
-              <p>Works across Chrome, Arc, Brave, and Edge—or sign straight into the Web App with zero install.</p>
+              <div className="eyebrow">Chrome Extension</div>
+              <h2>Install in Chrome in 30 seconds</h2>
+              <p>Works in Chrome, Arc, Brave, and Edge—or sign straight into the Web App on any device.</p>
             </div>
             <div className="steps">
               <div className="step">
@@ -402,7 +391,7 @@ export function LandingPage() {
               </div>
               <div className="step">
                 <span className="step-idx">02</span>
-                <h3>Load Vervin</h3>
+                <h3>Load extension folder</h3>
                 <p>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder.</p>
               </div>
               <div className="step">
@@ -419,9 +408,9 @@ export function LandingPage() {
           <div className="container">
             <div className="sec-head-split">
               <div className="sec-head" style={{ marginBottom: 0 }}>
-                <div className="eyebrow">Simple pricing</div>
+                <div className="eyebrow">Pricing</div>
                 <h2>Plans and daily limits</h2>
-                <p>Start free with 30 lookups every day across Web &amp; Chrome. Upgrade when you need higher daily limits.</p>
+                <p>Start free with 30 lookups every day across Web &amp; Chrome. Upgrade when you hit the daily cap.</p>
               </div>
               <div className="seg">
                 <button type="button" className={`seg-btn ${cycle === "monthly" ? "active" : ""}`} onClick={() => setCycle("monthly")}>
@@ -437,7 +426,7 @@ export function LandingPage() {
               {planList.map((p) => {
                 const price = cycle === "yearly" ? p.yearly : p.monthly;
                 return (
-                  <div key={p.id} className={`price-card ${p.id === "pro" ? "featured" : ""}`}>
+                  <SpotlightCard key={p.id} className={`price-card ${p.id === "pro" ? "featured" : ""}`}>
                     <div className="price-head">
                       <h3>{p.name}</h3>
                       {p.badge && <span className="price-badge">{p.badge}</span>}
@@ -462,7 +451,7 @@ export function LandingPage() {
                         Choose {p.name}
                       </button>
                     )}
-                  </div>
+                  </SpotlightCard>
                 );
               })}
             </div>
@@ -475,18 +464,18 @@ export function LandingPage() {
             <div className="close-banner">
               <div className="close-grid-bg" aria-hidden="true" />
               <div className="close-banner-content">
-                <div className="close-kicker">Web App + Chrome Extension · Free daily tier</div>
+                <div className="close-kicker">30 free daily lookups · Web App &amp; Chrome</div>
                 <h2>
-                  Read every page in your
+                  Translate, rewrite, and snip
                   <br />
-                  <span className="serif-accent-light">own language.</span>
+                  <span className="serif-accent-light">without leaving your tab.</span>
                 </h2>
-                <p>30 free daily lookups. Create an account in 10 seconds to open your Vervin workspace.</p>
+                <p>Create an account to open the Vervin Web App, or load the Chrome extension in 30 seconds.</p>
                 <div className="close-actions">
-                  <Link to={session ? "/app" : "/auth?mode=signup"} className="btn btn-light btn-lg">
-                    {session ? "Open Workspace" : "Create free account"}
-                  </Link>
-                  <Link to="/auth" className="btn btn-dark-ghost btn-lg">Sign in</Link>
+                  <Magnet>
+                    <Link to={primaryTo} className="btn btn-light btn-lg">{primaryLabel}</Link>
+                  </Magnet>
+                  {!session && <Link to="/auth" className="btn btn-dark-ghost btn-lg">Sign in</Link>}
                 </div>
               </div>
             </div>
