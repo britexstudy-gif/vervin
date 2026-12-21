@@ -15,6 +15,12 @@ const INITIAL_TOGGLES = [
   { id: "pause", label: "Pause on Figma", sub: "Skip selection triggers on design canvases", on: false },
 ];
 
+const SEARCH_SOURCES = [
+  { num: "[1]", title: "Spaced repetition", sub: "spacing effect & recall", site: "Wikipedia" },
+  { num: "[2]", title: "Forgetting curve", sub: "Ebbinghaus retention", site: "Wikipedia" },
+  { num: "[3]", title: "Active recall", sub: "retrieval testing effect", site: "Wikipedia" },
+];
+
 const ARROW_SVG = (
   <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
     <path className="m-arrow__stem" d="M1 6h8" />
@@ -26,6 +32,7 @@ export function LandingPage() {
   const { session, notify } = useApp();
   const [demoId, setDemoId] = useState<DemoId>("idiom");
   const [diffApplied, setDiffApplied] = useState(false);
+  const [activeSrc, setActiveSrc] = useState(0);
   const [toggles, setToggles] = useState(INITIAL_TOGGLES);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
   const [selectedPlan, setSelectedPlan] = useState<PlanSpec | null>(null);
@@ -97,8 +104,8 @@ export function LandingPage() {
                     <Link to="/app" onClick={() => setMenuOpen(false)}>
                       Vervin Web App<span>Standalone workspace + Anki CSV export</span>
                     </Link>
-                    <a href="#install" onClick={() => setMenuOpen(false)}>
-                      Chrome Extension<span>Manifest V3, 3 minimal permissions</span>
+                    <a href="#pricing" onClick={() => setMenuOpen(false)}>
+                      Plans &amp; Limits<span>30 free daily lookups across Web &amp; Chrome</span>
                     </a>
                   </div>
                 </div>
@@ -130,7 +137,7 @@ export function LandingPage() {
       </header>
 
       <main id="top">
-        {/* SCREEN 1: Crisp editorial top + full-width live interactive browser stage (ZERO empty void) */}
+        {/* SCREEN 1: Tight editorial Hero + full-width live interactive browser stage */}
         <section className="vv-hero ground-base" aria-labelledby="hero-h">
           <div className="wrap vv-hero-wrap">
             <motion.div
@@ -168,7 +175,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SCREEN 2: True human-flow Demo (page at rest -> cursor selects/snaps -> Vervin opens & does the job) */}
+        {/* SCREEN 2: True human-flow Demo (page at rest -> cursor selects/snaps -> Vervin opens) */}
         <section className="vv-band ground-surface" id="demo" aria-labelledby="demo-h">
           <div className="wrap">
             <div className="section-head vv-compact-head">
@@ -182,7 +189,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SCREEN 3: Compact, tight 2x2 Features grid (NO 708px giant empty beige boxes!) */}
+        {/* SCREEN 3: Compact, interactive 2x2 Features grid */}
         <section className="vv-band ground-base" id="features" aria-labelledby="features-h">
           <div className="wrap">
             <div className="section-head vv-compact-head">
@@ -268,21 +275,18 @@ export function LandingPage() {
                       <kbd className="ui-search__kbd">4</kbd>
                     </div>
                     <ul className="ui-search__list">
-                      <li className="ui-search__row is-sel">
-                        <span className="ui-search__ico"><b>[1]</b></span>
-                        <span className="ui-search__t"><b>Spaced repetition</b> — spacing effect &amp; recall</span>
-                        <span className="ui-search__m">Wikipedia</span>
-                      </li>
-                      <li className="ui-search__row">
-                        <span className="ui-search__ico"><b>[2]</b></span>
-                        <span className="ui-search__t"><b>Forgetting curve</b> — Ebbinghaus retention</span>
-                        <span className="ui-search__m">Wikipedia</span>
-                      </li>
-                      <li className="ui-search__row">
-                        <span className="ui-search__ico"><b>[3]</b></span>
-                        <span className="ui-search__t"><b>Active recall</b> — retrieval testing effect</span>
-                        <span className="ui-search__m">Wikipedia</span>
-                      </li>
+                      {SEARCH_SOURCES.map((src, i) => (
+                        <li
+                          key={src.num}
+                          className={`ui-search__row ${activeSrc === i ? "is-sel" : ""}`}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => setActiveSrc(i)}
+                        >
+                          <span className="ui-search__ico"><b>{src.num}</b></span>
+                          <span className="ui-search__t"><b>{src.title}</b> — {src.sub}</span>
+                          <span className="ui-search__m">{src.site}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </div>
@@ -330,7 +334,7 @@ export function LandingPage() {
           <PhotoSnipShowcase />
         </section>
 
-        {/* SCREEN 5: Pricing (open hairline columns, clean horizontal billing switch) */}
+        {/* SCREEN 5: Pricing */}
         <section className="vv-band ground-surface" id="pricing" aria-labelledby="pricing-h">
           <div className="wrap">
             <div className="vv-pricing-head">
@@ -428,62 +432,39 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SCREEN 6: Chrome Install + Open FAQ */}
-        <section className="vv-band ground-base" id="install" aria-labelledby="install-h">
+        {/* SCREEN 6: Clean editorial Questions section (no developer install instructions) */}
+        <section className="vv-band ground-base" id="faq" aria-labelledby="faq-h">
           <div className="wrap grid">
-            <div className="span-5 stack-6">
+            <div className="span-4 stack-5">
               <div className="section-head" style={{ marginBottom: 0 }}>
-                <h2 id="install-h">Install in Chrome in 30 seconds</h2>
-                <p>Works on Chrome, Arc, Brave, and Edge — or open the Web App directly in any browser.</p>
+                <h2 id="faq-h">Common questions</h2>
+                <p>Straight answers on privacy, Photo Snip OCR, saved phrases, and how Vervin works across your tabs.</p>
               </div>
-              <ul className="rows">
-                <li>
-                  <span className="rows__name">Open extensions</span>
-                  <span className="rows__value mono">01</span>
-                  <p>Go to <code>chrome://extensions</code> and turn on Developer mode in the top right.</p>
-                </li>
-                <li>
-                  <span className="rows__name">Load unpacked folder</span>
-                  <span className="rows__value mono">02</span>
-                  <p>Click <strong>Load unpacked</strong> and choose the <code>extension/</code> folder from the Vervin zip.</p>
-                </li>
-                <li>
-                  <span className="rows__name">Highlight or snip</span>
-                  <span className="rows__value mono">03</span>
-                  <p>Select any text on a webpage or press <code>Alt+Shift+S</code> to translate text inside a photo.</p>
-                </li>
-              </ul>
               <div className="btn-row">
                 <Link className="btn btn--primary" to={primaryTo}>
                   {primaryLabel}
                   {ARROW_SVG}
                 </Link>
-                <Link className="btn btn--secondary" to="/auth">
-                  Sign in to Web App
-                </Link>
               </div>
             </div>
 
-            <div className="span-6 start-7" id="faq">
-              <div className="section-head" style={{ marginBottom: "28px" }}>
-                <h2>Common questions</h2>
-              </div>
+            <div className="span-7 start-6">
               <div className="faq">
                 <div className="faq__item">
                   <h3>Does Vervin read the pages I visit in the background?</h3>
-                  <p>No. Vervin only sends the exact text you highlight or the screenshot region you drag to snip. The extension requests three minimal permissions: storage, contextMenus, and activeTab.</p>
+                  <p>No. Vervin only sends the exact text you highlight or the screenshot region you drag to snip. It never reads background tabs or browsing history.</p>
                 </div>
                 <div className="faq__item">
                   <h3>How does Photo Snip work on PDFs and images?</h3>
-                  <p>Press Alt+Shift+S to drag over any slide, chart, or menu photo—or hold Shift to snap to an image—then pick Translate, Explain, Copy OCR, or Ask.</p>
+                  <p>Press Alt+Shift+S to drag over any slide, ticket, chart, or scanned document—or hold Shift to snap onto an image—then pick Translate, Explain, Copy OCR, or Ask.</p>
                 </div>
                 <div className="faq__item">
                   <h3>Can I export saved vocabulary to Anki?</h3>
                   <p>Yes. Every phrase you save in the floating card or Web App lands in your searchable phrasebook and exports cleanly as an Anki-ready CSV file.</p>
                 </div>
                 <div className="faq__item">
-                  <h3>Do I need to enter my own API key?</h3>
-                  <p>No. Vervin works out of the box with a clean account sign-in and 30 free daily lookups across both the Web App and Chrome Extension.</p>
+                  <h3>Which languages and browsers are supported?</h3>
+                  <p>Vervin translates across 14 target languages with an 8-language interface (including RTL) and runs in Chrome, Arc, Brave, Edge, and any browser via the Web App.</p>
                 </div>
               </div>
             </div>
@@ -524,10 +505,10 @@ export function LandingPage() {
                 </ul>
               </div>
               <div className="span-2 footer__col">
-                <h3>Extension</h3>
+                <h3>Workspace</h3>
                 <ul>
-                  <li><a href="#install">Chrome install</a></li>
                   <li><Link to="/app">Web App</Link></li>
+                  <li><Link to="/auth">Sign in</Link></li>
                   <li><a href="#faq">Questions</a></li>
                 </ul>
               </div>
@@ -536,13 +517,12 @@ export function LandingPage() {
                 <ul>
                   <li><Link to="/privacy">Privacy</Link></li>
                   <li><Link to="/terms">Terms</Link></li>
-                  <li><Link to="/auth">Sign in</Link></li>
                 </ul>
               </div>
             </div>
             <div className="footer__legal">
               <span>&copy; 2026 Vervin</span>
-              <span>PBKDF2-SHA256 &amp; Signed JWT · Strict Manifest V3 CSP</span>
+              <span>Selection-only privacy · Zero background tracking</span>
             </div>
           </div>
         </div>

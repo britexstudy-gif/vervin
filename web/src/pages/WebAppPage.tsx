@@ -383,7 +383,7 @@ export function WebAppPage() {
             </button>
           </div>
 
-          <Link to="/#install" className="ext-promo">
+          <Link to="/#demo" className="ext-promo">
             <div className="ext-promo-title">Chrome Extension</div>
             <div className="ext-promo-sub">Highlight &amp; snip on any tab →</div>
           </Link>

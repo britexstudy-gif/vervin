@@ -70,13 +70,13 @@ export const DEMO_SCENES: {
   {
     id: "idiom",
     tab: "Highlight & Translate",
-    url: "notion.so/reading-notes/kyoto",
+    url: "zeit.de/wirtschaft/strategie",
     actionWord: "Translate",
-    langPill: "Japanese → English",
-    ms: "180 ms",
-    result: "Let's treasure every once-in-a-lifetime encounter and be grateful for today's meeting.",
-    noteTitle: "一期一会 (ichigo ichie)",
-    noteBody: "Literally 'one lifetime, one meeting' — reminds readers each gathering happens once.",
+    langPill: "German → English",
+    ms: "170 ms",
+    result: "Life punishes those who arrive too late — especially during product launches.",
+    noteTitle: "German proverb · Wer zu spät kommt",
+    noteBody: "Famous expression warning against hesitation; uses relative clause 'wer… den' ('whoever… them').",
   },
   {
     id: "rewrite",
@@ -84,7 +84,7 @@ export const DEMO_SCENES: {
     url: "mail.google.com/mail/u/0/#compose",
     actionWord: "Rewrite",
     langPill: "Natural tone",
-    ms: "160 ms",
+    ms: "155 ms",
     result: "We planned to ship the update yesterday, but the API kept timing out.",
     noteTitle: "3 fixes · Ready to replace",
     noteBody: "Fixed past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
@@ -92,13 +92,13 @@ export const DEMO_SCENES: {
   {
     id: "snip",
     tab: "Photo Snip OCR",
-    url: "travel-kyoto.jp/cafes/kamome",
+    url: "louvre.fr/visite/horaires",
     actionWord: "Translate",
-    langPill: "Photo OCR · 312 × 94 px",
-    ms: "280 ms",
-    result: "Matcha Latte (Hot / Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included.",
-    noteTitle: "税込価格 (zeikomi kakaku)",
-    noteBody: "Read straight from an unselectable café signboard photo via Alt+Shift+S.",
+    langPill: "French OCR · 312 × 94 px",
+    ms: "250 ms",
+    result: "Pyramid Entrance · Open 09:00–18:00 · Closed Tuesdays · Ticket €22.",
+    noteTitle: "Fermé le mardi · Entrée Pyramide",
+    noteBody: "Extracted straight from an unselectable museum hours graphic via Alt+Shift+S.",
   },
   {
     id: "search",
@@ -106,19 +106,17 @@ export const DEMO_SCENES: {
     url: "arxiv.org/abs/memory-recall",
     actionWord: "Search",
     langPill: "Wikipedia [1]",
-    ms: "320 ms",
+    ms: "310 ms",
     result: "Spaced repetition schedules reviews at widening intervals right before forgetting, boosting long-term recall [1].",
     noteTitle: "[1] Spaced repetition — Wikipedia",
     noteBody: "Verified right beside the paper with clickable citations — zero extra browser tabs.",
   },
 ];
 
-// Smooth quintic ease-in-out for organic human wrist velocity
 function easeInOutQuint(t: number): number {
   return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
 }
 
-// Gentle ease-out for dragging selections & snips
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -133,8 +131,8 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
   const [autoPlay, setAutoPlay] = useState(true);
   const [stepCaption, setStepCaption] = useState("Reading page…");
   const [shortcutHud, setShortcutHud] = useState<string | null>(null);
-  const [hlProgress, setHlProgress] = useState(0); // 0..1 locked 1:1 to I-beam drag
-  const [snipRect, setSnipRect] = useState({ w: 0, h: 0, visible: false }); // 0..100% locked 1:1 to crosshair drag
+  const [hlProgress, setHlProgress] = useState(0);
+  const [snipRect, setSnipRect] = useState({ w: 0, h: 0, visible: false });
   const [streamWords, setStreamWords] = useState(999);
   const [hoveredTarget, setHoveredTarget] = useState<string | null>(null);
   const [pressedTarget, setPressedTarget] = useState<string | null>(null);
@@ -153,7 +151,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
   const allWords = scene.result.split(" ");
   const visibleResult = allWords.slice(0, streamWords).join(" ");
 
-  // Stream words smoothly whenever result phase opens
   useEffect(() => {
     if (phase !== "result" && phase !== "applied") return;
     if (!autoPlay) {
@@ -171,11 +168,10 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
       } else {
         setStreamWords(count);
       }
-    }, 36);
+    }, 34);
     return () => window.clearInterval(id);
   }, [phase, demoId, autoPlay]);
 
-  // 60fps curved Bezier cursor & drag-locked choreography
   useEffect(() => {
     if (!autoPlay) {
       setCursorVisible(false);
@@ -215,7 +211,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
       }
     };
 
-    // Organic quadratic Bezier glide with distance-adaptive duration & subtle wrist arc
     const moveCursor = (
       tx: number,
       ty: number,
@@ -234,7 +229,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
         const dist = Math.hypot(dx, dy);
         const dur = opts?.duration ?? Math.max(320, Math.min(720, dist * 1.45));
         const arcMag = opts?.arc ?? Math.min(34, dist * 0.14);
-        // Perpendicular control point for natural slight wrist curve
         const nx = dist > 1 ? -dy / dist : 0;
         const ny = dist > 1 ? dx / dist : 0;
         const cx = (sx + tx) * 0.5 + nx * arcMag;
@@ -310,14 +304,12 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
       setCursorVisible(true);
       setStepCaption(id === "snip" ? "1. Viewing image on page" : "1. Reading page");
 
-      // Natural entry drift
       setCursorXY(64, 290);
       await moveCursor(116, 240, { duration: 480, arc: -12 });
       await wait(320);
       if (!alive) return;
 
       if (id === "snip") {
-        // Flash Alt+Shift+S shortcut HUD & switch to precision crosshair!
         setShortcutHud("Alt + Shift + S");
         setCursorKind("crosshair");
         setStepCaption("2. Alt + Shift + S · Dragging snip box");
@@ -334,7 +326,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           setSnipRect({ w: 2, h: 2, visible: true });
           await wait(100);
           if (!alive) return;
-          // 1:1 locked diagonal drag — reticle tracks the crosshair tip every single frame!
           await moveCursor(ex, ey, {
             duration: 760,
             arc: 0,
@@ -349,7 +340,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           setShortcutHud(null);
         }
       } else {
-        // Move to start of text -> switch to I-beam -> drag-highlight 1:1 with cursor!
         const box = getBox("[data-hl-target]");
         if (box) {
           const sx = box.left + 4;
@@ -364,7 +354,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           if (!alive) return;
           setPhase("selecting");
           setCursorDown(true);
-          // 1:1 locked text highlight paint directly behind the moving I-beam!
           await moveCursor(ex, ey, {
             duration: 740,
             arc: 0,
@@ -376,32 +365,27 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
         }
       }
 
-      // 3. Vervin floating pill springs open right next to the selection
       setPhase("pill");
       setCursorKind("arrow");
       setStepCaption("3. Vervin pill pops open");
       await wait(260);
       if (!alive) return;
 
-      // 4. Cursor glides onto the pill button and clicks it with ripple + press
       await clickEl("[data-pill-action]", "pill");
       if (!alive) return;
 
-      // 5. Vervin card springs open with snappy shimmer, then streams result
       setPhase("loading");
       setCursorKind("arrow");
       setStepCaption("4. Vervin opens beside text…");
-      // Drift cursor naturally off to the side so it doesn't cover text
       moveCursor(cursorPosRef.current.x + 28, cursorPosRef.current.y + 34, { duration: 360, arc: 8 });
       await wait(340);
       if (!alive) return;
 
       setPhase("result");
-      setStepCaption(id === "snip" ? "5. Photo text translated in 280 ms" : "5. Ready right beside the page");
+      setStepCaption(id === "snip" ? "5. Photo text translated in 250 ms" : "5. Ready right beside the page");
       await wait(1400);
       if (!alive) return;
 
-      // 6. For Gmail Rewrite, cursor glides smoothly to Replace in place and clicks it!
       if (id === "rewrite") {
         await clickEl("[data-card-replace]", "replace");
         if (!alive) return;
@@ -500,21 +484,21 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           <div className="vv-demo-page-content">
             {demoId === "idiom" && (
               <>
-                <div className="vv-demo-kicker">Notion · Japanese Literature Notes</div>
-                <h3 className="vv-demo-h">Tea ceremony hospitality</h3>
+                <div className="vv-demo-kicker">DIE ZEIT · Wirtschaft &amp; Strategie</div>
+                <h3 className="vv-demo-h">Warum Geschwindigkeit entscheidet</h3>
                 <p className="vv-demo-p">
-                  In 16th-century tea essays, Sen no Rikyū’s disciples wrote:{" "}
+                  Im Rückblick auf das letzte Quartal brachte der Gründer es auf den Punkt:{" "}
                   <mark
                     data-hl-target
                     className={`vv-demo-hl ${hlProgress > 0.02 ? "is-live" : ""}`}
                     style={{ ["--hl-pct" as string]: `${(hlProgress * 100).toFixed(1)}%` }}
                   >
-                    「一期一会を大切にして、今日の出会いに感謝しましょう。」
+                    „Wer zu spät kommt, den bestraft das Leben — besonders bei Produktstarts.“
                   </mark>{" "}
-                  reminding hosts to treat every single gathering as unrepeatable.
+                  Kleine Teams reagieren heute doppelt so schnell.
                 </p>
                 <p className="vv-demo-p is-muted">
-                  The phrase later entered everyday Japanese etiquette, architecture, and craft design.
+                  Die Studie verglich 140 europäische Softwareunternehmen über drei Jahre.
                 </p>
               </>
             )}
@@ -542,24 +526,23 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
 
             {demoId === "snip" && (
               <>
-                <div className="vv-demo-kicker">Travel guide · Embedded photo (unselectable text)</div>
+                <div className="vv-demo-kicker">Musée du Louvre · Embedded graphic (unselectable text)</div>
                 <div className="vv-demo-photo-card" data-snip-zone>
                   <div className="vv-demo-photo-head">
-                    <span>珈琲 喫茶 かもめ · KYOTO</span>
+                    <span>MUSÉE DU LOUVRE · PARIS</span>
                     <span className="mono">JPG IMAGE</span>
                   </div>
                   <div className="vv-demo-photo-crop-zone">
                     <div className="vv-demo-photo-row">
-                      <span>抹茶ラテ（ホット・アイス）</span>
-                      <b>¥680</b>
+                      <span>ENTRÉE PYRAMIDE · OUVERT</span>
+                      <b>09:00–18:00</b>
                     </div>
                     <div className="vv-demo-photo-row">
-                      <span>黒蜜きな粉トースト</span>
-                      <b>¥820</b>
+                      <span>FERMÉ LE MARDI · TARIF PLEIN</span>
+                      <b>22 €</b>
                     </div>
-                    <div className="vv-demo-photo-sub">※ 税込価格 · オーツミルク変更 +¥80</div>
+                    <div className="vv-demo-photo-sub">Réservation conseillée en ligne · Dernier accès 17:00</div>
 
-                    {/* 1:1 crosshair-locked live drag snip rectangle */}
                     {snipRect.visible && (
                       <div
                         className="vv-demo-snip-live"
@@ -596,7 +579,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
               </>
             )}
 
-            {/* Floating Vervin pill — springs in crisp and unmounts cleanly (no ghost fade) */}
             <AnimatePresence>
               {showPill && (
                 <motion.div
@@ -684,7 +666,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           </div>
         </div>
 
-        {/* Keycap HUD overlay when Alt+Shift+S activates Photo Snip */}
         <AnimatePresence>
           {shortcutHud && (
             <motion.div
@@ -702,7 +683,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           )}
         </AnimatePresence>
 
-        {/* Tactile double-ring click ripple */}
         {ring.tick > 0 && (
           <span
             key={ring.tick}
@@ -712,7 +692,6 @@ export function AnimatedDemoWindow({ demoId, onSelectDemo }: AnimatedDemoWindowP
           />
         )}
 
-        {/* 60fps requestAnimationFrame curved-path cursor (Arrow / I-Beam / Crosshair / Hand) */}
         <span
           ref={cursorElRef}
           className={`vv-raf-cursor vv-raf-cursor--${cursorKind} ${cursorVisible ? "is-vis" : ""} ${cursorDown ? "is-down" : ""}`}

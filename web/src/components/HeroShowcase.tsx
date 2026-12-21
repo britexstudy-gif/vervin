@@ -19,28 +19,28 @@ const HOTSPOTS: Record<
 > = {
   idiom: {
     pill: "Translate",
-    badge: "Japanese → English",
-    ms: "180 ms",
-    result: "Let's treasure every once-in-a-lifetime encounter.",
-    pron: "Ichigo ichie o taisetsu ni shimashō.",
-    noteTitle: "一期一会 (ichigo ichie)",
-    noteBody: "Four-character idiom: one lifetime, one meeting — each gathering happens only once.",
+    badge: "Spanish → English",
+    ms: "175 ms",
+    result: "Sometimes you have to take the first step even when the path isn't clear.",
+    pron: "dar el primer paso · literally 'to give the first step'",
+    noteTitle: "Idiom · Natural phrasing",
+    noteBody: "Translated naturally as 'take the first step' rather than the literal 'give the first step'.",
     actionLabel: "Save to Anki",
   },
   photo: {
     pill: "Snip OCR",
-    badge: "Photo Snip · 280 × 86 px",
-    ms: "260 ms",
-    result: "Matcha Latte (Hot / Iced) ¥680 · Kinako Toast ¥820 · Tax included.",
-    pron: "Extracted directly from unselectable menu photo",
-    noteTitle: "税込価格 (zeikomi kakaku)",
-    noteBody: "Includes 10% consumption tax. Hold Shift while snipping to snap onto images.",
+    badge: "Italian → English · 288 × 84 px",
+    ms: "240 ms",
+    result: "Milano Centrale · Platform 14 · Frecciarossa 9624 · Departs 14:25 (10 min delay).",
+    pron: "Extracted directly from unselectable station board photo",
+    noteTitle: "Binario / Ritardo",
+    noteBody: "'Binario' means track or platform; 'ritardo' indicates a departure delay.",
     actionLabel: "Copy OCR",
   },
   rewrite: {
     pill: "Rewrite",
     badge: "Natural tone · 1-click Replace",
-    ms: "155 ms",
+    ms: "150 ms",
     result: "Sorry for the delayed reply — could we move our meeting to Friday?",
     pron: "Polished phrasing and punctuation · Natural tone",
     noteTitle: "Inline Gmail & Slack polish",
@@ -61,7 +61,6 @@ export function HeroShowcase() {
 
   return (
     <div className="vv-hero-browser">
-      {/* Slim realistic browser chrome */}
       <div className="vv-browser-bar">
         <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
         <div className="vv-browser-tabs">
@@ -70,14 +69,14 @@ export function HeroShowcase() {
             className={`vv-btab ${active === "idiom" ? "is-on" : ""}`}
             onClick={() => selectSpot("idiom")}
           >
-            kyoto-journal.jp
+            elpais.com/cultura
           </button>
           <button
             type="button"
             className={`vv-btab ${active === "photo" ? "is-on" : ""}`}
             onClick={() => selectSpot("photo")}
           >
-            cafe-menu.jpg
+            milano-board.jpg
           </button>
           <button
             type="button"
@@ -93,15 +92,14 @@ export function HeroShowcase() {
         </div>
       </div>
 
-      {/* Dense, realistic split webpage + live Vervin card right beside the target (ZERO empty void) */}
       <div className="vv-hero-canvas">
-        {/* Left: Real webpage content (interactive: click the text, photo, or draft) */}
+        {/* Left: Real interactive webpage content */}
         <div className="vv-hero-doc">
-          <div className="vv-hero-doc-kicker">Kyoto Craft Journal · Click any item to inspect</div>
-          <h3 className="vv-hero-doc-title">茶の湯と一期一会 — Notes from a quiet Kyoto morning</h3>
+          <div className="vv-hero-doc-kicker">El País · Cultura · Click any item to inspect</div>
+          <h3 className="vv-hero-doc-title">El arte de empezar sin certezas</h3>
 
           <p className="vv-hero-doc-p">
-            Before pouring the first bowl, the host reminded everyone:{" "}
+            En su última entrevista, la arquitecta resumió su proceso creativo:{" "}
             <mark
               role="button"
               tabIndex={0}
@@ -109,13 +107,13 @@ export function HeroShowcase() {
               onClick={() => selectSpot("idiom")}
               onKeyDown={(e) => e.key === "Enter" && selectSpot("idiom")}
             >
-              「一期一会を大切にしましょう。」
+              “A veces hay que dar el primer paso aunque el camino no esté claro.”
             </mark>{" "}
-            Each gathering occurs only once in a lifetime.
+            Una lección que aplica a cada proyecto.
           </p>
 
           <div className="vv-hero-doc-row">
-            {/* Clickable embedded photo card */}
+            {/* Clickable Italian station board photo card */}
             <div
               role="button"
               tabIndex={0}
@@ -124,12 +122,12 @@ export function HeroShowcase() {
               onKeyDown={(e) => e.key === "Enter" && selectSpot("photo")}
             >
               <div className="vv-hero-photo-tag">
-                <span>珈琲 かもめ</span>
+                <span>MILANO CENTRALE</span>
                 <span className="mono">SNIP PHOTO</span>
               </div>
               <div className="vv-hero-photo-lines">
-                <div><span>抹茶ラテ</span><b>¥680</b></div>
-                <div><span>黒蜜きな粉トースト</span><b>¥820</b></div>
+                <div><span>FR 9624 · BINARIO 14</span><b>14:25</b></div>
+                <div><span>RITARDO STIMATO</span><b>+10 MIN</b></div>
               </div>
               {active === "photo" && <span className="vv-hero-reticle" aria-hidden="true" />}
             </div>
@@ -155,7 +153,7 @@ export function HeroShowcase() {
           </div>
         </div>
 
-        {/* Right: Floating Vervin pill + live floating result card right beside it */}
+        {/* Right: Floating Vervin pill + live floating result card */}
         <div className="vv-hero-overlay">
           <div className="vv-hero-pill">
             <Logo size={14} id="heroPillLogo" />

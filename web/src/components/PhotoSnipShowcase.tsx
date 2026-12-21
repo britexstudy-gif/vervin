@@ -20,25 +20,25 @@ const SNIP_MODES: {
     id: "translate",
     num: "01",
     label: "Translate",
-    sub: "Natural English from menus, slides, and signs",
+    sub: "Natural English from travel boards, slides, and PDFs",
     target: "top",
     dim: "312 × 94 px",
-    badge: "Japanese → English",
-    title: "Matcha Latte (Hot / Iced) ¥680 · Kinako Toast ¥820",
-    body: "Prices include consumption tax (税込価格). Seasonal roast available until 17:00.",
-    meta: "290 ms · Vertical & horizontal kana",
+    badge: "Spanish → English",
+    title: "AVE 3082 to Madrid · Departs 16:40 · Gate B12",
+    body: "Boarding closes 5 minutes before departure (Embarque cerrado 5 min antes).",
+    meta: "240 ms · Read directly from pixels",
   },
   {
     id: "explain",
     num: "02",
     label: "Explain",
-    sub: "Unpack unfamiliar terms, labels, and abbreviations",
+    sub: "Unpack unfamiliar terms, fare rules, and labels",
     target: "top",
     dim: "312 × 94 px",
-    badge: "Cultural & menu note",
-    title: "黒蜜きな粉 (kuromitsu kinako)",
-    body: "Okinawan dark brown sugar syrup paired with roasted soybean flour — a classic Kyoto café topping.",
-    meta: "Explained directly from pixels",
+    badge: "Travel & ticket note",
+    title: "AVE (Alta Velocidad Española)",
+    body: "Spain's high-speed rail service — requires luggage security screening before reaching Gate B12.",
+    meta: "Explained directly from the crop",
   },
   {
     id: "ocr",
@@ -48,9 +48,9 @@ const SNIP_MODES: {
     target: "bottom",
     dim: "286 × 52 px",
     badge: "Plain text extracted",
-    title: "本日のハンドドリップ（深煎り）¥620 · オーツミルク変更 +¥80",
+    title: "EQUIPAJE DE MANO INCLUIDO · CAMBIO SIN COSTO HASTA 24H",
     body: "Clean UTF-8 text copied to your clipboard or sent straight to Cited Search.",
-    meta: "34 characters · 1-click copy",
+    meta: "55 characters · 1-click copy",
   },
   {
     id: "ask",
@@ -59,9 +59,9 @@ const SNIP_MODES: {
     sub: "Ask any follow-up question about the cropped region",
     target: "bottom",
     dim: "286 × 52 px",
-    badge: "Q: Is there a dairy-free option?",
-    title: "Hand-drip coffee (¥620) is dairy-free, and oat milk is +¥80.",
-    body: "Reads the bottom footnote (オーツミルク変更 +¥80) directly from the cropped menu photo.",
+    badge: "Q: Can I reschedule this ticket for free?",
+    title: "Yes — free ticket changes are allowed up to 24 hours before departure.",
+    body: "Reads the bottom fare policy ('Cambio sin costo hasta 24h') directly from the screenshot.",
     meta: "Answered in context",
   },
 ];
@@ -119,12 +119,11 @@ export function PhotoSnipShowcase() {
         </ul>
       </div>
 
-      {/* De-boxed: sits directly on the dark ground — zero outer wrapper box */}
       <div className="span-7 start-6 vv-snip-open">
         <div className="vv-menu-canvas">
           <div className="vv-menu-head">
-            <span>珈琲 喫茶 かもめ · KYOTO</span>
-            <span className="mono">MENU.JPG · UNSELECTABLE</span>
+            <span>BARCELONA SANTS · RENFE</span>
+            <span className="mono">TICKET.PDF · UNSELECTABLE</span>
           </div>
 
           <div className={`vv-menu-region ${active.target === "top" ? "is-locked" : "is-dim"}`}>
@@ -143,12 +142,12 @@ export function PhotoSnipShowcase() {
               </motion.div>
             )}
             <div className="vv-menu-line">
-              <span>抹茶ラテ（ホット・アイス）</span>
-              <b>¥680</b>
+              <span>AVE 3082 · MADRID PUERTA DE ATOCHA</span>
+              <b>16:40</b>
             </div>
             <div className="vv-menu-line">
-              <span>黒蜜きな粉トースト</span>
-              <b>¥820</b>
+              <span>PUERTA B12 · EMBARQUE CERRADO 5 MIN ANTES</span>
+              <b>COCHE 04</b>
             </div>
           </div>
 
@@ -168,10 +167,10 @@ export function PhotoSnipShowcase() {
               </motion.div>
             )}
             <div className="vv-menu-line">
-              <span>本日のハンドドリップ（深煎り）</span>
-              <b>¥620</b>
+              <span>EQUIPAJE DE MANO INCLUIDO</span>
+              <b>TARIFA ELIGE</b>
             </div>
-            <div className="vv-menu-foot-note">※ 税込価格 · オーツミルク変更 +¥80</div>
+            <div className="vv-menu-foot-note">CAMBIO SIN COSTO HASTA 24H ANTES DE LA SALIDA</div>
           </div>
 
           <div className="vv-snip-bar" role="tablist" aria-label="Snip actions">
