@@ -235,7 +235,7 @@ kbd {
 }
 .btn-dark-ghost:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
 
-/* Editorial Hero Banner */
+/* Editorial Hero Canvas (Pure CSS architectural grid + radial wash) */
 .hero-section { padding: 24px 0 28px; }
 .hero-banner {
   position: relative;
@@ -243,25 +243,23 @@ kbd {
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
-  background: #f9f7f3;
-  min-height: 530px;
+  background:
+    radial-gradient(620px 420px at 88% 22%, rgba(124, 58, 237, 0.12), transparent 70%),
+    radial-gradient(480px 360px at 78% 88%, rgba(79, 70, 229, 0.08), transparent 70%),
+    linear-gradient(135deg, #ffffff 0%, #faf9f6 55%, #f4f1fa 100%);
+  min-height: 520px;
   display: flex;
   align-items: center;
 }
-.hero-banner-bg {
+.hero-grid-bg {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
-  pointer-events: none;
-  user-select: none;
-}
-.hero-banner-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(96deg, rgba(250, 249, 246, 0.96) 0%, rgba(250, 249, 246, 0.88) 46%, rgba(250, 249, 246, 0.2) 100%);
+  background-image:
+    linear-gradient(to right, rgba(22, 20, 31, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 20, 31, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 80% 80% at 75% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 75% 45%, #000 35%, transparent 100%);
   pointer-events: none;
 }
 
@@ -785,7 +783,7 @@ kbd {
 }
 .bento-card p { font-size: 0.94rem; color: var(--body); max-width: 48ch; }
 
-/* Card 1: Visual Snip Banner */
+/* Card 1: Pure-UI Optical Snip Showcase (Zero AI images) */
 .bento-visual {
   padding: 0;
   overflow: hidden;
@@ -793,31 +791,91 @@ kbd {
   grid-template-columns: 1.18fr 0.82fr;
   gap: 0;
 }
-.bento-media { position: relative; min-height: 320px; overflow: hidden; background: var(--stone); }
-.bento-media img {
+.bento-media.snip-ui-stage {
+  position: relative;
+  min-height: 320px;
+  background:
+    radial-gradient(420px 260px at 50% 45%, rgba(124, 58, 237, 0.1), transparent 72%),
+    linear-gradient(155deg, #f5f3fa 0%, #f2f0ea 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 28px 56px;
+}
+.snip-doc-mock {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.6s var(--ease-enter);
+  max-width: 390px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 20px 44px -16px rgba(18, 15, 32, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.bento-visual:hover .bento-media img { transform: scale(1.025); }
-.reticle-frame {
+.snip-doc-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.snip-selection-box {
+  position: relative;
+  border: 1.5px solid var(--accent);
+  background: rgba(124, 58, 237, 0.06);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sb-dims {
   position: absolute;
-  inset: 22px;
-  pointer-events: none;
+  top: -22px;
+  left: -1px;
+  background: var(--accent-grad);
+  color: #ffffff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
 }
-.reticle-frame span {
+.sb-c {
   position: absolute;
-  width: 16px;
-  height: 16px;
-  border-color: rgba(124, 58, 237, 0.55);
-  border-style: solid;
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
 }
-.r-tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
-.r-tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
-.r-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
-.r-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+.sb-c.tl { top: -4px; left: -4px; }
+.sb-c.tr { top: -4px; right: -4px; }
+.sb-c.bl { bottom: -4px; left: -4px; }
+.sb-c.br { bottom: -4px; right: -4px; }
+.snip-doc-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.snip-doc-line strong { font-family: "JetBrains Mono", monospace; font-size: 0.82rem; color: var(--accent-deep); }
+.snip-action-bar {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--ink);
+  color: rgba(255, 255, 255, 0.82);
+  padding: 4px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -6px rgba(18, 15, 32, 0.28);
+}
+.snip-action-bar span { padding: 4px 8px; border-radius: 6px; }
+.snip-action-bar .sab-primary { background: var(--accent-grad); color: #ffffff; }
 
 .bento-lens-tag {
   position: absolute;
@@ -1071,22 +1129,36 @@ kbd {
 }
 .faq-card p { font-size: 0.92rem; color: var(--body); }
 
-/* Dark Editorial Close Banner */
+/* Dark Architectural Close Band (Zero AI images) */
 .close-sec { padding: 72px 0 64px; }
 .close-banner {
   position: relative;
   border-radius: var(--radius-xl);
   overflow: hidden;
-  min-height: 360px;
+  min-height: 350px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding: 64px 32px;
-  background: #141022;
+  background:
+    radial-gradient(560px 320px at 20% 20%, rgba(124, 58, 237, 0.28), transparent 70%),
+    radial-gradient(520px 320px at 82% 85%, rgba(79, 70, 229, 0.24), transparent 70%),
+    #141022;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: var(--shadow-lg);
 }
-.close-banner-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.92; pointer-events: none; }
+.close-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
 .close-banner-content { position: relative; z-index: 2; max-width: 600px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .close-kicker {
   font-size: 0.76rem;

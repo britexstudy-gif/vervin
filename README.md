@@ -1,36 +1,35 @@
 <p align="center">
-  <img src="landing/assets/hero-banner.jpg" alt="Vervin — Chrome Translator, Explainer & Photo Snip" width="100%" />
+  <img src="landing/assets/vervin-banner.svg" alt="Vervin — Web App & Chrome Extension for Translation, Grammar, Rewrites, Cited Search & Photo OCR" width="100%" />
 </p>
 
 <h1 align="center">Vervin</h1>
 
 <p align="center">
-  <strong>One-click Chrome translator, grammar explainer, inline rewriter, cited web search, and photo snip OCR.</strong><br />
-  Highlight any text or snip any image on the web — right inside Gmail, Notion, PDFs, and every tab.
+  <strong>Use Vervin as a standalone Web App (<code>/app</code>) or as a Chrome Extension.</strong><br />
+  Instant translation, grammar &amp; idiom notes, inline tone rewrites, cited web search, photo OCR, and an Anki-ready phrasebook.
 </p>
 
 <p align="center">
+  <a href="#two-ways-to-use-vervin">Web App + Extension</a> ·
   <a href="#install-in-chrome-30-seconds">Install in Chrome</a> ·
-  <a href="#what-vervin-does">Features</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
-  <a href="#deploy-landing-page">Deploy</a>
+  <a href="#deploy-on-vercel">Deploy</a>
 </p>
 
 ---
 
-## What Vervin Does
+## Two Ways to Use Vervin
 
-Reading or writing in another language usually means juggling a translator tab, a grammar checker, and a screenshot tool. **Vervin puts all four into one calm, floating card** that stays right beside your text:
+- **Web App (`landing/app.html` → `/app`):** Open directly in any desktop or mobile browser with 5 workspaces — *Translate & Explain* (with follow-up Q&A), *Rewrite Studio*, *Photo OCR*, *Cited Search*, and *Saved Phrasebook* (with CSV / Anki export & Light/Dark mode).
+- **Chrome Extension (`extension/`):** Highlight any text or press `Alt+Shift+S` to snip any image, slide, chart, or PDF on any webpage — right inside Gmail, Notion, Google Docs, and every tab.
 
-1. **Instant Translation & Grammar Notes** — Highlight any sentence on any webpage for a natural translation, pronunciation, idiom breakdown, and grammar notes across 14 languages.
-2. **Inline Tone Rewrites** — Rewrite emails or drafts in *Natural*, *Concise*, *Formal*, or *Casual* tone and click **Replace** to update text directly in place.
-3. **Photo Snip OCR (`Alt+Shift+S`)** — Drag over any image, slide, chart, or locked PDF (hold `Shift` to snap onto an image) to translate, explain, copy OCR text, or ask a question.
-4. **Cited Web Search** — Highlight any unfamiliar term or claim to get a short summary with clickable web sources without opening a new tab.
-5. **Controllable Window & Phrasebook** — Drag, pin open, dock to the right edge, switch Light/Dark mode, mute specific websites, and export saved vocabulary to CSV / Anki.
+## Core Features
 
-<p align="center">
-  <img src="landing/assets/snip-banner.jpg" alt="Vervin Photo Snip OCR" width="88%" />
-</p>
+1. **Instant Translation & Grammar Notes** — Natural translation across 14 languages with pronunciation, idiom breakdown, and follow-up questions.
+2. **Rewrite Studio & Inline Replace** — Polish emails or drafts in *Natural*, *Concise*, *Formal*, or *Casual* tone and replace text in place.
+3. **Photo Snip & OCR (`Alt+Shift+S`)** — Drag over any image or drop a screenshot to translate, explain, copy OCR text, or ask a question.
+4. **Cited Web Search** — Look up unfamiliar terms or claims with live Wikipedia & web citations right beside your text.
+5. **Controllable Window & Phrasebook** — Drag, pin open, dock right, switch Light/Dark mode, mute specific domains, and export saved phrases to CSV / Anki.
 
 ---
 
@@ -48,42 +47,45 @@ Works in **Chrome, Arc, Brave, and Edge** with zero build step (pure JavaScript,
 
 ## Keyboard Shortcuts
 
-| Action | Shortcut |
-| --- | --- |
-| Translate & explain selected text | `Alt + L` (or click the floating pill) |
-| Snip any screen region / image OCR | `Alt + Shift + S` (hold `Shift` to snap media) |
-| Switch card mode while open | `1` Translate · `2` Explain · `3` Rewrite · `4` Search |
-| Close floating card or cancel snip | `Esc` |
+| Action | Chrome Extension | Web App (`/app`) |
+| --- | --- | --- |
+| Translate & explain | `Alt + L` or floating pill | `⌘ / Ctrl + Enter` |
+| Snip screen / Photo OCR | `Alt + Shift + S` (`Shift` to snap) | `3` or paste image (`⌘ + V`) |
+| Switch modes / views | `1`–`4` while card is open | `1`–`5` workspaces |
+| Close card / modal | `Esc` | `Esc` |
 
 ---
 
 ## Project Structure
 
 ```text
-extension/   # Pure-JS Chrome Extension (Manifest V3) — load unpacked directly
-landing/     # Static landing page + interactive demo + /privacy & /terms
-worker/      # Optional Cloudflare Edge Worker proxy & daily quota enforcement
-scripts/     # Chrome Web Store clean ZIP packager (build-store-zip.py)
-tests/       # Automated manifest, i18n (8 languages), asset & secret-safety checks
+landing/
+  index.html          # Product landing page + live interactive sandbox
+  app.html            # Full standalone Vervin Web App (/app)
+  webapp.css / .js    # Web App styles & 5-workspace logic
+  privacy.html        # Privacy Policy (/privacy)
+  terms.html          # Terms of Service (/terms)
+extension/            # Pure-JS Chrome Extension (Manifest V3)
+worker/               # Optional Cloudflare Edge Worker proxy & KV quotas
+scripts/              # Chrome Web Store clean ZIP packager
+tests/                # Automated manifest, i18n, asset & secret-safety checks
 ```
 
-### Local Development & Verification
+### Verify & Package
 
-- Copy `extension/core/local.config.example.json` → `extension/core/local.config.json` (gitignored) if testing locally without a hosted worker.
-- Run automated tests:
-  ```bash
-  python3 tests/verify.py
-  ```
-- Build a clean, secret-free Chrome Web Store package (`vervin-chrome-web-store.zip`):
-  ```bash
-  python3 scripts/build-store-zip.py
-  ```
+```bash
+python3 tests/verify.py             # Run all 5 automated test suites
+python3 scripts/build-store-zip.py  # Build clean vervin-chrome-web-store.zip
+```
 
 ---
 
-## Deploy Landing Page
+## Deploy on Vercel
 
-The static landing page in `landing/` is pre-configured for **Vercel** via [`vercel.json`](vercel.json) (`cleanUrls: true`, security headers, `/privacy` and `/terms` routes ready for Chrome Web Store submission). Simply import this repo into Vercel and deploy.
+Pre-configured via [`vercel.json`](vercel.json) (`outputDirectory: "landing"`, `cleanUrls: true`):
+- `/` — Landing page
+- `/app` — Full Vervin Web App
+- `/privacy` & `/terms` — Legal pages for Chrome Web Store submission
 
 ---
 

@@ -52,10 +52,10 @@ def test_classic_and_module_scripts():
             target = (js.parent / imp).resolve()
             assert target.exists(), f"Broken relative import in {js.relative_to(ROOT)}: {imp}"
 
-    for html_path in [EXT / "popup.html", LANDING / "index.html", LANDING / "privacy.html", LANDING / "terms.html"]:
+    for html_path in [EXT / "popup.html", LANDING / "index.html", LANDING / "app.html", LANDING / "privacy.html", LANDING / "terms.html"]:
         html = html_path.read_text(encoding="utf-8")
         for ref in re.findall(r"""(?:src|href)=["']([^"'#http][^"']*)["']""", html):
-            if ref in {"local.config.js", "/", "/privacy", "/terms"}:
+            if ref in {"local.config.js", "/", "/app", "/#install", "/privacy", "/terms"}:
                 continue  # optional local override or Vercel cleanUrl route
             assert (html_path.parent / ref).exists(), f"Missing HTML ref in {html_path.relative_to(ROOT)}: {ref}"
 
@@ -114,7 +114,7 @@ def test_no_leaked_secrets():
 def test_consumer_ui_clean():
     # Ensure user-facing UI never exposes raw developer API key inputs or model jargon
     forbidden = ["Cerebras API key", "Groq fallback key", "inkling-2-mini", "qwen-3.8"]
-    for p in [EXT / "popup.html", LANDING / "index.html"]:
+    for p in [EXT / "popup.html", LANDING / "index.html", LANDING / "app.html"]:
         text = p.read_text(encoding="utf-8")
         for term in forbidden:
             assert term.lower() not in text.lower(), f"Developer jargon '{term}' leaked into {p.relative_to(ROOT)}"

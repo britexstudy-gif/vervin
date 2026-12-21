@@ -32,9 +32,9 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
+        <a href="/app">Web App</a>
         <a href="#demo">Live Demo</a>
         <a href="#modes">Features</a>
-        <a href="#shortcuts">Shortcuts</a>
         <a href="#pricing">Plans</a>
       </nav>
 
@@ -46,43 +46,43 @@
           <option value="es">ES</option>
           <option value="fr">FR</option>
         </select>
+        <a href="/app" class="btn btn-outline btn-sm">Open Web App</a>
         <a href="#install" class="btn btn-ink">Add to Chrome</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Editorial Hero Banner -->
+    <!-- Editorial Hero Canvas (Zero AI images — pure architectural CSS + live UI stage) -->
     <section class="hero-section">
       <div class="container">
         <div class="hero-banner">
-          <img src="assets/hero-banner.jpg" alt="" class="hero-banner-bg" fetchpriority="high" />
-          <div class="hero-banner-scrim"></div>
+          <div class="hero-grid-bg" aria-hidden="true"></div>
 
           <div class="hero-grid">
             <div class="hero-copy">
               <div class="hero-kicker enter-item enter-1">
                 <span class="kicker-dot"></span>
-                <span>Chrome extension · 30 free lookups daily</span>
+                <span>Web App &amp; Chrome Extension · 30 free lookups daily</span>
               </div>
               <h1 class="enter-item enter-2">
                 Read every page in your<br />
                 <span class="serif-accent">own language.</span>
               </h1>
               <p class="hero-lead enter-item enter-3">
-                Highlight any sentence or snip any image for instant translation, clear grammar notes, inline tone rewrites, and cited web search—right inside Gmail, Notion, PDFs, and every tab.
+                Use Vervin directly in the Web App or install the Chrome extension to highlight text and snip any image for instant translation, grammar notes, inline rewrites, and cited web search.
               </p>
               <div class="hero-cta enter-item enter-4">
-                <a href="#install" class="btn btn-purple btn-lg">
-                  <span>Install Chrome extension</span>
+                <a href="/app" class="btn btn-purple btn-lg">
+                  <span>Open Web App</span>
                   <svg class="m-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                 </a>
-                <a href="#demo" class="btn btn-glass btn-lg">Try interactive demo</a>
+                <a href="#install" class="btn btn-glass btn-lg">Install Chrome extension</a>
               </div>
               <div class="hero-facts enter-item enter-5">
-                <div class="fact-pill"><strong>14</strong> translation languages</div>
+                <div class="fact-pill"><strong>Web App</strong> works on any device</div>
                 <div class="fact-pill"><strong>Alt+Shift+S</strong> photo snip OCR</div>
-                <div class="fact-pill"><strong>Light &amp; dark</strong> floating card</div>
+                <div class="fact-pill"><strong>14</strong> translation languages</div>
               </div>
             </div>
 
@@ -308,13 +308,24 @@
         </div>
 
         <div class="bento-grid">
-          <!-- Featured Visual Banner Card (2 cols) -->
+          <!-- Featured Pure-UI Snip Showcase Card (2 cols, zero AI images) -->
           <article class="bento-card bento-wide bento-visual">
-            <div class="bento-media">
-              <img src="assets/snip-banner.jpg" alt="" loading="lazy" />
-              <div class="reticle-frame" aria-hidden="true">
-                <span class="r-tl"></span><span class="r-tr"></span>
-                <span class="r-bl"></span><span class="r-br"></span>
+            <div class="bento-media snip-ui-stage" aria-hidden="true">
+              <div class="snip-doc-mock">
+                <div class="snip-doc-kicker">本日のおすすめ · TODAY'S SPECIAL</div>
+                <div class="snip-selection-box">
+                  <span class="sb-dims">312 × 94 px</span>
+                  <span class="sb-c tl"></span><span class="sb-c tr"></span>
+                  <span class="sb-c bl"></span><span class="sb-c br"></span>
+                  <div class="snip-doc-line"><span>抹茶ラテ（ホット・アイス）</span><strong>¥680</strong></div>
+                  <div class="snip-doc-line"><span>黒蜜きな粉トースト</span><strong>¥820</strong></div>
+                </div>
+                <div class="snip-action-bar">
+                  <span class="sab-primary">Translate</span>
+                  <span>Explain</span>
+                  <span>Copy OCR</span>
+                  <span>Ask</span>
+                </div>
               </div>
               <div class="bento-lens-tag">
                 <kbd>Alt+Shift+S</kbd>
@@ -324,7 +335,7 @@
             <div class="bento-body">
               <div class="bento-kicker">Visual OCR &amp; Snip</div>
               <h3>Snip photos, slides, charts, and locked PDFs</h3>
-              <p>Drag over any region on screen—even unselectable text inside images or video lectures—then pick Translate, Explain, Copy OCR, or Ask in one click.</p>
+              <p>Drag over any region on screen—or drop a screenshot into the Web App—then pick Translate, Explain, Copy OCR, or Ask in one click.</p>
               <div class="bento-snip-pills">
                 <span>Translate</span>
                 <span>Explain</span>
@@ -549,18 +560,18 @@
       </div>
     </section>
 
-    <!-- Dark Editorial Close Banner -->
+    <!-- Dark Architectural Close Band (Zero AI images) -->
     <section class="close-sec">
       <div class="container">
         <div class="close-banner">
-          <img src="assets/cta-banner.jpg" alt="" class="close-banner-bg" loading="lazy" />
+          <div class="close-grid-bg" aria-hidden="true"></div>
           <div class="close-banner-content">
-            <div class="close-kicker">Free daily tier · No card required</div>
+            <div class="close-kicker">Web App + Chrome Extension · Free daily tier</div>
             <h2>Read every page in your<br /><span class="serif-accent-light">own language.</span></h2>
-            <p>30 free daily lookups. Works across Chrome, Arc, Brave, and Edge.</p>
+            <p>30 free daily lookups. Start instantly in the Web App or install in Chrome, Arc, Brave, and Edge.</p>
             <div class="close-actions">
-              <a href="#install" class="btn btn-light btn-lg">Install Chrome extension</a>
-              <a href="#demo" class="btn btn-dark-ghost btn-lg">Try live demo</a>
+              <a href="/app" class="btn btn-light btn-lg">Open Web App</a>
+              <a href="#install" class="btn btn-dark-ghost btn-lg">Install Chrome extension</a>
             </div>
           </div>
         </div>
