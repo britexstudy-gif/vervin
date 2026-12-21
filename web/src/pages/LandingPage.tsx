@@ -1,140 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/Logo";
-import { VervinHubDiagram } from "../components/VervinHubDiagram";
+import { HeroShowcase } from "../components/HeroShowcase";
+import { AnimatedDemoWindow, DEMO_CASES, type DemoId } from "../components/AnimatedDemoWindow";
+import { PhotoSnipShowcase } from "../components/PhotoSnipShowcase";
 import { PLANS, useApp } from "../context/AppContext";
 import type { PlanSpec } from "../types";
-
-type DemoId = "idiom" | "rewrite" | "snip" | "search";
-type DemoTone = "Natural" | "Formal" | "Concise";
-
-const HERO_MARKS = [
-  {
-    id: "jp",
-    kind: "Japanese idiom",
-    phrase: "一期一会を大切にして",
-    translation: "Treasure every once-in-a-lifetime encounter.",
-    where: "Ichigo ichie · literal: one lifetime, one meeting",
-  },
-  {
-    id: "fr",
-    kind: "French idiom",
-    phrase: "battre le fer pendant qu'il est chaud",
-    translation: "Strike while the iron is hot — act while conditions favor you.",
-    where: "Figurative · never translated word-for-word",
-  },
-] as const;
-
-const DEMO_CASES: Record<
-  DemoId,
-  {
-    tab: string;
-    rowTitle: string;
-    rowSub: string;
-    rowAge: string;
-    avatar: string;
-    tone: string;
-    status: string;
-    site: string;
-    before: string;
-    highlight: string;
-    after: string;
-    lang: string;
-    ms: string;
-    tones: Record<DemoTone, string>;
-    noteTitle: string;
-    noteBody: string;
-  }
-> = {
-  idiom: {
-    tab: "Translate & Explain",
-    rowTitle: "Tea ceremony notes",
-    rowSub: "Notion · Japanese idiom",
-    rowAge: "2m",
-    avatar: "JP",
-    tone: "1",
-    status: "Explained",
-    site: "Notion · Reading notes",
-    before: "During the tea ceremony lecture, the host repeated: ",
-    highlight: "「一期一会を大切にして、今日の出会いに感謝しましょう。」",
-    after: " — a phrase you hear across Japanese literature.",
-    lang: "Japanese → English",
-    ms: "180 ms",
-    tones: {
-      Natural: "Let's treasure every once-in-a-lifetime encounter and be grateful for today's meeting.",
-      Formal: "Let us cherish each unrepeatable encounter and express gratitude for meeting today.",
-      Concise: "Treasure every unique encounter and appreciate today's meeting.",
-    },
-    noteTitle: "一期一会 (ichigo ichie)",
-    noteBody: "Four-character idiom meaning one lifetime, one meeting — each gathering happens only once.",
-  },
-  rewrite: {
-    tab: "Rewrite in Place",
-    rowTitle: "Release delay update",
-    rowSub: "Gmail · Composer draft",
-    rowAge: "6m",
-    avatar: "GM",
-    tone: "3",
-    status: "Replaced",
-    site: "Gmail · Composer",
-    before: "Hi team, quick update on the release: ",
-    highlight: "We was gonna shipped the update yesterday but the api keep throwing weird timeout errors.",
-    after: " Let me know if you want to review the logs.",
-    lang: "Inline Rewrite",
-    ms: "160 ms",
-    tones: {
-      Natural: "We planned to ship the update yesterday, but the API kept throwing unexpected timeout errors.",
-      Formal: "Yesterday's scheduled release was delayed due to recurring API timeout errors.",
-      Concise: "Yesterday's release slipped due to unexpected API timeouts.",
-    },
-    noteTitle: "3 fixes · 1-click Replace",
-    noteBody: "Corrected past tense ('planned to ship'), verb agreement ('kept'), and capitalized 'API'.",
-  },
-  snip: {
-    tab: "Photo Snip OCR",
-    rowTitle: "Kyoto café menu.jpg",
-    rowSub: "PDF / Image · Alt+Shift+S",
-    rowAge: "11m",
-    avatar: "OC",
-    tone: "4",
-    status: "Extracted",
-    site: "Image region · 312 × 94 px",
-    before: "Snipped directly from an unselectable menu photo: ",
-    highlight: "抹茶ラテ（ホット・アイス）¥680 · 黒蜜きな粉トースト ¥820",
-    after: " · ※ 税込価格",
-    lang: "Photo OCR",
-    ms: "290 ms",
-    tones: {
-      Natural: "Matcha Latte (Hot / Iced) ¥680 · Brown Sugar Kinako Toast ¥820 · Tax included.",
-      Formal: "House Specials: Matcha Latte (¥680) and Brown Sugar Kinako Toast (¥820), tax inclusive.",
-      Concise: "Matcha Latte ¥680 · Kinako Toast ¥820 (tax incl.)",
-    },
-    noteTitle: "税込価格 (zeikomi kakaku)",
-    noteBody: "Tax-included pricing read straight from pixels — hold Shift while snipping to snap onto images.",
-  },
-  search: {
-    tab: "Cited Search",
-    rowTitle: "Spaced repetition",
-    rowSub: "ArXiv · Research paper",
-    rowAge: "18m",
-    avatar: "SR",
-    tone: "5",
-    status: "Cited",
-    site: "ArXiv · Memory recall study",
-    before: "Long-term vocabulary retention improves sharply when students schedule reviews via ",
-    highlight: "spaced repetition",
-    after: " rather than massed cramming.",
-    lang: "Cited Search",
-    ms: "340 ms",
-    tones: {
-      Natural: "Spaced repetition schedules reviews at widening intervals right before forgetting, improving long-term recall with less study time [1].",
-      Formal: "Spaced repetition is an evidence-based technique using expanding review intervals to exploit the spacing effect [1].",
-      Concise: "Reviewing material at expanding intervals beats cramming for long-term memory [1].",
-    },
-    noteTitle: "[1] Spaced repetition — Wikipedia",
-    noteBody: "en.wikipedia.org/wiki/Spaced_repetition · Sources open beside the passage without tab switching.",
-  },
-};
 
 const INITIAL_TOGGLES = [
   { id: "pill", label: "Floating selection bar", sub: "Shows beside highlighted text", on: true },
@@ -153,9 +24,7 @@ const ARROW_SVG = (
 
 export function LandingPage() {
   const { session, notify } = useApp();
-  const [heroMarkIdx, setHeroMarkIdx] = useState(0);
   const [demoId, setDemoId] = useState<DemoId>("idiom");
-  const [demoTone, setDemoTone] = useState<DemoTone>("Natural");
   const [diffApplied, setDiffApplied] = useState(false);
   const [toggles, setToggles] = useState(INITIAL_TOGGLES);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
@@ -163,8 +32,6 @@ export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  const activeHeroMark = HERO_MARKS[heroMarkIdx];
-  const activeDemo = DEMO_CASES[demoId];
   const activeToggleCount = toggles.filter((t) => t.on).length;
   const planList = [PLANS.free, PLANS.pro, PLANS.power];
   const primaryTo = session ? "/app" : "/auth?mode=signup";
@@ -219,7 +86,7 @@ export function LandingPage() {
                   </div>
                   <div className="menu-col span-4">
                     <p className="t-label">Research &amp; capture</p>
-                    <a href="#demo" onClick={() => { setDemoId("snip"); setMenuOpen(false); }}>
+                    <a href="#everywhere" onClick={() => setMenuOpen(false)}>
                       Photo Snip OCR<span>Read text inside images and PDFs</span>
                     </a>
                     <a href="#demo" onClick={() => { setDemoId("search"); setMenuOpen(false); }}>
@@ -239,8 +106,8 @@ export function LandingPage() {
               </div>
             </div>
             <div className="nav__item"><a className="nav__link" href="#demo" onClick={() => setMobileNavOpen(false)}>Demo</a></div>
+            <div className="nav__item"><a className="nav__link" href="#everywhere" onClick={() => setMobileNavOpen(false)}>Photo Snip</a></div>
             <div className="nav__item"><a className="nav__link" href="#pricing" onClick={() => setMobileNavOpen(false)}>Pricing</a></div>
-            <div className="nav__item"><a className="nav__link" href="#install" onClick={() => setMobileNavOpen(false)}>Chrome</a></div>
             <div className="nav__item"><a className="nav__link" href="#faq" onClick={() => setMobileNavOpen(false)}>Questions</a></div>
           </nav>
 
@@ -264,7 +131,7 @@ export function LandingPage() {
       </header>
 
       <main id="top">
-        {/* SCREEN 1: tasteskill hero--split with interactive ui-doc stage */}
+        {/* SCREEN 1: Hero split with live Chrome browser + Vervin selection & floating card */}
         <section className="hero hero--split ground-base" aria-labelledby="hero-h">
           <div className="wrap">
             <div className="hero-text grid hero-split">
@@ -279,7 +146,7 @@ export function LandingPage() {
                     {primaryLabel}
                     {ARROW_SVG}
                   </Link>
-                  <a className="btn btn--secondary" href="#demo">Try the demo</a>
+                  <a className="btn btn--secondary" href="#demo">Watch live demo</a>
                 </div>
                 <dl className="hero-facts">
                   <div><dt>Median lookup</dt><dd>~180 ms</dd></div>
@@ -289,72 +156,20 @@ export function LandingPage() {
               </div>
 
               <div className="hero-visual span-6 start-7">
-                <div className="panel hero-doc-panel">
-                  <div className="stage stage--fade-b">
-                    <div className="at-rise fit" style={{ ["--fit-max" as string]: "550px", ["--ax" as string]: "22px", ["--ay" as string]: "32px" }}>
-                      <div className="ui ui-doc" data-ui="doc">
-                        <article className="ui-doc__page">
-                          <div className="ui-doc__label">Reading notes · Click a highlight</div>
-                          <div className="ui-doc__title">Idioms that break literal translators</div>
-                          <div className="ui-doc__text">
-                            In tea ceremony essays, hosts repeat{" "}
-                            <mark
-                              role="button"
-                              tabIndex={0}
-                              className={`ui-doc__mark vv-click-mark ${heroMarkIdx === 0 ? "is-on" : "is-seen"}`}
-                              onClick={() => setHeroMarkIdx(0)}
-                              onKeyDown={(e) => e.key === "Enter" && setHeroMarkIdx(0)}
-                            >
-                              一期一会を大切にして
-                            </mark>{" "}
-                            to remind guests that each gathering is unrepeatable.
-                          </div>
-                          <div className="ui-doc__text">
-                            In French business correspondence, writers often advise teams to{" "}
-                            <mark
-                              role="button"
-                              tabIndex={0}
-                              className={`ui-doc__mark vv-click-mark ${heroMarkIdx === 1 ? "is-on" : "is-seen"}`}
-                              onClick={() => setHeroMarkIdx(1)}
-                              onKeyDown={(e) => e.key === "Enter" && setHeroMarkIdx(1)}
-                            >
-                              battre le fer pendant qu&rsquo;il est chaud
-                            </mark>{" "}
-                            before a seasonal window closes.
-                          </div>
-                          <div className="ui-doc__text">
-                            Vervin keeps the original paragraph visible and places the natural meaning, pronunciation, and nuance note directly beside it.
-                          </div>
-                        </article>
-                        <aside
-                          className="ui-doc__note ui-panel is-on"
-                          style={{ marginTop: heroMarkIdx === 0 ? "32px" : "116px" }}
-                          aria-live="polite"
-                        >
-                          <div className="ui-doc__kind">
-                            <span className="ui-doc__dot" />
-                            <span>{activeHeroMark.kind}</span>
-                          </div>
-                          <div className="ui-doc__msg">{activeHeroMark.translation}</div>
-                          <div className="ui-doc__where">{activeHeroMark.where}</div>
-                        </aside>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <HeroShowcase />
               </div>
             </div>
           </div>
         </section>
 
-        {/* SCREEN 2: tasteskill app-frame interactive window */}
+        {/* SCREEN 2: Animated Interactive App-Frame with Real Vector Cursor Walkthrough */}
         <section className="section ground-surface" id="demo" aria-labelledby="demo-h">
           <div className="wrap">
             <div className="section-head--split">
               <div>
                 <h2 id="demo-h">
                   Four tools in one window.{" "}
-                  <span className="muted">Switch a tab or pick a row to inspect live output.</span>
+                  <span className="muted">Watch the walkthrough or click any workflow yourself.</span>
                 </h2>
               </div>
               <div className="tabs" role="tablist" aria-label="Interactive Vervin scenarios">
@@ -373,93 +188,11 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="ui ui-panel ui-win vv-app-frame fill">
-              <div className="ui-win__bar">
-                <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
-                <span className="ui-win__crumb">
-                  <Logo size={14} id="winLogo" />
-                  Vervin <i>/</i> <b>{activeDemo.tab}</b>
-                </span>
-                <span className="ui-spacer" />
-                <span className="ui-win__search" aria-hidden="true">
-                  <span className="ui-win__ph">{activeDemo.ms}</span>
-                  <span className="ui-kbd">Alt+L</span>
-                </span>
-              </div>
-
-              <div className="vv-app-body">
-                <div className="vv-app-list" role="listbox" aria-label="Recent lookups">
-                  <div className="vv-app-list-head">Recent lookups</div>
-                  {(Object.keys(DEMO_CASES) as DemoId[]).map((key) => {
-                    const row = DEMO_CASES[key];
-                    const selected = key === demoId;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        className={`vv-app-row ${selected ? "is-on" : ""}`}
-                        onClick={() => setDemoId(key)}
-                      >
-                        <span className="ui-avatar" data-tone={row.tone}>{row.avatar}</span>
-                        <span className="vv-app-row-text">
-                          <strong>{row.rowTitle}</strong>
-                          <span>{row.rowSub}</span>
-                        </span>
-                        <span className="vv-app-row-meta">{row.rowAge}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="vv-app-workspace">
-                  <div className="vv-app-passage">
-                    <div className="vv-app-site">{activeDemo.site}</div>
-                    <p className="vv-app-text">
-                      {activeDemo.before}
-                      <mark className="vv-app-hl">{activeDemo.highlight}</mark>
-                      {activeDemo.after}
-                    </p>
-                    <div className="vv-app-keys">
-                      <span className="ui-kbd">Alt + L</span>
-                      <span className="ui-kbd">Alt + Shift + S</span>
-                      <span className="ui-kbd">⌘K in Web App</span>
-                    </div>
-                  </div>
-
-                  <div className="vv-app-card">
-                    <div className="vv-app-card-head">
-                      <span className="vv-app-card-brand">
-                        <Logo size={16} id="demoCardLogo" />
-                        <span>Vervin</span>
-                      </span>
-                      <span className="vv-app-pill">{activeDemo.lang}</span>
-                    </div>
-                    <div className="vv-app-result">{activeDemo.tones[demoTone]}</div>
-                    <div className="vv-app-note">
-                      <strong>{activeDemo.noteTitle}</strong>
-                      <span>{activeDemo.noteBody}</span>
-                    </div>
-                    <div className="vv-app-card-foot">
-                      <div className="vv-tone-group" role="group" aria-label="Tone">
-                        {(["Natural", "Formal", "Concise"] as DemoTone[]).map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            className={`vv-tone-chip ${demoTone === t ? "is-on" : ""}`}
-                            onClick={() => setDemoTone(t)}
-                          >
-                            {t}
-                          </button>
-                        ))}
-                      </div>
-                      <Link className="link" to={primaryTo}>Open in Web App</Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnimatedDemoWindow
+              demoId={demoId}
+              onSelectDemo={setDemoId}
+              primaryTo={primaryTo}
+            />
           </div>
         </section>
 
@@ -644,44 +377,9 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SCREEN 5: Contrasting Dark Band with tasteskill real pulsing Hub Diagram */}
+        {/* SCREEN 5: Contrasting Dark Band — Interactive Photo Snip Viewfinder Showcase */}
         <section className="section ground-inverse" id="everywhere" aria-labelledby="everywhere-h">
-          <div className="wrap grid grid--middle">
-            <div className="span-5 stack-5">
-              <div className="section-head" style={{ marginBottom: 0 }}>
-                <h2 id="everywhere-h">
-                  Works inside the tabs you already keep open.
-                </h2>
-                <p>
-                  Vervin processes only the sentence you highlight or the image region you snip — never background tabs or browsing history.
-                </p>
-              </div>
-              <ul className="rows">
-                <li>
-                  <span className="rows__name">Translate &amp; explain selection</span>
-                  <span className="rows__value mono">Alt + L</span>
-                </li>
-                <li>
-                  <span className="rows__name">Photo snip OCR (hold Shift to snap)</span>
-                  <span className="rows__value mono">Alt + Shift + S</span>
-                </li>
-                <li>
-                  <span className="rows__name">Switch Translate, Explain, Rewrite, Search</span>
-                  <span className="rows__value mono">Keys 1–4</span>
-                </li>
-                <li>
-                  <span className="rows__name">Web App command palette &amp; Anki CSV</span>
-                  <span className="rows__value mono">⌘K</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="span-7 start-6">
-              <div className="panel vv-hub-panel">
-                <VervinHubDiagram />
-              </div>
-            </div>
-          </div>
+          <PhotoSnipShowcase />
         </section>
 
         {/* SCREEN 6: tasteskill pricing-three (no modal — clean inline activation strip) */}
@@ -873,15 +571,15 @@ export function LandingPage() {
                 <ul>
                   <li><a href="#demo">Interactive demo</a></li>
                   <li><a href="#features">Features</a></li>
+                  <li><a href="#everywhere">Photo Snip</a></li>
                   <li><a href="#pricing">Pricing</a></li>
-                  <li><Link to="/app">Web App</Link></li>
                 </ul>
               </div>
               <div className="span-2 footer__col">
                 <h3>Extension</h3>
                 <ul>
                   <li><a href="#install">Chrome install</a></li>
-                  <li><a href="#everywhere">Shortcuts</a></li>
+                  <li><Link to="/app">Web App</Link></li>
                   <li><a href="#faq">Questions</a></li>
                 </ul>
               </div>

@@ -12,7 +12,6 @@ import "./kit/ui/toggles/fragment.css";
 import "./kit/ui/notify/fragment.css";
 import "./kit/ui/window/fragment.css";
 import "./kit/ui/diff-review/fragment.css";
-import "./kit/diagrams/diagram.css";
 import "./styles/app.css";
 import { App } from "./App";
 
