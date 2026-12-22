@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { Snowfall } from "../components/Snowfall";
 import { Logo } from "../components/Logo";
 import { HeroShowcase } from "../components/HeroShowcase";
 import { AnimatedDemoWindow, type DemoId } from "../components/AnimatedDemoWindow";
@@ -135,6 +136,7 @@ export function LandingPage() {
           </button>
         </div>
       </header>
+      <Snowfall />
 
       <main id="top">
         {/* SCREEN 1: Centered software Hero + real interactive UI component stage */}
