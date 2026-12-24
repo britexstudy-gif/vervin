@@ -8,8 +8,9 @@ import { AuthPage } from "./pages/AuthPage";
 import { LegalPage } from "./pages/LegalPage";
 
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { session } = useApp();
+  const { session, authReady } = useApp();
   const location = useLocation();
+  if (!authReady) return <div className="app-loading">Checking your session...</div>;
   if (!session) {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/auth?next=${next}`} replace />;

@@ -7,7 +7,6 @@ import { HeroShowcase } from "../components/HeroShowcase";
 import { AnimatedDemoWindow, type DemoId } from "../components/AnimatedDemoWindow";
 import { PhotoSnipShowcase } from "../components/PhotoSnipShowcase";
 import { PLANS, useApp } from "../context/AppContext";
-import type { PlanSpec } from "../types";
 
 const INITIAL_TOGGLES = [
   { id: "pill", label: "Floating selection bar", sub: "Shows beside highlighted text", on: true },
@@ -30,27 +29,22 @@ const ARROW_SVG = (
 );
 
 export function LandingPage() {
-  const { session, notify } = useApp();
+  const { session } = useApp();
   const [demoId, setDemoId] = useState<DemoId>("idiom");
   const [diffApplied, setDiffApplied] = useState(false);
   const [activeSrc, setActiveSrc] = useState(0);
   const [toggles, setToggles] = useState(INITIAL_TOGGLES);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
-  const [selectedPlan, setSelectedPlan] = useState<PlanSpec | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const activeToggleCount = toggles.filter((t) => t.on).length;
   const planList = [PLANS.free, PLANS.pro, PLANS.power];
-  const primaryTo = session ? "/app" : "/auth?mode=signup";
-  const primaryLabel = session ? "Open Web App" : "Create free account";
+  const primaryTo = session ? "/app" : "/auth";
+  const primaryLabel = session ? "Open Web App" : "Beta sign in";
 
   function toggleSetting(id: string) {
     setToggles((prev) => prev.map((item) => (item.id === id ? { ...item, on: !item.on } : item)));
-  }
-
-  function copyKey(key: string) {
-    navigator.clipboard.writeText(key).then(() => notify("License key copied")).catch(() => {});
   }
 
   return (
@@ -151,7 +145,7 @@ export function LandingPage() {
               <p className="vv-hero-pill-notice">
                 <span>Chrome extension &amp; web app</span>
                 <span className="vv-notice-sep" aria-hidden="true">·</span>
-                <span className="muted">30 free lookups a day</span>
+                <span className="muted">Private beta · AI coming soon</span>
               </p>
               <h1 id="hero-h">Translate, explain, and snip any page in place.</h1>
               <p className="vv-hero-lead">
@@ -390,9 +384,9 @@ export function LandingPage() {
                       <button
                         type="button"
                         className={`plan__btn ${featured ? "plan__btn--primary" : ""}`}
-                        onClick={() => setSelectedPlan(p)}
+                        disabled
                       >
-                        Choose {p.name}
+                        Coming soon
                       </button>
                     )}
                     <ul className="plan__list">
@@ -405,25 +399,7 @@ export function LandingPage() {
               })}
             </div>
 
-            {selectedPlan && (
-              <div className="vv-license-bar" role="status">
-                <div>
-                  <strong>{selectedPlan.name} activation key:</strong>{" "}
-                  <code>{selectedPlan.license || "VERVIN-PRO-2026"}</code>{" "}
-                  <span className="muted">Paste inside Web App → Plans &amp; License or Extension Settings.</span>
-                </div>
-                <div className="vv-license-actions">
-                  <button
-                    type="button"
-                    className="btn btn--secondary"
-                    onClick={() => copyKey(selectedPlan.license || "VERVIN-PRO-2026")}
-                  >
-                    Copy key
-                  </button>
-                  <Link className="btn btn--primary" to={primaryTo}>Open Web App</Link>
-                </div>
-              </div>
-            )}
+
           </div>
         </section>
 
@@ -473,7 +449,7 @@ export function LandingPage() {
           <div className="closing__cta close--type">
             <div className="section-head">
               <h2 id="close-h">Read and write in any language.</h2>
-              <p>30 free lookups every day across the Web App and Chrome Extension.</p>
+              <p>Private beta: invited testers can sign in. AI features and public registration are coming later.</p>
             </div>
             <Link className="btn btn--primary btn--xl btn--wide" to={primaryTo}>
               <span>{primaryLabel}</span>

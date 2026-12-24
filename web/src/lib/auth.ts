@@ -1,107 +1,87 @@
-import type { AuthSession, PlanId } from "../types";
+import type { AuthSession } from "../types";
 
-const SESSION_KEY = "vervin_auth_session";
-const LOCAL_USERS_KEY = "vervin_local_users_v1";
-const enc = new TextEncoder();
+// Public endpoint only; never put a secret or beta token in a frontend build.
+const WORKER_URL = "https://vervin-edge-api.metalux1000.workers.dev";
+const SESSION_KEY = "vervin_cloud_session_v2";
 
-interface StoredLocalUser {
-  email: string;
-  name: string;
-  plan: PlanId;
-  hash: string;
-  createdAt: number;
-}
-
-function getWorkerUrl(): string {
-  return String(import.meta.env.VITE_WORKER_URL || "").trim().replace(/\/$/, "");
+function validSession(value: unknown): value is AuthSession {
+  if (!value || typeof value !== "object") return false;
+  const s = value as AuthSession;
+  return s.mode === "cloud" && /^[0-9a-f]{64}$/.test(s.token || "") &&
+    typeof s.user?.email === "string" && typeof s.user?.name === "string" &&
+    ["free", "pro", "power"].includes(s.user?.plan);
 }
 
 export function loadSession(): AuthSession | null {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as AuthSession) : null;
-  } catch {
-    return null;
-  }
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    const value = raw ? JSON.parse(raw) : null;
+    return validSession(value) ? value : null;
+  } catch { return null; }
 }
 
 export function saveSession(session: AuthSession | null): void {
-  if (!session) localStorage.removeItem(SESSION_KEY);
-  else localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-}
-
-async function hashLocalPassword(password: string, saltHex?: string): Promise<string> {
-  const salt = saltHex
-    ? new Uint8Array((saltHex.match(/.{2}/g) || []).map((h) => parseInt(h, 16)))
-    : crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, key, 256);
-  const toHex = (u8: Uint8Array) => Array.from(u8).map((b) => b.toString(16).padStart(2, "0")).join("");
-  return `${toHex(salt)}.${toHex(new Uint8Array(bits))}`;
-}
-
-function loadLocalUsers(): Record<string, StoredLocalUser> {
   try {
-    return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "{}") as Record<string, StoredLocalUser>;
-  } catch {
-    return {};
-  }
+    if (!session) sessionStorage.removeItem(SESSION_KEY);
+    else sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch { /* keep the in-memory session if storage is unavailable */ }
+}
+
+export async function restoreSession(): Promise<AuthSession | null> {
+  const saved = loadSession();
+  if (!saved) return null;
+  try {
+    const res = await fetch(WORKER_URL + "/api/auth/me", {
+      headers: { Authorization: "Bearer " + saved.token },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.status === 401) { saveSession(null); return null; }
+    if (!res.ok) return null;
+    const data = await res.json();
+    const next = { ...saved, user: data.user };
+    if (!validSession(next)) { saveSession(null); return null; }
+    return next;
+  } catch { return null; }
+}
+
+export async function revokeSession(session: AuthSession): Promise<boolean> {
+  try {
+    const res = await fetch(WORKER_URL + "/api/auth/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + session.token, "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(10000),
+      keepalive: true,
+    });
+    return res.ok;
+  } catch { return false; }
 }
 
 export async function authenticate(
   mode: "login" | "signup",
   emailInput: string,
   password: string,
-  nameInput?: string
+  _nameInput?: string
 ): Promise<AuthSession> {
+  if (mode === "signup") throw new Error("Registration is invite-only while Vervin is in testing.");
   const email = emailInput.trim().toLowerCase();
-  const name = (nameInput?.trim() || email.split("@")[0]).slice(0, 60);
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) {
     throw new Error("Please enter a valid email address.");
   }
-  if (password.length < 8) {
-    throw new Error("Password must be at least 8 characters.");
-  }
-
-  const worker = getWorkerUrl();
-  if (worker) {
-    const res = await fetch(`${worker}/api/auth/${mode}`, {
+  if (!password || password.length > 128) throw new Error("Enter your password.");
+  let res: Response;
+  try {
+    res = await fetch(WORKER_URL + "/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify({ email, password }),
+      signal: AbortSignal.timeout(15000),
     });
-    const data = (await res.json()) as { token?: string; user?: AuthSession["user"]; error?: string };
-    if (!res.ok || !data.token || !data.user) {
-      throw new Error(data.error || "Authentication failed.");
-    }
-    const session: AuthSession = { token: data.token, user: data.user, mode: "cloud" };
-    saveSession(session);
-    return session;
-  }
-
-  const users = loadLocalUsers();
-  if (mode === "signup") {
-    if (users[email]) {
-      throw new Error("An account with this email already exists. Try signing in.");
-    }
-    const hash = await hashLocalPassword(password);
-    users[email] = { email, name, plan: "free", hash, createdAt: Date.now() };
-    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
-  } else {
-    const rec = users[email];
-    if (!rec) throw new Error("No account found for this email. Switch to Create account.");
-    const [saltHex] = rec.hash.split(".");
-    const derived = await hashLocalPassword(password, saltHex);
-    if (derived !== rec.hash) throw new Error("Incorrect password.");
-  }
-
-  const rec = users[email];
-  const session: AuthSession = {
-    token: `vv_local_${btoa(email).replace(/=+$/, "")}_${Date.now().toString(36)}`,
-    user: { email: rec.email, name: rec.name, plan: rec.plan },
-    mode: "local",
-  };
+  } catch { throw new Error("Could not connect to Vervin. Check your connection and try again."); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Sign-in failed.");
+  const session = { token: data.token, user: data.user, mode: "cloud" };
+  if (!validSession(session)) throw new Error("Unexpected authentication response.");
   saveSession(session);
   return session;
 }

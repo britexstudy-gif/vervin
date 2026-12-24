@@ -1,30 +1,17 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { authenticate } from "../lib/auth";
 import { useApp } from "../context/AppContext";
 
-function scorePassword(pwd: string): number {
-  let score = 0;
-  if (pwd.length >= 8) score += 1;
-  if (pwd.length >= 12) score += 1;
-  if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 1;
-  if (/\d/.test(pwd) || /[^A-Za-z0-9]/.test(pwd)) score += 1;
-  return score;
-}
-
-const STRENGTH_LABELS = ["Minimum 8 chars", "Weak", "Fair", "Good", "Strong"];
-const STRENGTH_WIDTHS = ["10%", "30%", "55%", "80%", "100%"];
-
 export function AuthPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { session, setSession } = useApp();
+  const { session, setSession, authReady } = useApp();
 
   const nextPath = params.get("next") || "/app";
   const [mode, setMode] = useState<"login" | "signup">(params.get("mode") === "signup" ? "signup" : "login");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
@@ -33,20 +20,18 @@ export function AuthPage() {
 
   useEffect(() => {
     if (session) {
-      navigate(nextPath.startsWith("/") ? nextPath : "/app", { replace: true });
+      navigate(nextPath.startsWith("/app") && !nextPath.startsWith("//") ? nextPath : "/app", { replace: true });
     }
   }, [session, navigate, nextPath]);
-
-  const score = scorePassword(password);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
-      const nextSession = await authenticate(mode, email, password, name);
+      const nextSession = await authenticate(mode, email, password);
       setSession(nextSession);
-      navigate(nextPath.startsWith("/") ? nextPath : "/app", { replace: true });
+      navigate(nextPath.startsWith("/app") && !nextPath.startsWith("//") ? nextPath : "/app", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not complete authentication.");
     } finally {
@@ -90,35 +75,26 @@ export function AuthPage() {
               style={{ flex: 1 }}
               onClick={() => { setMode("signup"); setError(""); }}
             >
-              Create account
+              Registration
             </button>
           </div>
 
           <div>
-            <h1 className="auth-title">{mode === "signup" ? "Create your account" : "Sign in to Vervin"}</h1>
+            <h1 className="auth-title">{mode === "signup" ? "Registration coming soon" : "Sign in to Vervin"}</h1>
             <p className="t-small muted">
               {mode === "signup"
-                ? "Includes 30 free daily lookups across the Web App and Chrome Extension."
+                ? "Public registration is not open yet. Invited testers can sign in with their existing account."
                 : "Enter your email and password to open your Vervin workspace."}
             </p>
           </div>
 
           {error && <div className="auth-error" role="alert">{error}</div>}
 
+          {mode === "signup" ? (
+            <button type="button" className="btn btn--primary full" onClick={() => { setMode("login"); setError(""); }}>Sign in as an invited tester</button>
+          ) : (
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
-            {mode === "signup" && (
-              <div className="field">
-                <label htmlFor="authName">Full name</label>
-                <input
-                  id="authName"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Alex Morgan"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-            )}
+
 
             <div className="field">
               <label htmlFor="authEmail">Email address</label>
@@ -139,10 +115,10 @@ export function AuthPage() {
                 <input
                   id="authPassword"
                   type={showPwd ? "text" : "password"}
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  autoComplete="current-password"
                   required
-                  minLength={8}
-                  placeholder="At least 8 characters"
+                  maxLength={128}
+                  placeholder="Your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -155,30 +131,20 @@ export function AuthPage() {
                   {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              {mode === "signup" && (
-                <>
-                  <div className="pwd-meter">
-                    <div className="pwd-bar"><div className="pwd-fill" style={{ width: STRENGTH_WIDTHS[score] }} /></div>
-                    <span className="mono">{STRENGTH_LABELS[score]}</span>
-                  </div>
-                  <div className="pwd-reqs">
-                    <span className={password.length >= 8 ? "ok" : ""}><Check size={12} /> 8+ characters</span>
-                    <span className={/[A-Za-z]/.test(password) && /\d/.test(password) ? "ok" : ""}><Check size={12} /> Letters &amp; numbers</span>
-                  </div>
-                </>
-              )}
+
             </div>
 
-            <button type="submit" className="btn btn--primary full" disabled={busy}>
-              <span>{busy ? "Please wait..." : mode === "signup" ? "Create account & open app" : "Sign in to workspace"}</span>
+            <button type="submit" className="btn btn--primary full" disabled={busy || !authReady}>
+              <span>{busy ? "Please wait..." : "Sign in to workspace"}</span>
               {!busy && <ArrowRight size={15} />}
             </button>
           </form>
+          )}
 
           <div className="auth-foot">
             <span className="auth-sec-line">
               <ShieldCheck size={14} />
-              PBKDF2-SHA256 salted hashing &amp; signed JWT sessions
+              Private beta · secure cloud sessions
             </span>
             <div className="auth-legal">
               <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
@@ -192,7 +158,7 @@ export function AuthPage() {
           <p className="t-label muted">Web App &amp; Chrome Extension</p>
           <h2>One calm workspace for every language.</h2>
           <p className="t-body">
-            Translate idioms, rewrite emails across four tones, snip text inside images, search cited sources, and export saved phrases to Anki CSV.
+            Vervin is in private testing. AI features and paid plans are not enabled yet.
           </p>
           <ul className="rows">
             <li><span className="rows__name">Starter tier</span><span className="rows__value">30 lookups / day</span></li>
